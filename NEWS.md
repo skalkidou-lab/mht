@@ -3,6 +3,8 @@
 * **`pre2dup_evidence_v20261204()` is new.** It takes MHT dispensings and hospital stays. It returns five tables of evidence about LMED durations without PRE2DUP: `days_per_ddd`, `false_stops`, `packages`, `groups` and `provenance`. Each dispensing with `fddd > 0` gets its own duration from `lmed_durations_v20261105()`.
 * **Every table suppresses a cell with fewer than `min_cell` persons or observations.** A suppressed row keeps its keys and carries `NA` in every count and statistic. In a row that is not suppressed, a count below `min_cell` is `NA`, and so is every statistic computed from it. `min_cell` is 10 by default.
 * The function reads the 2026-11-05 product table and calls the 2026-11-05 duration code. No existing function or workbook changed.
+* **`inst/2023-mht/pre2dup_evidence_20261204/` ships the five tables of one run** on a fixed random sample of 500 batches, with every count below 10 masked. It also ships `rxpre2dup_design_proposed.xlsx`, one proposed PRE2DUP design row per package with released refill days, each with `status` `auto`.
+* **`vignette("pre2dup-evidence-v20261204")` is new.** It reads only that folder. It shows how mht makes durations without PRE2DUP, what the run measured, the tables, the proposed groups and the proposed design rows. A test checks every suppression and masking rule on every shipped row.
 
 # mht 26.11.13
 

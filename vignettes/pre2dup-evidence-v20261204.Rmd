@@ -1,0 +1,273 @@
+---
+title: "Evidence on LMED durations for MHT, without PRE2DUP"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Evidence on LMED durations for MHT, without PRE2DUP}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
+library(data.table)
+```
+
+This article reports what `pre2dup_evidence_v20261204()` measured on LMED dispensings of menopausal hormone therapy (MHT). It compares the durations that mht gives without PRE2DUP with the intervals between refills. It also gives a proposed design workbook for the durations with PRE2DUP. Every number in the text and the tables comes from the files below when this article builds.
+
+```{r read, echo = TRUE}
+dir <- system.file("2023-mht", "pre2dup_evidence_20261204", package = "mht")
+read_csv <- function(f) {
+  return(fread(file.path(dir, f), encoding = "UTF-8", na.strings = ""))
+}
+days_per_ddd <- read_csv("days_per_ddd.csv")
+false_stops <- read_csv("false_stops.csv")
+packages <- read_csv("packages.csv")
+groups <- read_csv("groups.csv")
+provenance <- read_csv("provenance.csv")
+design <- as.data.table(readxl::read_excel(
+  file.path(dir, "rxpre2dup_design_proposed.xlsx"),
+  sheet = "packages"
+))
+left_out <- as.data.table(readxl::read_excel(
+  file.path(dir, "rxpre2dup_design_proposed.xlsx"),
+  sheet = "left_out"
+))
+```
+
+```{r values}
+# One value of the provenance table.
+prov <- function(key) {
+  v <- provenance$value[provenance$key == key]
+  stopifnot(length(v) == 1L)
+  return(v)
+}
+min_cell <- as.numeric(prov("min_cell"))
+masked <- paste0("<", min_cell)
+
+# A count with a thousands separator, or "<min_cell" where it is masked.
+n_fmt <- function(x) {
+  return(ifelse(is.na(x), masked, format(x, big.mark = ",", trim = TRUE)))
+}
+# A statistic with `digits` decimals, or "<min_cell" where it is masked.
+r_fmt <- function(x, digits = 2) {
+  return(ifelse(is.na(x), masked, formatC(x, format = "f", digits = digits)))
+}
+# Sort category codes as A1, A2, ..., A7, B1, B2, ..., B12, C1, ...
+cat_rank <- function(x) {
+  return(order(substr(x, 1, 1), as.integer(substring(x, 2))))
+}
+
+date_min <- as.Date(prov("date_min"))
+date_max <- as.Date(prov("date_max"))
+
+# The method constants of pre2dup_evidence_v20261204(). The threshold of the
+# inconsistent flag and the last episode end that can be a stop are checked
+# against the shipped files.
+bridge_days <- 28
+window_days <- 90
+pair_min_days <- 7
+pair_max_days <- 365
+ratio_max <- 1.5
+iud_days <- 1680
+iud_categories <- c("D3", "E1")
+month_days <- 28
+pctl <- c(10, 50, 90)
+pack_tol <- 0.005
+# The first day after the data, the end of observation.
+obs_end <- as.Date("2025-01-01")
+last_stop <- obs_end - 1 - window_days
+multi <- groups[suppressed == FALSE & !is.na(max_min_ratio)]
+stopifnot(
+  identical(multi$inconsistent, multi$max_min_ratio > ratio_max),
+  date_max + 1 == obs_end,
+  last_stop == as.Date("2024-10-02"),
+  !any(days_per_ddd$product_category %in% iud_categories),
+  !anyNA(days_per_ddd[product_category == "D2" & suppressed == FALSE, days_per_ddd_without_pre2dup]),
+  all(paste0("refill_days_p", pctl) %in% names(packages))
+)
+
+rel_dpd <- days_per_ddd[suppressed == FALSE]
+rel_dpd[, ratio := observed_days_per_ddd / days_per_ddd_without_pre2dup]
+top <- rel_dpd[which.max(ratio)]
+rel_fs <- false_stops[suppressed == FALSE]
+rate_fs <- rel_fs[!is.na(false_stop_rate)]
+hi_fs <- rate_fs[which.max(false_stop_rate)]
+lo_fs <- rate_fs[which.min(false_stop_rate)]
+rel_gr <- groups[suppressed == FALSE]
+n_fam <- lengths(strsplit(rel_gr$families, ";", fixed = TRUE))
+incons <- rel_gr[inconsistent %in% TRUE]
+eligible <- packages[suppressed == FALSE & refill_suppressed == FALSE]
+```
+
+## Durations without PRE2DUP
+
+Without PRE2DUP, mht gives each dispensing one day per dispensed DDD, rounded to whole days. The duration of a dispensing is its `fddd`, the DDD that LMED records for it. `lmed_durations_v20261105()` applies two codebook rules to this value:
+
+- A dispensing in category `r iud_categories[1]` or `r iud_categories[2]`, the IUDs, gets a fixed duration of `r iud_days` days, or the product's own fixed duration in the codebook. These dispensings carry no dispensed quantity, so they have no days per DDD.
+- A progestogen with a minimum monthly dose in the codebook gets whole months of `r month_days` days. A supply below its minimum number of months gets no duration.
+
+A dispensing on day `edatum` with a duration of `d` days covers `edatum` to `edatum + d - 1`.
+
+With PRE2DUP, the duration of a dispensing comes from a design row of its package. A design row gives three durations: `dur_min`, `dur_usual` and `dur_max`. `swereg::add_rxpre2dup()` matches a dispensing to a design row with an equal `atc`, `produkt` and `lnmn`. The match also needs `fddd / antal` within `r pack_tol` of the pack DDD. This article proposes the design rows. It reports no PRE2DUP periods.
+
+## The measurement
+
+The tables come from the dispensings of a fixed random sample of `r prov("n_batches")` batches of the register extract. `provenance.csv` lists the batch numbers. The sample holds `r n_fmt(as.numeric(prov("n_persons_in")))` women with an MHT dispensing, and `r n_fmt(as.numeric(prov("n_dispensings_in")))` MHT dispensings from `r date_min` to `r date_max`. It is not every woman in the batches.
+
+```{r provenance}
+prov_keys <- c(
+  n_dispensings_in = "MHT dispensings read",
+  n_persons_in = "women with an MHT dispensing",
+  n_dropped_returns = "returns dropped",
+  n_dropped_not_mht_atc = "dispensings dropped with an ATC code that is not MHT",
+  n_dropped_notmht_product = "dispensings dropped with a product that is not MHT",
+  n_dispensings_used = "dispensings used",
+  n_dropped_no_duration = "dispensings without a duration without PRE2DUP",
+  n_hosp_stays_in = "hospital stays read"
+)
+knitr::kable(
+  data.frame(
+    count = unname(prov_keys),
+    n = n_fmt(as.numeric(vapply(names(prov_keys), prov, character(1))))
+  ),
+  col.names = c("Count", "N"),
+  align = c("l", "r")
+)
+```
+
+An MHT dispensing is an LMED row whose `atc` starts `G03` or equals `G02BA03`. A return has `antal < 0` or `fddd < 0`, and the function drops it first. The function also drops a product that the 2026-11-05 product table classifies as not MHT.
+
+The function uses these definitions:
+
+- A **product family** is `produkt` in lower case with every non-letter removed. `Vagifem®` and `Vagifem` are the one family `vagifem`.
+- A **refill pair** is two dispensings of the same woman, product family and form. They are consecutive in date among her dispensings of that family and form. They are `r pair_min_days` to `r pair_max_days` days apart, and both have `fddd > 0`.
+- The **observed days per DDD** of a refill pair is the days between the two dates divided by the `fddd` of the first dispensing. A table gives the median over refill pairs.
+- The **days per DDD without PRE2DUP** of a dispensing is its duration from `lmed_durations_v20261105()` divided by its `fddd`. A table gives the median over dispensings with `fddd > 0`. The duration code runs on each dispensing on its own. A unique row number matches each dispensing back to its duration, so no dispensing is skipped. The code gives no duration to `r n_fmt(as.numeric(prov("n_dropped_no_duration")))` dispensings, counted as `n_dropped_no_duration`.
+- An **episode** is the union of the intervals without PRE2DUP per woman and product category. A gap of `r bridge_days` days or less is bridged.
+- A **stop** is an episode end followed by a gap of more than `r bridge_days` days. A stop needs `r window_days` days of follow-up before the end of observation, `r obs_end`. So its episode end is on or before `r last_stop`, and a later episode end is censored.
+- A **false stop** is a stop with a new dispensing of the same product category within `r window_days` days after the episode end. No hospital stay overlaps the gap. The gap runs from the day after the episode end to the day before the new dispensing.
+- A hospital stay **overlaps the gap** when it starts on or before the last gap day and ends on or after the first gap day. Both ends are inclusive. A stay with no discharge date counts as ongoing to the end of the gap. A gap of zero days, with the new dispensing on the day after the episode end, overlaps no stay.
+
+A refill interval measures when a woman returned to the pharmacy. It does not measure what she used. A woman who keeps a stock returns later than her use needs, and a woman who refills early returns sooner. A median over many refill pairs is a summary of return times only.
+
+## Observed days per DDD and days per DDD without PRE2DUP
+
+```{r dpd-table}
+tab <- rel_dpd[cat_rank(product_category)]
+knitr::kable(
+  tab[, .(
+    product_category, atc, form, family,
+    persons = n_fmt(persons),
+    refill_pairs = n_fmt(refill_pairs),
+    observed = r_fmt(observed_days_per_ddd),
+    without = r_fmt(days_per_ddd_without_pre2dup),
+    ratio = r_fmt(ratio)
+  )],
+  col.names = c(
+    "Category", "ATC", "Form", "Family", "Women", "Refill pairs",
+    "Observed days per DDD", "Days per DDD without PRE2DUP", "Ratio"
+  ),
+  align = c("l", "l", "l", "l", "r", "r", "r", "r", "r")
+)
+```
+
+The table shows the `r nrow(rel_dpd)` released product families of `r nrow(days_per_ddd)`. The other `r sum(days_per_ddd$suppressed)` are suppressed. The ratio is the observed days per DDD divided by the days per DDD without PRE2DUP. A ratio near 1 means that women returned when the DDD of the dispensing ran out. The largest ratio is `r r_fmt(top$ratio)`, for `r top$family` (`r top$form`, category `r top$product_category`). There the observed median is `r r_fmt(top$observed_days_per_ddd)` days per DDD against `r r_fmt(top$days_per_ddd_without_pre2dup)` without PRE2DUP.
+
+## False stops without PRE2DUP
+
+```{r fs-table}
+tab <- rel_fs[cat_rank(product_category)]
+knitr::kable(
+  tab[, .(
+    product_category,
+    persons = n_fmt(persons),
+    stops = n_fmt(stops),
+    false_stops = n_fmt(false_stops),
+    rate = r_fmt(false_stop_rate, 3)
+  )],
+  col.names = c("Category", "Women with a stop", "Stops", "False stops", "False stop rate"),
+  align = c("l", "r", "r", "r", "r")
+)
+```
+
+The table shows the `r nrow(rel_fs)` released product categories of `r nrow(false_stops)`. The false stop rate is the false stops divided by the stops. It is highest in category `r hi_fs$product_category`, at `r r_fmt(hi_fs$false_stop_rate, 3)`, and lowest in category `r lo_fs$product_category`, at `r r_fmt(lo_fs$false_stop_rate, 3)`. A false stop is an episode end without PRE2DUP that a later dispensing of the woman contradicts.
+
+## Proposed groups
+
+A proposed group is one product category, `atc` and form. It lists only its released product families, and its counts include only those families. A group with two or more families is inconsistent when the largest median observed days per DDD is more than `r ratio_max` times the smallest. The flag is a screen. It does not prove that a group is homogeneous.
+
+Of `r nrow(groups)` proposed groups, `r sum(groups$suppressed)` are suppressed and `r nrow(rel_gr)` are released. Of the released groups, `r sum(n_fam == 1L)` have one family and `r sum(n_fam >= 2L)` have two or more. The `r nrow(incons)` inconsistent groups are these:
+
+```{r groups-table}
+tab <- incons[cat_rank(product_category)]
+knitr::kable(
+  tab[, .(
+    product_category, atc, form,
+    families = gsub(";", ", ", families, fixed = TRUE),
+    ratio = r_fmt(max_min_ratio)
+  )],
+  col.names = c("Category", "ATC", "Form", "Families", "Largest over smallest median"),
+  align = c("l", "l", "l", "l", "r")
+)
+```
+
+## Proposed design rows for PRE2DUP
+
+`rxpre2dup_design_proposed.xlsx` holds sheet `packages` in the format of `swereg::rxpre2dup_read_design()`, and sheet `left_out`. It holds one design row per package of `packages.csv` that is released and has released refill days. That is `r nrow(eligible)` of `r nrow(packages)` packages. Sheet `packages` has `r nrow(design)` design rows and sheet `left_out` has `r nrow(left_out)`.
+
+A package refill pair is a refill pair with the same `atc`, `lnmn` and pack DDD. Its refill days are the days between its two dates divided by the `antal` of the first dispensing. The durations of a design row come from the `r pctl[1]`th, `r pctl[2]`th and `r pctl[3]`th percentiles of its refill days:
+
+- `dur_min` is `max(1, round(refill_days_p10))`.
+- `dur_usual` is `max(dur_min, round(refill_days_p50))`.
+- `dur_max` is `max(dur_usual, round(refill_days_p90))`.
+
+Each design row has `status` `r paste(unique(c(design$status, left_out$status)), collapse = ", ")`. The table counts the design rows per product category.
+
+```{r design-table}
+key <- c("atc", "produkt", "lnmn", "form", "pack_ddd")
+d <- merge(
+  design[, c(key, "dur_usual"), with = FALSE],
+  packages[, c(key, "product_category"), with = FALSE],
+  by = key
+)
+stopifnot(nrow(d) == nrow(design))
+tab <- d[, .(
+  rows = .N,
+  dur_usual_min = min(dur_usual),
+  dur_usual_max = max(dur_usual)
+), by = product_category]
+tab <- tab[cat_rank(product_category)]
+knitr::kable(
+  tab,
+  col.names = c("Category", "Design rows", "Smallest dur_usual", "Largest dur_usual"),
+  align = c("l", "r", "r", "r")
+)
+```
+
+Read the workbook with `system.file("2023-mht", "pre2dup_evidence_20261204", "rxpre2dup_design_proposed.xlsx", package = "mht")`. `packages.csv` in the same folder gives the counts of each package. It also gives the share of dispensings that match the pack DDD and the share of starter packs.
+
+## Suppression
+
+Each table needs at least `r min_cell` women and `r min_cell` observations for a released statistic. A table shows a masked or suppressed cell as "`r masked`".
+
+- A `days_per_ddd` row needs `r min_cell` women and `r min_cell` refill pairs. Its days per DDD without PRE2DUP also needs `r min_cell` dispensings and `r min_cell` women with such a dispensing.
+- A `false_stops` row needs `r min_cell` women with a stop and `r min_cell` stops.
+- A `packages` row needs `r min_cell` women and `r min_cell` dispensings. Its refill days also need `r min_cell` package refill pairs and `r min_cell` women with such a pair.
+- A `groups` row is suppressed when all its families are suppressed.
+
+A suppressed row keeps its keys and has no count and no statistic. In a released row, every count below `r min_cell` is masked, and so is every statistic computed from it. A group lists only released families, so a suppressed count cannot be recovered by subtraction.
+
+```{r suppression-table}
+knitr::kable(
+  data.frame(
+    table = c("days_per_ddd", "false_stops", "packages", "groups"),
+    rows = c(nrow(days_per_ddd), nrow(false_stops), nrow(packages), nrow(groups)),
+    suppressed = c(
+      sum(days_per_ddd$suppressed), sum(false_stops$suppressed),
+      sum(packages$suppressed), sum(groups$suppressed)
+    )
+  ),
+  col.names = c("Table", "Rows", "Suppressed rows"),
+  align = c("l", "r", "r")
+)
+```

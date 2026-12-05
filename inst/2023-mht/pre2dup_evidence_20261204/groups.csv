@@ -1,0 +1,65 @@
+product_category,atc,form,persons,refill_pairs,families,max_min_ratio,inconsistent,suppressed
+A1,G03CA03,Depotplåster,18708,212818,climara;estradot;evopad;evorel;oesclim,2.26968325791855,TRUE,FALSE
+A1,G03CA03,Gel,4675,39435,divigel,,,FALSE
+A1,G03CA03,Transdermal gel,2633,9746,estrogel,,,FALSE
+A1,G03CA03,"Transdermal spray, lösning",8899,41642,lenzetto,,,FALSE
+A2,G03CA03,Dragerad tablett,11636,137475,progynon,,,FALSE
+A2,G03CA03,Tablett,8481,105411,femanest,,,FALSE
+A3,G03CA03,Vaginalinlägg,15198,183375,oestring,,,FALSE
+A3,G03CA03,Vaginaltablett,68195,869827,vagidonna;vagifem;vagirux,1.1125,FALSE,FALSE
+A4,G03CA04,Vaginalgel,4531,25806,blissel,,,FALSE
+A4,G03CA04,Vaginalkräm,20763,106846,ovesterin,,,FALSE
+A4,G03CA04,Vagitorium,19343,91312,estrokad;ovesterin,17.75,TRUE,FALSE
+A4,G03CC06,Vaginaltablett,,,,,,TRUE
+A4,G03XX01,Vagitorium,1726,8616,intrarosa,,,FALSE
+A5,G03CA04,Tablett,1398,28757,oestriolaspen;oestriolimipharma;oestriolmylan,1.90943807965085,TRUE,FALSE
+A6,G03CA57,Tablett,,,,,,TRUE
+A7,G03CA03,"Injektionsvätska, lösning",,,,,,TRUE
+B1,G03FA01,Depotplåster,3990,21794,estalis,,,FALSE
+B1,G03FA01,Tablett och depotplåster,,,,,,TRUE
+B1,G03FB05,Depotplåster,300,1578,estalissekvens,,,FALSE
+B11,G03FB08,Filmdragerad tablett,1130,5889,femoston,,,FALSE
+B12,G03FB09,Tablett,69,111,cyclabil,,,FALSE
+B2,G03FA01,Filmdragerad tablett,13694,113002,activelle;eviana;kliogest;noresmea,1.42857142857143,FALSE,FALSE
+B2,G03FA01,Tablett,11263,90024,cliovelle;femanor,1.08139534883721,FALSE,FALSE
+B3,G03FA12,Tablett,11873,145296,duova;indivina;premelle,1.33333333333333,FALSE,FALSE
+B3,G03FB06,Tablett,,,,,,TRUE
+B4,G03FA14,Filmdragerad tablett,1913,10952,femostonconti,,,FALSE
+B5,G03FA15,Dragerad tablett,,,,,,TRUE
+B6,G03FA17,Filmdragerad tablett,499,5461,angemin,,,FALSE
+B7,G03FB05,Depotplåster,827,4900,sequidot,,,FALSE
+B8,G03FB05,Filmdragerad tablett,12076,102559,novofem;trisekvens,1,FALSE,FALSE
+B8,G03FB05,Tablett,3031,21433,femasekvens,,,FALSE
+B9,G03FB06,Tablett,2167,18504,divinaplus;trivina,1.01268115942029,FALSE,FALSE
+C1,G03DA04,INJEKTIONSVÄTSKA,23,42,progesteron,,,FALSE
+C1,G03DA04,KAPSLAR,11,67,utrogest,,,FALSE
+C1,G03DA04,"Kapsel, mjuk",,,,,,TRUE
+C1,G03DA04,Ospecificerad,,,,,,TRUE
+C1,G03DA04,Vaginalgel,2256,6666,crinone,,,FALSE
+C1,G03DA04,"Vaginalkapsel, mjuk",3388,21759,utrogestan,,,FALSE
+C1,G03DA04,Vaginaltablett,3264,11384,lutinus,,,FALSE
+C1,G03DA04,Vagitorium,4766,13831,cyclogest;progesteronmicapl,1.54023102310231,TRUE,FALSE
+C2,G03DA04,"Injektionsvätska, lösning",51,177,prolutex,,,FALSE
+C3,G03AC09,Filmdragerad tablett,46314,451978,azalia;ceranor;cerazette;desogestrelorifarm;desogestrelsandoz;desogestrelteva;gestrina;velavel;zarelle,1.29242857142857,FALSE,FALSE
+C3,G03AC09,Tablett,8910,38231,desogestrelstada;vinelle,1.0054347826087,FALSE,FALSE
+C3,G03AC10,Filmdragerad tablett,1380,7875,slinda,,,FALSE
+C3,G03DB08,Tablett,244,2723,dienogestbesins;endovelle;visanne,1.07594936708861,FALSE,FALSE
+C4,G03DA02,Tablett,19508,82840,gestapuran;provera,1.94879739123058,TRUE,FALSE
+C4,G03DC02,Tablett,14967,50298,primolutnor,,,FALSE
+C4,G03DC03,Tablett,287,4713,orgametril,,,FALSE
+C5,G03DB01,Filmdragerad tablett,34,90,duphaston,,,FALSE
+C5,G03DB01,Tablett,,,,,,TRUE
+D1,G03AC06,"Injektionsvätska, suspension",2900,21578,depoprogevera;depoprovera,1.04494382022472,FALSE,FALSE
+D1,G03AC06,"Injektionsvätska, suspension, förfylld spruta",13398,213593,depoprovera,,,FALSE
+D2,G03AC08,Implantat,59,73,implanon;nexplanon,1.28260869565217,FALSE,FALSE
+F1,G03CX01,Tablett,6411,80571,boltin;livial;tibelia;tibocina;tibolonaristo;tibolonmylan;tibolonorifarm,1.84659090909091,TRUE,FALSE
+H1,G03BA03,Depotplåster,91,330,intrinsa,,,FALSE
+H1,G03BA03,Gel,,,,,,TRUE
+H1,G03BA03,Gel i dospåse,43,56,testogel,,,FALSE
+H1,G03BA03,INJEKTIONSVÄTSKA,,,,,,TRUE
+H1,G03BA03,"Injektionsvätska, lösning",2027,44854,nebido,,,FALSE
+H1,G03BA03,"Injektionsvätska, lösning i förfylld spruta",,,,,,TRUE
+H1,G03BA03,"Kapsel, mjuk",95,742,undestortestocaps,,,FALSE
+H1,G03BA03,Transdermal gel,4187,55846,testavan;testim;testogel;tostrex,1.24585714285714,FALSE,FALSE
+I1,G03AC01,Tablett,8604,81816,minipe,,,FALSE
+I2,G03AC02,Tablett,8033,89064,exlutena,,,FALSE
