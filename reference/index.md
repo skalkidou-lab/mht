@@ -29,6 +29,14 @@ and in whether the `rd_approach*` exposure variables are produced.
 - [`add_lmed_v20230509()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20230509.md)
   : Add 2023 MHT exposure variables to a person-week skeleton
 
+## Duration evidence
+
+Evidence about the durations that LMED records for MHT dispensings, with
+small cells suppressed.
+
+- [`pre2dup_evidence_v20261204()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_evidence_v20261204.md)
+  : Evidence on LMED durations for MHT, without PRE2DUP, 2026-12-04
+
 ## Synthetic fixtures
 
 Small synthetic tables carrying no real person data, used by the

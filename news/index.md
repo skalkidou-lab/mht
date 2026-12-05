@@ -1,5 +1,21 @@
 # Changelog
 
+## mht 26.12.4
+
+- **[`pre2dup_evidence_v20261204()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_evidence_v20261204.md)
+  is new.** It takes MHT dispensings and hospital stays. It returns five
+  tables of evidence about LMED durations without PRE2DUP:
+  `days_per_ddd`, `false_stops`, `packages`, `groups` and `provenance`.
+  Each dispensing with `fddd > 0` gets its own duration from
+  `lmed_durations_v20261105()`.
+- **Every table suppresses a cell with fewer than `min_cell` persons or
+  observations.** A suppressed row keeps its keys and carries `NA` in
+  every count and statistic. In a row that is not suppressed, a count
+  below `min_cell` is `NA`, and so is every statistic computed from it.
+  `min_cell` is 10 by default.
+- The function reads the 2026-11-05 product table and calls the
+  2026-11-05 duration code. No existing function or workbook changed.
+
 ## mht 26.11.13
 
 - **[`add_lmed_v20261113()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261113.md)
