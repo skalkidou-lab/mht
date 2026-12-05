@@ -55,6 +55,13 @@ reference:
   - add_lmed_v20250909
   - add_lmed_v20230509
 
+- title: Duration evidence
+  desc: >
+    Evidence about the durations that LMED records for MHT dispensings, with
+    small cells suppressed.
+  contents:
+  - pre2dup_evidence_v20261204
+
 - title: Synthetic fixtures
   desc: >
     Small synthetic tables carrying no real person data, used by the examples
