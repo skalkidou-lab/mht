@@ -447,6 +447,11 @@ pre2dup_days_per_ddd_v20261204 <- function(x, pairs, min_cell) {
   d[, persons_without := NULL]
   data.table::setcolorder(d, c(keys, "persons", "refill_pairs"))
   data.table::setorderv(d, keys)
+  # The merges above key `d`. Grouping on a merge()-keyed table with
+  # latin1-marked text can split a group (data.table 1.18.4, observed), so
+  # the table leaves without a key and `medians` in the groups step groups an
+  # unkeyed table.
+  data.table::setkey(d, NULL)
   return(d[])
 }
 
@@ -697,7 +702,15 @@ pre2dup_groups_v20261204 <- function(days_per_ddd, pairs, min_cell) {
     ),
     by = group
   ]
-  kept_pairs <- merge(pairs, kept[, keys, with = FALSE], by = keys)
+  # sort = FALSE leaves the result without a key. Grouping on a
+  # merge()-keyed table with latin1-marked text can split a group
+  # (data.table 1.18.4, observed), and the count of persons then splits too.
+  kept_pairs <- merge(
+    pairs,
+    kept[, keys, with = FALSE],
+    by = keys,
+    sort = FALSE
+  )
   persons <- kept_pairs[,
     list(persons = data.table::uniqueN(lopnr)),
     by = group

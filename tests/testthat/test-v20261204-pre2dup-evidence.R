@@ -638,3 +638,40 @@ test_that("17: a family pair with a different forpddd or lnmn is no package refi
   expect_true(all(is.na(p$refill_pairs)))
   expect_true(all(p$refill_suppressed))
 })
+
+test_that("18: Latin-1 text gives no duplicate key and exact person counts", {
+  # Two forms marked latin1, each with refill pairs from several persons.
+  cream <- persons_filling(1:4, n = 3L, every = 84L)
+  cream[, lform := iconv("Vaginalkr\u00e4m", "UTF-8", "latin1")]
+  pessary <- persons_filling(3:7, n = 2L, every = 84L, forpddd = 30)
+  pessary[, lform := iconv("Vaginalkr\u00e4m, f\u00f6rpackning", "UTF-8", "latin1")]
+  lmed <- rbind(cream, pessary)
+  res <- pre2dup_evidence_v20261204(lmed, no_stays(), min_cell = 1)
+
+  group <- c("product_category", "atc", "form")
+  table_keys <- list(
+    days_per_ddd = c(group, "family"),
+    false_stops = "product_category",
+    packages = c("atc", "produkt", "lnmn", "form", "pack_ddd"),
+    groups = group,
+    provenance = "key"
+  )
+  for (tbl in names(table_keys)) {
+    expect_identical(anyDuplicated(res[[tbl]], by = table_keys[[tbl]]), 0L)
+  }
+  expect_null(data.table::key(res$days_per_ddd))
+  expect_identical(nrow(res$groups), 2L)
+  persons <- c(
+    cream = length(unique(cream$lopnr)),
+    pessary = length(unique(pessary$lopnr))
+  )
+  forms <- enc2utf8(res$groups$form)
+  expect_identical(
+    res$groups$persons[forms == enc2utf8(cream$lform[1L])],
+    persons[["cream"]]
+  )
+  expect_identical(
+    res$groups$persons[forms == enc2utf8(pessary$lform[1L])],
+    persons[["pessary"]]
+  )
+})
