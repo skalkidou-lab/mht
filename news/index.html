@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lmed-v20261113.html">What add_lmed_v20261113() does</a></li>
+    <li><a class="dropdown-item" href="../articles/pre2dup-evidence-v20261204.html">Evidence on LMED durations for MHT, without PRE2DUP</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -42,6 +43,10 @@
 <li>
 <strong>Every table suppresses a cell with fewer than <code>min_cell</code> persons or observations.</strong> A suppressed row keeps its keys and carries <code>NA</code> in every count and statistic. In a row that is not suppressed, a count below <code>min_cell</code> is <code>NA</code>, and so is every statistic computed from it. <code>min_cell</code> is 10 by default.</li>
 <li>The function reads the 2026-11-05 product table and calls the 2026-11-05 duration code. No existing function or workbook changed.</li>
+<li>
+<strong><code>inst/2023-mht/pre2dup_evidence_20261204/</code> ships the five tables of one run</strong> on a fixed random sample of 500 batches, with every count below 10 masked. It also ships <code>rxpre2dup_design_proposed.xlsx</code>, one proposed PRE2DUP design row per package with released refill days, each with <code>status</code> <code>auto</code>.</li>
+<li>
+<strong><code><a href="../articles/pre2dup-evidence-v20261204.html">vignette("pre2dup-evidence-v20261204")</a></code> is new.</strong> It reads only that folder. It shows how mht makes durations without PRE2DUP, what the run measured, the tables, the proposed groups and the proposed design rows. A test checks every suppression and masking rule on every shipped row.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.11.13" id="mht-261113">mht 26.11.13<a class="anchor" aria-label="anchor" href="#mht-261113"></a></h2>

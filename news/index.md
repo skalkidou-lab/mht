@@ -15,6 +15,16 @@
   `min_cell` is 10 by default.
 - The function reads the 2026-11-05 product table and calls the
   2026-11-05 duration code. No existing function or workbook changed.
+- **`inst/2023-mht/pre2dup_evidence_20261204/` ships the five tables of
+  one run** on a fixed random sample of 500 batches, with every count
+  below 10 masked. It also ships `rxpre2dup_design_proposed.xlsx`, one
+  proposed PRE2DUP design row per package with released refill days,
+  each with `status` `auto`.
+- **[`vignette("pre2dup-evidence-v20261204")`](https://skalkidou-lab.github.io/mht/articles/pre2dup-evidence-v20261204.md)
+  is new.** It reads only that folder. It shows how mht makes durations
+  without PRE2DUP, what the run measured, the tables, the proposed
+  groups and the proposed design rows. A test checks every suppression
+  and masking rule on every shipped row.
 
 ## mht 26.11.13
 
