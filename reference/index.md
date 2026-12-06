@@ -33,9 +33,12 @@ and in whether the `rd_approach*` exposure variables are produced.
 
 ## Duration evidence
 
-Evidence about the durations that LMED records for MHT dispensings, with
-small cells suppressed.
+Evidence about the durations that LMED records for MHT dispensings, and
+a comparison of the weeks without and with PRE2DUP, with small cells
+suppressed.
 
+- [`pre2dup_comparison_v20261206()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_comparison_v20261206.md)
+  : Compare MHT category weeks and approaches without and with PRE2DUP
 - [`pre2dup_evidence_v20261204()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_evidence_v20261204.md)
   : Evidence on LMED durations for MHT, without PRE2DUP, 2026-12-04
 

@@ -27,6 +27,17 @@
   flags as inconsistent.
 - `dev/pre2dup-design-20261206.R` makes both files from
   `inst/2023-mht/pre2dup_evidence_20261204/`.
+- **[`pre2dup_comparison_v20261206()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_comparison_v20261206.md)
+  is new.** It runs
+  [`add_lmed_v20261206()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261206.md)
+  on a grid of every ISO week from 2006-W01 to 2024-W52 for the persons
+  in `ids`. It returns four tables: `category`, `approach`, `agreement`
+  and `provenance`.
+- **`category` counts persons, person-weeks, episodes, stops and false
+  stops per category, without and with PRE2DUP.** `approach` counts
+  persons and person-weeks per approach and level. `agreement` counts
+  person-weeks per pair of levels. Every count below `min_cell` is `NA`,
+  and so is every rate computed from one.
 
 ## mht 26.12.4
 

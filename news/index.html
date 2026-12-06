@@ -49,6 +49,10 @@
 <strong><code>inst/2023-mht/pre2dup_groups_20261206.csv</code> lists the 6 PRE2DUP bases that are split by product family.</strong> Each is a <code>product_category</code>, <code>atc</code> and <code>lform</code> that <code>groups.csv</code> of 2026-12-04 flags as inconsistent.</li>
 <li>
 <code>dev/pre2dup-design-20261206.R</code> makes both files from <code>inst/2023-mht/pre2dup_evidence_20261204/</code>.</li>
+<li>
+<strong><code><a href="../reference/pre2dup_comparison_v20261206.html">pre2dup_comparison_v20261206()</a></code> is new.</strong> It runs <code><a href="../reference/add_lmed_v20261206.html">add_lmed_v20261206()</a></code> on a grid of every ISO week from 2006-W01 to 2024-W52 for the persons in <code>ids</code>. It returns four tables: <code>category</code>, <code>approach</code>, <code>agreement</code> and <code>provenance</code>.</li>
+<li>
+<strong><code>category</code> counts persons, person-weeks, episodes, stops and false stops per category, without and with PRE2DUP.</strong> <code>approach</code> counts persons and person-weeks per approach and level. <code>agreement</code> counts person-weeks per pair of levels. Every count below <code>min_cell</code> is <code>NA</code>, and so is every rate computed from one.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.4" id="mht-26124">mht 26.12.4<a class="anchor" aria-label="anchor" href="#mht-26124"></a></h2>
