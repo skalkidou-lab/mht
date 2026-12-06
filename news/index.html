@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,11 +39,16 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.6" id="mht-26126">mht 26.12.6<a class="anchor" aria-label="anchor" href="#mht-26126"></a></h2>
 <ul><li>
+<strong><code><a href="../reference/add_lmed_v20261206.html">add_lmed_v20261206()</a></code> is new.</strong> It writes every column of <code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code> with the same values, and adds <code>approachpre2dup1</code> to <code>approachpre2dup6</code> and 28 <code>rd_approachpre2dup*</code> columns. In those columns, the categories in the required argument <code>pre2dup_categories</code> take their weeks from <code><a href="https://papadopoulos-lab.github.io/swereg/reference/add_rxpre2dup.html" class="external-link">swereg::add_rxpre2dup()</a></code>. D3 and E1 MUST NOT be in <code>pre2dup_categories</code>.</li>
+<li>
+<strong>The PRE2DUP group of a dispensing is <code>product_category|atc|lform</code>.</strong> For the 6 bases in <code>pre2dup_groups_20261206.csv</code>, the group adds the product family. The attribute <code>pre2dup_coverage</code> of the returned skeleton gives the share of purchases of each group that match a design row.</li>
+<li><strong>mht now imports swereg (&gt;= 27.3.27).</strong></li>
+<li>
 <strong><code>inst/2023-mht/rxpre2dup_design_20261206.xlsx</code> is the approved PRE2DUP design.</strong> It holds the 215 rows of <code>rxpre2dup_design_proposed.xlsx</code> with <code>status</code> <code>approved</code> and the approval date in <code>source</code>. Every other cell is unchanged.</li>
 <li>
 <strong><code>inst/2023-mht/pre2dup_groups_20261206.csv</code> lists the 6 PRE2DUP bases that are split by product family.</strong> Each is a <code>product_category</code>, <code>atc</code> and <code>lform</code> that <code>groups.csv</code> of 2026-12-04 flags as inconsistent.</li>
 <li>
-<code>dev/pre2dup-design-20261206.R</code> makes both files from <code>inst/2023-mht/pre2dup_evidence_20261204/</code>. No code reads them yet.</li>
+<code>dev/pre2dup-design-20261206.R</code> makes both files from <code>inst/2023-mht/pre2dup_evidence_20261204/</code>.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.4" id="mht-26124">mht 26.12.4<a class="anchor" aria-label="anchor" href="#mht-26124"></a></h2>
@@ -173,7 +178,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.9.3" id="mht-2693">mht 26.9.3<a class="anchor" aria-label="anchor" href="#mht-2693"></a></h2>
 <ul><li>
-<strong>The skeleton MUST hold weekly rows only, and both 2026 entry points now say so.</strong> A skeleton from <code>swereg::create_skeleton()</code> also carries one annual row per person per year, marked <code>is_isoyear == TRUE</code>, with an <code>isoyearweek</code> such as <code>"1946-**"</code>. That value is no ISO week, so the run stops. Pass <code>skeleton[is_isoyear == FALSE]</code>, and fill the annual rows in the caller.</li>
+<strong>The skeleton MUST hold weekly rows only, and both 2026 entry points now say so.</strong> A skeleton from <code><a href="https://papadopoulos-lab.github.io/swereg/reference/create_skeleton.html" class="external-link">swereg::create_skeleton()</a></code> also carries one annual row per person per year, marked <code>is_isoyear == TRUE</code>, with an <code>isoyearweek</code> such as <code>"1946-**"</code>. That value is no ISO week, so the run stops. Pass <code>skeleton[is_isoyear == FALSE]</code>, and fill the annual rows in the caller.</li>
 <li>
 <strong>A new test pins that contract.</strong> An annual row stops the run, and the weekly subset runs. A later dated entry point that accepts an annual row has to change the test to do so.</li>
 <li>

@@ -47,10 +47,12 @@ to `edatum + d - 1`.
 
 With PRE2DUP, the duration of a dispensing comes from a design row of
 its package. A design row gives three durations: `dur_min`, `dur_usual`
-and `dur_max`. `swereg::add_rxpre2dup()` matches a dispensing to a
-design row with an equal `atc`, `produkt` and `lnmn`. The match also
-needs `fddd / antal` within 0.005 of the pack DDD. This article proposes
-the design rows. It reports no PRE2DUP periods.
+and `dur_max`.
+[`swereg::add_rxpre2dup()`](https://papadopoulos-lab.github.io/swereg/reference/add_rxpre2dup.html)
+matches a dispensing to a design row with an equal `atc`, `produkt` and
+`lnmn`. The match also needs `fddd / antal` within 0.005 of the pack
+DDD. This article proposes the design rows. It reports no PRE2DUP
+periods.
 
 ## The measurement
 
@@ -284,10 +286,11 @@ inconsistent groups are these:
 ## Proposed design rows for PRE2DUP
 
 `rxpre2dup_design_proposed.xlsx` holds sheet `packages` in the format of
-`swereg::rxpre2dup_read_design()`, and sheet `left_out`. It holds one
-design row per package of `packages.csv` that is released and has
-released refill days. That is 215 of 312 packages. Sheet `packages` has
-215 design rows and sheet `left_out` has 0.
+[`swereg::rxpre2dup_read_design()`](https://papadopoulos-lab.github.io/swereg/reference/rxpre2dup_read_design.html),
+and sheet `left_out`. It holds one design row per package of
+`packages.csv` that is released and has released refill days. That is
+215 of 312 packages. Sheet `packages` has 215 design rows and sheet
+`left_out` has 0.
 
 A package refill pair is a refill pair with the same `atc`, `lnmn` and
 pack DDD. Its refill days are the days between its two dates divided by

@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.4</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.6</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -93,7 +93,7 @@ Section 2</a>.</p>
 <blockquote>
 <p><strong>Assessment of MHT exposure.</strong> MHT exposure was derived
 from dispensations in the Swedish Prescribed Drug Register
-(Socialstyrelsen 2024), using the R package mht (version 26.12.4,
+(Socialstyrelsen 2024), using the R package mht (version 26.12.6,
 function <code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code>). Each dispensed product name
 was classified by a product table shipped with the package into one of
 33 categories, defined by drug group, route of administration and
@@ -1370,7 +1370,7 @@ former-use weeks per rule, summed over the 14 columns of that rule.</p>
 <div class="section level3">
 <h3 id="the-skeleton-must-be-weekly">The skeleton must be weekly<a class="anchor" aria-label="anchor" href="#the-skeleton-must-be-weekly"></a>
 </h3>
-<p><code>swereg::create_skeleton()</code> writes one annual row per
+<p><code><a href="https://papadopoulos-lab.github.io/swereg/reference/create_skeleton.html" class="external-link">swereg::create_skeleton()</a></code> writes one annual row per
 person per year before the weekly rows. An annual row holds
 <code>is_isoyear = TRUE</code> and an <code>isoyearweek</code> that is
 no ISO week:</p>

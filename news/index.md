@@ -2,6 +2,21 @@
 
 ## mht 26.12.6
 
+- **[`add_lmed_v20261206()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261206.md)
+  is new.** It writes every column of
+  [`add_lmed_v20261113()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261113.md)
+  with the same values, and adds `approachpre2dup1` to
+  `approachpre2dup6` and 28 `rd_approachpre2dup*` columns. In those
+  columns, the categories in the required argument `pre2dup_categories`
+  take their weeks from
+  [`swereg::add_rxpre2dup()`](https://papadopoulos-lab.github.io/swereg/reference/add_rxpre2dup.html).
+  D3 and E1 MUST NOT be in `pre2dup_categories`.
+- **The PRE2DUP group of a dispensing is `product_category|atc|lform`.**
+  For the 6 bases in `pre2dup_groups_20261206.csv`, the group adds the
+  product family. The attribute `pre2dup_coverage` of the returned
+  skeleton gives the share of purchases of each group that match a
+  design row.
+- **mht now imports swereg (\>= 27.3.27).**
 - **`inst/2023-mht/rxpre2dup_design_20261206.xlsx` is the approved
   PRE2DUP design.** It holds the 215 rows of
   `rxpre2dup_design_proposed.xlsx` with `status` `approved` and the
@@ -11,7 +26,7 @@
   `product_category`, `atc` and `lform` that `groups.csv` of 2026-12-04
   flags as inconsistent.
 - `dev/pre2dup-design-20261206.R` makes both files from
-  `inst/2023-mht/pre2dup_evidence_20261204/`. No code reads them yet.
+  `inst/2023-mht/pre2dup_evidence_20261204/`.
 
 ## mht 26.12.4
 
@@ -279,11 +294,13 @@
 ## mht 26.9.3
 
 - **The skeleton MUST hold weekly rows only, and both 2026 entry points
-  now say so.** A skeleton from `swereg::create_skeleton()` also carries
-  one annual row per person per year, marked `is_isoyear == TRUE`, with
-  an `isoyearweek` such as `"1946-**"`. That value is no ISO week, so
-  the run stops. Pass `skeleton[is_isoyear == FALSE]`, and fill the
-  annual rows in the caller.
+  now say so.** A skeleton from
+  [`swereg::create_skeleton()`](https://papadopoulos-lab.github.io/swereg/reference/create_skeleton.html)
+  also carries one annual row per person per year, marked
+  `is_isoyear == TRUE`, with an `isoyearweek` such as `"1946-**"`. That
+  value is no ISO week, so the run stops. Pass
+  `skeleton[is_isoyear == FALSE]`, and fill the annual rows in the
+  caller.
 - **A new test pins that contract.** An annual row stops the run, and
   the weekly subset runs. A later dated entry point that accepts an
   annual row has to change the test to do so.
