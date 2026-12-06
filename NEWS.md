@@ -1,3 +1,10 @@
+# mht 26.12.7
+
+* **`add_lmed_v20261207()` and `pre2dup_comparison_v20261207()` are new.** They take the arguments of their 2026-12-06 versions and read the PRE2DUP design of 2026-12-07. The group map stays `pre2dup_groups_20261206.csv`.
+* **`inst/2023-mht/rxpre2dup_design_20261207.xlsx` is the approved PRE2DUP design from all 2,194 LMED batches.** It holds the 237 rows of the proposed design with `status` `approved` and the approval date in `source`. Every other cell is unchanged.
+* **`inst/2023-mht/pre2dup_evidence_20261207/` ships the 6 evidence files of the all-batch run**, with their md5 sums in `MANIFEST.md5`. `dev/pre2dup-design-20261207.R` makes the design from them.
+* **`pre2dup_comparison_v20261207()` adds `n_purchases_all` and `n_unmatched_all` to `provenance`.** They count the PRE2DUP purchases of all groups, and those that match no design row. Each total is masked below `min_cell`, like every count.
+
 # mht 26.12.6
 
 * **`add_lmed_v20261206()` is new.** It writes every column of `add_lmed_v20261113()` with the same values, and adds `approachpre2dup1` to `approachpre2dup6` and 28 `rd_approachpre2dup*` columns. In those columns, the categories in the required argument `pre2dup_categories` take their weeks from `swereg::add_rxpre2dup()`. D3 and E1 MUST NOT be in `pre2dup_categories`.

@@ -44,6 +44,7 @@ reference:
     they read, in how the product categories are flagged, and in whether the
     `rd_approach*` exposure variables are produced.
   contents:
+  - add_lmed_v20261207
   - add_lmed_v20261206
   - add_lmed_v20261113
   - add_lmed_v20261112
@@ -62,6 +63,7 @@ reference:
     comparison of the weeks without and with PRE2DUP, with small cells
     suppressed.
   contents:
+  - pre2dup_comparison_v20261207
   - pre2dup_comparison_v20261206
   - pre2dup_evidence_v20261204
 

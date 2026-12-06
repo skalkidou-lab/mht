@@ -1,0 +1,335 @@
+atc,produkt,lnmn,form,pack_ddd,product_category,dispensings,persons,pack_ddd_match_share,starter_pack_share,refill_pairs,refill_days_p10,refill_days_p50,refill_days_p90,refill_suppressed,suppressed
+G02BA03,Jaydess,"Jaydess, intrauterint inlägg 13,5 mg",Intrauterint inlägg,,E1,9376,6863,0,0.000319965870307167,,,,,TRUE,FALSE
+G02BA03,Jaydess,"Jaydess, intrauterint inlägg 13,5 mg Paranova Läkemedel AB",Intrauterint inlägg,,E1,27,27,0,0,,,,,TRUE,FALSE
+G02BA03,Kyleena,"Kyleena, intrauterint inlägg 19,5 mg",Intrauterint inlägg,,E1,25160,21770,0,0.000238473767885533,,,,,TRUE,FALSE
+G02BA03,Levosert,"Levosert, intrauterint inlägg 20 mikrogram/24 timmar",Intrauterint inlägg,,E1,2006,1975,0,0,,,,,TRUE,FALSE
+G02BA03,Levosertone,"Levosertone, intrauterint inlägg 20 mikrogram/24 timmar",Intrauterint inlägg,,E1,175,174,0,0,,,,,TRUE,FALSE
+G02BA03,Mirena,"Mirena, intrauterint inlägg 20 mikrogram/24 timmar",Intrauterint inlägg,,E1,608978,372957,0,0.000106736203935118,,,,,TRUE,FALSE
+G03AC01,Mini-Pe®,"Mini-Pe, tablett 0,35 mg",Tablett,84,I1,428852,53554,0.999932377603462,0.000251835131933627,363015,65,85,112,FALSE,FALSE
+G03AC02,Exlutena®,"Exlutena, tablett 0,5 mg",Tablett,84,I2,453199,50370,0.999924977769148,0.000187555577130576,391827,67,85,109,FALSE,FALSE
+G03AC03,Jadelle®,Jadelle implantat 75mg med inf,Implantat,,D3,1048,1033,0,0,,,,,TRUE,FALSE
+G03AC06,Depo-Progevera,"Depo-Progevera, inj-vätska, suspension 150 mg/ml Orifarm AB","Injektionsvätska, suspension",89.82,D1,5508,1835,1,0.000181554103122731,3296,56,95,225,FALSE,FALSE
+G03AC06,Depo-Provera,"Depo-Provera injv,sus 150mg/ml","Injektionsvätska, suspension",89.82,D1,,,,,,,,,TRUE,TRUE
+G03AC06,Depo-Provera,"Depo-Provera, injektionsvätska, suspension, förfylld spruta 150 mg/ml Orifarm AB","Injektionsvätska, suspension, förfylld spruta",89.82,D1,,,,,,,,,TRUE,TRUE
+G03AC06,Depo-Provera®,"Depo-Provera, inj-vätska, suspension 150 mg/ml Pfizer AB","Injektionsvätska, suspension",89.82,D1,114059,18634,1,7.01391385160312e-05,90683,64,89,145,FALSE,FALSE
+G03AC06,Depo-Provera®,"Depo-Provera, inj-vätska, suspension 150 mg/ml Pfizer AB","Injektionsvätska, suspension",2964.07,D1,18,15,1,0,,,,,TRUE,FALSE
+G03AC06,Depo-Provera®,"Depo-Provera, inj-vätska, suspension 150 mg/ml Pfizer AB","Injektionsvätska, suspension",6017.96,D1,,,,,,,,,TRUE,TRUE
+G03AC06,Depo-Provera®,"Depo-Provera, injektionsvätska, suspension, förfylld spruta 150 mg/ml Pfizer AB","Injektionsvätska, suspension, förfylld spruta",89.82,D1,1034379,67484,1,6.67066906810753e-05,938444,66,90,147,FALSE,FALSE
+G03AC08,Implanon®,Implanon implantat 68mg,Implantat,1000,D2,19843,17016,1,0.0001511868165096,75,18.4,144,311.2,FALSE,FALSE
+G03AC08,Nexplanon,"Nexplanon, implantat 68 mg Orifarm AB",Implantat,1000,D2,75,75,1,0,,,,,TRUE,FALSE
+G03AC08,Nexplanon®,"Nexplanon, implantat 68 mg Organon Sweden AB",Implantat,1000,D2,38890,22597,1,0.000128567755206994,177,12.6,100,324,FALSE,FALSE
+G03AC09,Azalia,"Azalia, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,90074,36556,1,0.000510691209450008,38098,61.5,90,266,FALSE,FALSE
+G03AC09,Azalia,"Azalia, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,30967,17024,1,0.000161462201698582,8664,121,171,333,FALSE,FALSE
+G03AC09,Ceranor,"Ceranor, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,7586,6169,1,0.000131821776957553,1369,59,99,178,FALSE,FALSE
+G03AC09,Cerazette®,"Cerazette, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,1561329,250262,0.999892399359776,0.000650727681353514,1119667,65,85,115,FALSE,FALSE
+G03AC09,Cerazette®,"Cerazette, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,602062,114314,0.998845633838375,5.4811630695842e-05,361591,138,168,204,FALSE,FALSE
+G03AC09,Desogestrel Orifarm,"Desogestrel Orifarm, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,22423,14508,1,0.00102573250680105,6295,65.8682634730539,95,336,FALSE,FALSE
+G03AC09,Desogestrel Orifarm,"Desogestrel Orifarm, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,9661,7645,1,0.00031052686057344,1553,132.530120481928,168.674698795181,336,FALSE,FALSE
+G03AC09,Desogestrel STADA,"Desogestrel STADA, tablett 75 mikrogram",Tablett,84,C3,41771,25972,1,0.00083790189365828,10433,71,94,273,FALSE,FALSE
+G03AC09,Desogestrel Sandoz,"Desogestrel Sandoz, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,75171,35233,1,0.000319272059703875,25946,67,105,307,FALSE,FALSE
+G03AC09,Desogestrel Sandoz,"Desogestrel Sandoz, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,30048,16974,1,0.000299520766773163,7931,115,169,337,FALSE,FALSE
+G03AC09,Desogestrel Teva,"Desogestrel Teva, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,5978,5579,1,0.000334560053529609,339,57.4,87,320.4,FALSE,FALSE
+G03AC09,Desogestrel Teva,"Desogestrel Teva, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,3982,3510,1,0.000502260170768458,437,141,168,335,FALSE,FALSE
+G03AC09,Gestrina,"Gestrina, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,78516,34217,1,0.00101890060624586,35575,63,86,204,FALSE,FALSE
+G03AC09,Gestrina,"Gestrina, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,35731,19433,1,0.00016792141277882,9265,127,169,306,FALSE,FALSE
+G03AC09,Velavel,"Velavel, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,54146,24001,1,0.000387840283677465,22964,74,107,283,FALSE,FALSE
+G03AC09,Velavel,"Velavel, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,29878,16513,1,0.000133877769596359,8094,118,180,338,FALSE,FALSE
+G03AC09,Vinelle,"Vinelle, tablett 75 mikrogram",Tablett,84,C3,170580,52977,1,0.000451401102122171,93509,67,112,265,FALSE,FALSE
+G03AC09,Vinelle,"Vinelle, tablett 75 mikrogram",Tablett,168,C3,90865,30020,1,6.60320255323832e-05,43029,127,168.674698795181,328,FALSE,FALSE
+G03AC09,Zarelle,"Zarelle, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,84,C3,23352,16419,1,0.000214114422747516,5508,65.9604790419162,84,240,FALSE,FALSE
+G03AC09,Zarelle,"Zarelle, filmdragerad tablett 75 mikrogram",Filmdragerad tablett,168,C3,7604,6225,1,0.000131509731720147,1200,142.45,168.674698795181,333,FALSE,FALSE
+G03AC10,Slinda,"Slinda, filmdragerad tablett 4 mg",Filmdragerad tablett,84,C3,46595,9727,1,0.000815538147869943,36251,52,80,106,FALSE,FALSE
+G03BA03,Intrinsa,"Intrinsa, depotplåster 300 mikrogram/24 timmar",Depotplåster,,H1,67,10,0,0,,,,,TRUE,FALSE
+G03BA03,Intrinsa,"Intrinsa, depotplåster 300mikrogram/24timmar",Depotplåster,0.8,H1,2197,696,1,0.000910332271279017,1437,21,31,77.2666666666667,FALSE,FALSE
+G03BA03,Nebido,"Nebido, inj-vätska, lösning 1000 mg/4 ml Abacus Medicine A/S","Injektionsvätska, lösning",55.56,H1,27,27,1,0,,,,,TRUE,FALSE
+G03BA03,Nebido,"Nebido, inj-vätska, lösning 1000 mg/4 ml Cross Pharma AB","Injektionsvätska, lösning",55.56,H1,773,666,1,0,40,14,67.5,98.5,FALSE,FALSE
+G03BA03,Nebido,"Nebido, inj-vätska, lösning 1000 mg/4 ml Ebb Medical AB","Injektionsvätska, lösning",55.56,H1,2947,1937,1,0,502,29,69,115,FALSE,FALSE
+G03BA03,Nebido,"Nebido, inj-vätska, lösning 1000 mg/4 ml Medartuum AB","Injektionsvätska, lösning",55.56,H1,16869,4573,1,0,5043,22,66,120.9,FALSE,FALSE
+G03BA03,Nebido,"Nebido, inj-vätska, lösning 1000 mg/4 ml Orifarm AB","Injektionsvätska, lösning",55.56,H1,60145,7048,1,0,30434,29,67,119,FALSE,FALSE
+G03BA03,Nebido,"Nebido, inj-vätska, lösning 1000 mg/4 ml Paranova Läkemedel AB","Injektionsvätska, lösning",55.56,H1,13844,4335,1,0,3297,27,68,124,FALSE,FALSE
+G03BA03,Nebido,"Nebido, inj-vätska, lösning 1000 mg/4 ml Pharmachim AB","Injektionsvätska, lösning",55.56,H1,13580,4509,1,0,2851,23,65,119,FALSE,FALSE
+G03BA03,Nebido®,Nebido injvä 1000mg/4ml,"Injektionsvätska, lösning",55.56,H1,41986,3418,1,4.76349259276902e-05,37423,34,77,124,FALSE,FALSE
+G03BA03,Nebido®,"Nebido, inj-vätska, lösning 1000 mg/4 ml Grunenthal Sweden AB","Injektionsvätska, lösning",55.56,H1,75321,7986,1,0,43247,27.5,69,121,FALSE,FALSE
+G03BA03,Testavan,"Testavan, transdermal gel 20 mg/g The Simple Pharma Company Limited",Transdermal gel,34.2,H1,19159,2655,1,0,15560,15,36,91.0500000000002,FALSE,FALSE
+G03BA03,Testavan,"Testavan, transdermal gel 20 mg/g The Simple Pharma Company Limited",Transdermal gel,102.6,H1,48,42,1,0,,,,,TRUE,FALSE
+G03BA03,Testim,"Testim, transdermal gel 50 mg Endo Ventures Limited",Transdermal gel,30,H1,3795,839,1,0,2678,12.45,31,76.1000000000001,FALSE,FALSE
+G03BA03,Testim,"Testim, transdermal gel 50 mg Paranova Läkemedel AB",Transdermal gel,30,H1,57,43,1,0,12,,,,TRUE,FALSE
+G03BA03,Testogel,"Testogel, gel i dospåse 50 mg 2care4 ApS",Gel i dospåse,30,H1,186,130,1,0,46,12.75,33.25,72.5,FALSE,FALSE
+G03BA03,Testogel,"Testogel, gel i dospåse 50 mg Orifarm AB",Gel i dospåse,30,H1,153,125,1,0,26,9,30.75,72.5,FALSE,FALSE
+G03BA03,Testogel,"Testogel, gel i dospåse 50 mg Paranova Läkemedel AB",Gel i dospåse,30,H1,829,569,1,0,236,15.5833333333333,37.5833333333333,119,FALSE,FALSE
+G03BA03,Testogel,"Testogel, transdermal gel 16,2 mg/g",Transdermal gel,28.51,H1,17603,4007,1,0,12721,13.5,30,90,FALSE,FALSE
+G03BA03,Testogel®,"Testogel, transdermal gel 50 mg Laboratoires Besins International",Transdermal gel,30,H1,111687,10974,1,0.000241747025168551,91877,14,31.6666666666667,84,FALSE,FALSE
+G03BA03,Testosteron Depot Panpharma,"Testosteron Depot Panpharma, inj-vätska, lösning 250 mg/ml","Injektionsvätska, lösning",,H1,,,,,,,,,TRUE,TRUE
+G03BA03,Testosteron-Depot Jenapharm,"Testosteron-Depot Jenapharm, inj-vätska, lösning 250 mg/ml","Injektionsvätska, lösning",,H1,44,10,0,0,,,,,TRUE,FALSE
+G03BA03,Testoviron Depot,Testoviron Dep inj 250mg Lic,INJEKTIONSVÄTSKA,41.67,H1,696,66,1,0,594,27,70,137.4,FALSE,FALSE
+G03BA03,Testoviron Depot,"Testoviron Depot, inj-vätska, lösning 250 mg/ml","Injektionsvätska, lösning",,H1,705,46,0,0,,,,,TRUE,FALSE
+G03BA03,Testoviron-Depot-250,"Testoviron-Depot-250, inj-vätska, lösning 250 mg/ml","Injektionsvätska, lösning",,H1,139,29,0,0,,,,,TRUE,FALSE
+G03BA03,Testoviron-Depot-250,"Testoviron-Depot-250, inj-vätska, lösning, förfylld spruta 250 mg/ml","Injektionsvätska, lösning i förfylld spruta",,H1,81,12,0,0,,,,,TRUE,FALSE
+G03BA03,Testoviron®-Depot,Testoviron-Depot inj 250mg/ml,"Injektionsvätska, lösning",41.67,H1,53,51,1,0,,,,,TRUE,FALSE
+G03BA03,Tostran,"Tostran, gel 2 % 2care4 ApS",Gel,24,H1,80,73,1,0,,,,,TRUE,FALSE
+G03BA03,Tostrex,"Tostrex, gel 2 % Medartuum AB",Gel,24,H1,,,,,,,,,TRUE,TRUE
+G03BA03,Tostrex,"Tostrex, transdermal gel 20 mg/g Abcur AB",Transdermal gel,24,H1,151231,16529,1,0.000145472819726114,122612,12,30,104,FALSE,FALSE
+G03BA03,Undestor® Testocaps®,"Undestor Testocaps, kapsel, mjuk 40 mg Merck Sharp & Dohme (Sweden) AB","Kapsel, mjuk",20,H1,4119,645,1,0.000485554746297645,3258,16,40,126,FALSE,FALSE
+G03CA03,Climara,"Climara, depotplåster 50 mikrogram/24 timmar",Depotplåster,,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Climara®,"Climara, depotplåster 50 mikrogram/24 timmar",Depotplåster,84,A1,5159,760,1,0.000193836014731537,4305,49,86,160,FALSE,FALSE
+G03CA03,Delestrogen,"Delestrogen, inj-vätska, lösning 100 mg/5 ml (20 mg/ml)","Injektionsvätska, lösning",,A7,,,,,,,,,TRUE,TRUE
+G03CA03,Delestrogen,"Delestrogen, inj-vätska, lösning 200 mg/5 ml (40 mg/ml)","Injektionsvätska, lösning",,A7,44,12,0,0,,,,,TRUE,FALSE
+G03CA03,Dermestril,"Dermestril, depotplåster 100 mikrogram/24 timmar",Depotplåster,,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Dermestril,"Dermestril, depotplåster 25 mikrogram/24 timmar",Depotplåster,,A1,42,14,0,0,,,,,TRUE,FALSE
+G03CA03,Dermestril,"Dermestril, depotplåster 50 mikrogram/24 timmar",Depotplåster,,A1,85,27,0,0,,,,,TRUE,FALSE
+G03CA03,Divigel®,"Divigel, gel 0,5 mg",Gel,45.5,A1,83616,18286,1,0.000275066972828167,53959,49,93,170,FALSE,FALSE
+G03CA03,Divigel®,"Divigel, gel 1 mg",Gel,28,A1,763,364,1,0.0484927916120577,330,22,35,102.1,FALSE,FALSE
+G03CA03,Divigel®,"Divigel, gel 1 mg",Gel,91,A1,132998,20868,1,0.000195491661528745,98327,44.5,92,160,FALSE,FALSE
+G03CA03,Estradiol Valerate,"Estradiol Valerate, inj-vätska, lösning 100 mg/5 ml (20 mg/ml)","Injektionsvätska, lösning",,A7,,,,,,,,,TRUE,TRUE
+G03CA03,Estradot,Estradot deppl  50mkg Paranova,Depotplåster,24,A1,221,211,1,0,,,,,TRUE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 100 mikrogram/24 timmar 2care4 ApS",Depotplåster,168,A1,2640,2031,1,0,243,34.2,80,121.4,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 100 mikrogram/24 timmar Medartuum AB",Depotplåster,168,A1,204,196,1,0,,,,,TRUE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 100 mikrogram/24 timmar Orifarm AB",Depotplåster,168,A1,2918,982,1,0,1285,34,81,133,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 25 mikrogram/24 timmar 2care4 ApS",Depotplåster,12,A1,10809,5854,1,9.25154963456379e-05,2755,31.2,78,137,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 25 mikrogram/24 timmar Medartuum AB",Depotplåster,42,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Estradot,"Estradot, depotplåster 25 mikrogram/24 timmar Orifarm AB",Depotplåster,42,A1,47808,12912,1,0.000564759036144578,24714,47,85,151,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 37,5 mikrogram/24 timmar 2care4 ApS",Depotplåster,18,A1,274,269,1,0.00364963503649635,,,,,TRUE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 37,5 mikrogram/24 timmar Orifarm AB",Depotplåster,63,A1,33928,8018,1,0.000294741806177788,18618,54,85,137,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 50 mikrogram/24 timmar 2care4 ApS",Depotplåster,24,A1,713,687,1,0,15,44,90,122.4,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 50 mikrogram/24 timmar Medartuum AB",Depotplåster,24,A1,4148,3156,1,0.000241080038572806,278,33.7,78,147.8,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 50 mikrogram/24 timmar Orifarm AB",Depotplåster,84,A1,54454,12972,1,0.000348918353105373,28487,49,84,139,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 75 mikrogram/24 timmar 2care4 ApS",Depotplåster,126,A1,8267,4837,1,0.000120962864400629,1625,43,82,126,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 75 mikrogram/24 timmar Medartuum AB",Depotplåster,126,A1,3012,2140,1,0,628,44.85,76,117,FALSE,FALSE
+G03CA03,Estradot,"Estradot, depotplåster 75 mikrogram/24 timmar Orifarm AB",Depotplåster,36,A1,2270,875,1,0.000440528634361234,1044,50,84,130.1,FALSE,FALSE
+G03CA03,Estradot 25,"Estradot 25, depotplåster 25 mikrogram/24 timmar",Depotplåster,,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Estradot®,"Estradot, depotplåster 100 mikrogram/24 timmar Sandoz A/S",Depotplåster,56,A1,6082,3806,1,0.000328839197632358,1653,9.66666666666667,23.6666666666667,42.6666666666667,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 100 mikrogram/24 timmar Sandoz A/S",Depotplåster,168,A1,65262,14923,1,0.000122582820017775,37035,36,84,166,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 25 mikrogram/24 timmar Sandoz A/S",Depotplåster,14,A1,60,47,1,0.15,11,,,,TRUE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 25 mikrogram/24 timmar Sandoz A/S",Depotplåster,42,A1,178041,41500,1,0.000280834189877612,104714,40,84,167,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 37,5 mikrogram/24 timmar Sandoz A/S",Depotplåster,21,A1,7540,4678,1,0.00026525198938992,2472,11,25,44,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 37,5 mikrogram/24 timmar Sandoz A/S",Depotplåster,63,A1,156517,31741,1,0.000153337976066498,96750,47,84,151,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 50 mikrogram/24 timmar Sandoz A/S",Depotplåster,28,A1,27829,17563,1,0.00456358474972151,8821,11.3333333333333,24.3333333333333,40,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 50 mikrogram/24 timmar Sandoz A/S",Depotplåster,84,A1,305970,53109,1,0.000166683008138053,193224,45,85,162,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 75 mikrogram/24 timmar Sandoz A/S",Depotplåster,42,A1,8861,5175,1,0.000225708159349961,2883,10,23.3333333333333,41.2666666666667,FALSE,FALSE
+G03CA03,Estradot®,"Estradot, depotplåster 75 mikrogram/24 timmar Sandoz A/S",Depotplåster,126,A1,92518,18676,1,0.000162130612421367,54785,42,84,156,FALSE,FALSE
+G03CA03,Estramon 100,"Estramon 100, depotplåster 100 mikrogram/24 timmar",Depotplåster,,A1,57,29,0,0,,,,,TRUE,FALSE
+G03CA03,Estramon 25,"Estramon 25, depotplåster 25 mikrogram/24 timmar",Depotplåster,,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Estramon 75,"Estramon 75, depotplåster 75 mikrogram/24 timmar",Depotplåster,,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Estrogel,"Estrogel, transdermal gel 0,75 mg/dos",Transdermal gel,45,A1,62621,18353,1,0.000383258012487824,42298,25,63,154,FALSE,FALSE
+G03CA03,Evopad,"Evopad, depotplåster 25 mikrogram/24 timmar Orifarm AB",Depotplåster,45.5,A1,4415,1425,1,0.000453001132502831,2734,57,103,238.7,FALSE,FALSE
+G03CA03,Evorel,"Evorel, depotplåster 100 mikrogram/24 timmar Orifarm AB",Depotplåster,182,A1,1504,365,1,0,922,49,94,167.8,FALSE,FALSE
+G03CA03,Evorel,"Evorel, depotplåster 25 mikrogram/24 timmar Orifarm AB",Depotplåster,45.5,A1,16009,3408,1,0.00018739459054282,10395,59,94,173,FALSE,FALSE
+G03CA03,Evorel,"Evorel, depotplåster 50 mikrogram/24 timmar Orifarm AB",Depotplåster,91,A1,11542,3297,1,0,5600,57,93,158,FALSE,FALSE
+G03CA03,Evorel,"Evorel, depotplåster 50 mikrogram/24 timmar Paranova Läkemedel AB",Depotplåster,91,A1,19335,4285,1,0.000413757434703905,10309,54,93,166,FALSE,FALSE
+G03CA03,Evorel 25,"Evorel 25, depotplåster 25 mikrogram/24 timmar",Depotplåster,,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Evorel 50,"Evorel 50, depotplåster 50 mikrogram/24 timmar",Depotplåster,,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Evorel®,"Evorel, depotplåster 100 mikrogram/24 timmar Janssen-Cilag AB",Depotplåster,56,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Evorel®,"Evorel, depotplåster 100 mikrogram/24 timmar Janssen-Cilag AB",Depotplåster,182,A1,3597,651,1,0.000556018904642758,2487,43,91,171,FALSE,FALSE
+G03CA03,Evorel®,"Evorel, depotplåster 25 mikrogram/24 timmar Janssen-Cilag AB",Depotplåster,14,A1,1673,810,1,0.0472205618649133,704,19,35,111.8,FALSE,FALSE
+G03CA03,Evorel®,"Evorel, depotplåster 25 mikrogram/24 timmar Janssen-Cilag AB",Depotplåster,45.5,A1,10878,3182,1,0.000827357970215113,5400,56,96,211,FALSE,FALSE
+G03CA03,Evorel®,"Evorel, depotplåster 50 mikrogram/24 timmar Janssen-Cilag AB",Depotplåster,28,A1,1552,780,1,0.0431701030927835,618,21,33,86,FALSE,FALSE
+G03CA03,Evorel®,"Evorel, depotplåster 50 mikrogram/24 timmar Janssen-Cilag AB",Depotplåster,91,A1,14237,3196,1,0.000351197583760624,8165,51,92,167,FALSE,FALSE
+G03CA03,Evorel®,"Evorel, depotplåster 75 mikrogram/24 timmar",Depotplåster,42,A1,,,,,,,,,TRUE,TRUE
+G03CA03,Evorel®,"Evorel, depotplåster 75 mikrogram/24 timmar",Depotplåster,137,A1,8850,1237,1,0.000225988700564972,7153,56,92,161,FALSE,FALSE
+G03CA03,FemSeven,Femseven depplåster 50mkg/24h,Depotplåster,84,A1,154,56,1,0,97,56.6,86,158.6,FALSE,FALSE
+G03CA03,Femanest®,"Femanest, tablett 1 mg",Tablett,42,A2,352537,39365,0.999194410799434,0.000292167914289848,290999,56,87,157,FALSE,FALSE
+G03CA03,Femanest®,"Femanest, tablett 2 mg",Tablett,84,A2,183592,21293,0.999918297093555,0.000157958952459802,149775,54,86,134,FALSE,FALSE
+G03CA03,Lenzetto,"Lenzetto, transdermal spray, lösning 1,53 mg/sprayning","Transdermal spray, lösning",56,A1,56351,22786,1,0.0119075082962148,27246,21.5,49,107,FALSE,FALSE
+G03CA03,Lenzetto,"Lenzetto, transdermal spray, lösning 1,53 mg/sprayning","Transdermal spray, lösning",168,A1,193912,52149,1,0.000984982878831635,129732,49,96,192,FALSE,FALSE
+G03CA03,Neofollin,"Neofollin, inj-vätska, lösning 5 mg/ml","Injektionsvätska, lösning",,A7,63,12,0,0,,,,,TRUE,FALSE
+G03CA03,Oesclim®,"Oesclim, depotplåster 25 mikrogram/24 timmar",Depotplåster,45.5,A1,623,206,1,0,395,61.4,102,203.2,FALSE,FALSE
+G03CA03,Oesclim®,"Oesclim, depotplåster 37,5 mikrogram/24 timmar",Depotplåster,68,A1,230,92,1,0,130,55,95,184.6,FALSE,FALSE
+G03CA03,Oesclim®,"Oesclim, depotplåster 50 mikrogram/24 timmar",Depotplåster,91,A1,324,96,1,0,217,63,103,210.4,FALSE,FALSE
+G03CA03,Oestring®,"Oestring, vaginalinlägg 7,5 mikrogram/24 timmar",Vaginalinlägg,90,A3,918797,96589,1,0.000106661210256455,792799,48,91,160,FALSE,FALSE
+G03CA03,Progynon®,"Progynon, dragerad tablett 1 mg",Dragerad tablett,42,A2,347428,38395,0.992628688534027,0.000123766650931992,286008,51,85,148,FALSE,FALSE
+G03CA03,Progynon®,"Progynon, dragerad tablett 1 mg",Dragerad tablett,50,A2,69430,11466,0.880786403571943,0.000144029958231312,52097,50,100,158,FALSE,FALSE
+G03CA03,Progynon®,"Progynon, dragerad tablett 2 mg",Dragerad tablett,84,A2,235137,28719,0.999578968856454,0.000102068156011176,186958,37,84,133,FALSE,FALSE
+G03CA03,Progynon®,"Progynon, dragerad tablett 2 mg",Dragerad tablett,100,A2,56085,11808,0.967263974324686,0.000124810555406972,39970,39,99,155,FALSE,FALSE
+G03CA03,Vagidonna,"Vagidonna, vaginaltablett 10 mikrogram",Vaginaltablett,7.2,A3,5389,3564,1,0.00259788457969939,1647,23,67,150.4,FALSE,FALSE
+G03CA03,Vagidonna,"Vagidonna, vaginaltablett 10 mikrogram",Vaginaltablett,9.6,A3,144171,51016,1,0.000319065554098952,89548,42,86,168,FALSE,FALSE
+G03CA03,Vagifem,Vagifem vagtabl 25mkg Qdoxx Ph,Vaginaltablett,15,A3,109,105,1,0.0091743119266055,,,,,TRUE,FALSE
+G03CA03,Vagifem,Vagifem vagtabl 25mkg Teva,Vaginaltablett,15,A3,2611,2478,1,0.000382995021064726,103,17.4,41,61.8,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, Vaginaltablett 25 mikrogram Paranova Läkemedel AB",Vaginaltablett,15,A3,35956,27336,1,0.00125152964734676,4934,19,46,82,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram 2care4 ApS",Vaginaltablett,9.6,A3,499,494,1,0,,,,,TRUE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Abacus Medicine A/S",Vaginaltablett,9.6,A3,9001,7935,1,0,861,35,78,108,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Cross Pharma AB",Vaginaltablett,9.6,A3,22769,19167,1,4.39193640476086e-05,1308,40,83,123.6,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Ebb Medical AB",Vaginaltablett,7.2,A3,87,48,1,0,32,25,61,102.7,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Ebb Medical AB",Vaginaltablett,9.6,A3,875,741,1,0,108,43.4,81.5,136.6,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Medartuum AB",Vaginaltablett,9.6,A3,428,388,1,0,33,14.6666666666667,71,100,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Orifarm AB",Vaginaltablett,9.6,A3,1097168,222794,1,0.000128512679917752,531423,47,88,165,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Parallell Pharma AB",Vaginaltablett,9.6,A3,4292,4043,1,0,185,22,75,105.2,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Paranova Läkemedel AB",Vaginaltablett,9.6,A3,334490,124217,1,4.48443899668152e-05,82119,47,88,159,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 10 mikrogram Pharmachim AB",Vaginaltablett,9.6,A3,170200,95946,1,0.000117508813160987,24708,40,84,145,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 25 mikrogram Cross Pharma AB",Vaginaltablett,15,A3,6116,4812,1,0.00065402223675605,867,14.65,51,111,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 25 mikrogram Medartuum AB",Vaginaltablett,15,A3,16883,14615,1,0.00112539240656281,1073,18,49.5,84.5,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 25 mikrogram Orifarm AB",Vaginaltablett,15,A3,214639,88904,1,0.00112747450370156,61538,25.5,53,101,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 25 mikrogram Parallell Pharma AB",Vaginaltablett,15,A3,20654,16421,1,0.000581001258836061,2298,21.5,50,92,FALSE,FALSE
+G03CA03,Vagifem,"Vagifem, vaginaltablett 25 mikrogram Pharmachim AB",Vaginaltablett,15,A3,78481,43374,1,0.000535161376638932,21464,24,53,104,FALSE,FALSE
+G03CA03,Vagifem®,Vagifem vagtabl 25mkg NovoNord,Vaginaltablett,15,A3,696618,142658,1,0.00114409906146554,445642,27.5,54.5,107,FALSE,FALSE
+G03CA03,Vagifem®,"Vagifem, vaginaltablett 10 mikrogram Novo Nordisk Scandinavia AB",Vaginaltablett,7.2,A3,18480,9474,1,0.00270562770562771,7539,31,71,158,FALSE,FALSE
+G03CA03,Vagifem®,"Vagifem, vaginaltablett 10 mikrogram Novo Nordisk Scandinavia AB",Vaginaltablett,9.6,A3,1673677,265509,1,0.000135032028282638,979453,47,88,164,FALSE,FALSE
+G03CA03,Vagirux,"Vagirux, vaginaltablett 10 mikrogram",Vaginaltablett,9.6,A3,29643,15898,1,0.000168673885908984,12974,42,88,195,FALSE,FALSE
+G03CA04,Blissel,"Blissel, vaginalgel 50 mikrogram/g",Vaginalgel,7.5,A4,154565,34779,1,0.000226441949988678,112244,32.5,88,184,FALSE,FALSE
+G03CA04,Estrokad,"Estrokad, vagitorium 0,03 mg",Vagitorium,4.5,A4,6415,2511,1,0.000623538581449727,3605,42,103,217,FALSE,FALSE
+G03CA04,Oestriol Aspen,"Oestriol Aspen, tablett 1 mg",Tablett,45,A5,69986,7123,1,7.14428600005715e-05,60225,47,89.7435897435897,152,FALSE,FALSE
+G03CA04,Oestriol Aspen,"Oestriol Aspen, tablett 1 mg",Tablett,49,A5,,,,,,,,,TRUE,TRUE
+G03CA04,Oestriol Aspen,"Oestriol Aspen, tablett 1 mg",Tablett,500,A5,57765,583,0.985250584263828,0,54752,500,1000,1142.85714285714,FALSE,FALSE
+G03CA04,Oestriol Imi Pharma®,"Oestriol Imi Pharma, tablett 2 mg",Tablett,90,A5,7273,2104,1,0.000137494843943352,4627,61,94,190.400000000001,FALSE,FALSE
+G03CA04,Oestriol Mylan,"Oestriol Mylan, tablett 1 mg",Tablett,45,A5,9809,2657,0.959323070649404,0.000305841574064635,6621,57,93,217,FALSE,FALSE
+G03CA04,Oestriol Mylan,"Oestriol Mylan, tablett 1 mg",Tablett,500,A5,4407,62,0.9857045609258,0,4215,500,1000,1071.42857142857,FALSE,FALSE
+G03CA04,Oestriol Mylan,"Oestriol Mylan, tablett 2 mg",Tablett,90,A5,9191,2176,1,0,6331,62,94,187,FALSE,FALSE
+G03CA04,Ovesterin,"Ovesterin, vagitorium 0,5 mg Paranova Läkemedel AB",Vagitorium,75,A4,100,90,1,0,,,,,TRUE,FALSE
+G03CA04,Ovesterin®,"Ovesterin, vaginalkräm 1 mg/g",Vaginalkräm,75,A4,703013,165171,1,0.000271687721279692,470955,20,67,179,FALSE,FALSE
+G03CA04,Ovesterin®,"Ovesterin, vagitorium 0,5 mg Aspen Nordic",Vagitorium,37.5,A4,8436,4027,1,0.0297534376481745,3910,26,64,165,FALSE,FALSE
+G03CA04,Ovesterin®,"Ovesterin, vagitorium 0,5 mg Aspen Nordic",Vagitorium,75,A4,599262,161809,1,0.000272001228177325,391536,38,100,214,FALSE,FALSE
+G03CA57,Climopax Mono,"Climopax Mono, tablett 0,625 mg",Tablett,,A6,,,,,,,,,TRUE,TRUE
+G03CA57,Premarina®,"Premarina tabl 0,3mg Wyeth L",Tablett,40.32,A6,55,52,1,0,,,,,TRUE,FALSE
+G03CA57,Premarina®,"Premarina tabl 0,625mg Wyeth L",Tablett,84,A6,,,,,,,,,TRUE,TRUE
+G03CA57,Presomen,"Presomen tablett 1,25mg",Tablett,168,A6,,,,,,,,,TRUE,TRUE
+G03CA57,Presomen,"Presomen, tablett 0,3 mg",Tablett,,A6,,,,,,,,,TRUE,TRUE
+G03CA57,Presomen,"Presomen, tablett 0,3 mg",Tablett,40.32,A6,,,,,,,,,TRUE,TRUE
+G03CC06,Gynoflor,"Gynoflor, vaginaltablett 0,03 mg/50 mg",Vaginaltablett,,A4,1606,923,0,0.0012453300124533,,,,,TRUE,FALSE
+G03CC07,DUAVIVE,"DUAVIVE, tablett med modifierad frisättning 20 mg/0,45 mg",Tablett med modifierad frisättning,28,G1,,,,,,,,,TRUE,TRUE
+G03CX01,Boltin,"Boltin tabl 2,5mg Orifarm",Tablett,84,F1,8952,5065,1,0.000111706881143878,3498,58,91,246,FALSE,FALSE
+G03CX01,Boltin,"Boltin, tablett 2,5 mg Paranova Läkemedel AB",Tablett,84,F1,2168,1884,1,0.000922509225092251,151,44,87,224,FALSE,FALSE
+G03CX01,Livial,"Livial tabl 2,5mg Orifarm",Tablett,84,F1,8850,5749,1,0.000112994350282486,2599,56,90,183,FALSE,FALSE
+G03CX01,Livial,"Livial, tablett 2,5 mg Pharmachim AB",Tablett,84,F1,2168,1689,1,0.000461254612546126,401,56,87,165,FALSE,FALSE
+G03CX01,Livial®,"Livial, tablett 2,5 mg Organon Sweden AB",Tablett,84,F1,242063,28527,1,0.000132196990039783,197647,58,88,171,FALSE,FALSE
+G03CX01,Tibelia,"Tibelia, tablett 2,5 mg",Tablett,84,F1,11775,5810,1,0.000254777070063694,4607,73,158,322,FALSE,FALSE
+G03CX01,Tibocina,"Tibocina, tablett 2,5 mg",Tablett,84,F1,56990,13157,1,0.000122828566415161,34417,65,119,282,FALSE,FALSE
+G03CX01,Tibolon Aristo,"Tibolon Aristo, tablett 2,5 mg",Tablett,84,F1,46640,9535,1,0.000128644939965695,34201,62,110,260,FALSE,FALSE
+G03CX01,Tibolon Mylan,"Tibolon Mylan, tablett 2,5 mg",Tablett,84,F1,15447,7046,1,0.00032368744740079,5631,70,157,281,FALSE,FALSE
+G03CX01,Tibolon Orifarm,"Tibolon Orifarm, tablett 2,5 mg",Tablett,84,F1,72151,14482,1,0.000332635722304611,50851,62,96,249,FALSE,FALSE
+G03DA02,Gestapuran®,Gestapuran tabl  5mg,Tablett,20,C4,25048,15039,1,0.00199616735867135,8878,20,59,174,FALSE,FALSE
+G03DA02,Gestapuran®,Gestapuran tabl  5mg,Tablett,50,C4,6117,4075,1,0.000163478829491581,1789,41.8,94,224.2,FALSE,FALSE
+G03DA02,Gestapuran®,Gestapuran tabl  5mg,Tablett,100,C4,10484,5352,0.890213658908813,0.000190766882869134,4601,37,91,193,FALSE,FALSE
+G03DA02,Gestapuran®,Gestapuran tabl 10mg,Tablett,60,C4,158,157,1,0,,,,,TRUE,FALSE
+G03DA02,Gestapuran®,Gestapuran tabl 10mg,Tablett,80,C4,37,36,1,0,,,,,TRUE,FALSE
+G03DA02,Gestapuran®,Gestapuran tabl 10mg,Tablett,200,C4,,,,,,,,,TRUE,TRUE
+G03DA02,Provera,"Provera, tablett 10 mg Ebb Medical AB",Tablett,200,C4,555,456,1,0,66,22,60,114.5,FALSE,FALSE
+G03DA02,Provera,"Provera, tablett 10 mg Orifarm AB",Tablett,200,C4,52216,19020,1,0.000210663398192125,24719,29,71,145,FALSE,FALSE
+G03DA02,Provera,"Provera, tablett 10 mg Paranova Läkemedel AB",Tablett,200,C4,10900,5247,1,0.00018348623853211,3729,28,71,132,FALSE,FALSE
+G03DA02,Provera®,"Provera, tablett 10 mg",Tablett,20,C4,143843,84476,1,0.00202999103188893,44772,18,74,194,FALSE,FALSE
+G03DA02,Provera®,"Provera, tablett 10 mg",Tablett,80,C4,225651,106378,0.999924662421173,0.000797692011114509,88332,41,127,296,FALSE,FALSE
+G03DA02,Provera®,"Provera, tablett 10 mg",Tablett,200,C4,126342,38644,0.962609425210935,0.000221620680375489,73669,33.3333333333333,86,143,FALSE,FALSE
+G03DA02,Provera®,"Provera, tablett 5 mg",Tablett,40,C4,27588,13595,1,0.00210236334638249,11405,35,96,271,FALSE,FALSE
+G03DA02,Provera®,"Provera, tablett 5 mg",Tablett,100,C4,61553,20120,0.944893019024255,0.000357415560573814,35595,46,97,190,FALSE,FALSE
+G03DA04,Crinone,"Crinone, vaginalgel 8 % 2care4 ApS",Vaginalgel,15,C1,5423,2470,1,0,2022,7,19.8333333333333,126.9,FALSE,FALSE
+G03DA04,Crinone,"Crinone, vaginalgel 8 % Medartuum AB",Vaginalgel,15,C1,613,385,1,0,102,5.51666666666667,14,34.9,FALSE,FALSE
+G03DA04,Crinone,"Crinone, vaginalgel 8 % Orifarm AB",Vaginalgel,15,C1,2361,1247,1,0,634,6.5,18.5,91.7000000000001,FALSE,FALSE
+G03DA04,Crinone,"Crinone, vaginalgel 8 % Paranova Läkemedel AB",Vaginalgel,15,C1,2624,957,1,0,901,7,16,83,FALSE,FALSE
+G03DA04,Crinone,"Crinone, vaginalgel 8 % Pharmachim AB",Vaginalgel,15,C1,523,379,1,0,83,7,14,85.8499999999999,FALSE,FALSE
+G03DA04,Crinone®,"Crinone, vaginalgel 8 %",Vaginalgel,6,C1,7847,4210,1,0.000127437237160698,1254,6,33,147,FALSE,FALSE
+G03DA04,Crinone®,"Crinone, vaginalgel 8 %",Vaginalgel,15,C1,36855,13803,1,8.14000814000814e-05,16346,8,39,157,FALSE,FALSE
+G03DA04,Cyclogest,"Cyclogest, vagitorium 400 mg 2care4 ApS",Vagitorium,66.67,C1,77,52,1,0,15,3.5,7,10.6,FALSE,FALSE
+G03DA04,Cyclogest,"Cyclogest, vagitorium 400 mg Ebb Medical AB",Vagitorium,66.67,C1,354,177,1,0.00847457627118644,133,7,23,58,FALSE,FALSE
+G03DA04,Cyclogest,"Cyclogest, vagitorium 400 mg Ebb Medical AB",Vagitorium,266.67,C1,33,21,1,0,,,,,TRUE,FALSE
+G03DA04,Cyclogest,"Cyclogest, vagitorium 400 mg Gedeon Richter Nordics AB",Vagitorium,66.67,C1,3972,1118,1,0.000251762336354481,2256,4.5,13,66,FALSE,FALSE
+G03DA04,Extempore ATC-kod G03DA04 Progesteron,Extempore ATC-kod G03DA04 Progesteron,Ospecificerad,,C1,2216,704,0,0.00135379061371841,,,,,TRUE,FALSE
+G03DA04,Gepretix,"Gepretix, kapsel, mjuk 100 mg","Kapsel, mjuk",10,C1,97,89,1,0,,,,,TRUE,FALSE
+G03DA04,Gepretix,"Gepretix, kapsel, mjuk 200 mg","Kapsel, mjuk",10,C1,,,,,,,,,TRUE,TRUE
+G03DA04,"Lugesteron 100 mg -kapseli, pehmeä","Lugesteron 100 mg -kapseli, pehmeä, kapsel, mjuk 100 mg","Kapsel, mjuk",,C1,775,142,0,0,,,,,TRUE,FALSE
+G03DA04,"Lugesteron 200 mg -kapseli, pehmeä","Lugesteron 200 mg -kapseli, pehmeä, kapsel, mjuk 200 mg","Kapsel, mjuk",,C1,,,,,,,,,TRUE,TRUE
+G03DA04,Lutinus,"Lutinus, vaginaltablett 100 mg",Vaginaltablett,23.33,C1,82401,21613,1,6.06788752563683e-05,48490,6,23,92.6999999999995,FALSE,FALSE
+G03DA04,Progesteron,Progesteron inj 25mg/ml,INJEKTIONSVÄTSKA,50,C1,,,,,,,,,TRUE,TRUE
+G03DA04,Progesteron,Progesteron inj 25mg/ml Licens,INJEKTIONSVÄTSKA,50,C1,516,196,1,0,247,1.875,6.5,34.5,FALSE,FALSE
+G03DA04,Progesteron MIC APL,"Progesteron MIC APL, vagitorium 400 mg",Vagitorium,44.44,C1,103739,30840,1,0.000106035338686511,57944,3.5,13.25,46,FALSE,FALSE
+G03DA04,Progesteron Streuli,"Progesteron Streuli, inj-vätska, lösning 25 mg/ml","Injektionsvätska, lösning",,C1,,,,,,,,,TRUE,TRUE
+G03DA04,Prolutex,"Prolutex, inj-vätska, lösning 25 mg","Injektionsvätska, lösning",,C2,76,32,0,0,,,,,TRUE,FALSE
+G03DA04,Prolutex,"Prolutex, inj-vätska, lösning 25 mg","Injektionsvätska, lösning",35,C2,272,119,1,0,81,3.5,8,43,FALSE,FALSE
+G03DA04,Prolutex,"Prolutex, inj-vätska, lösning 25 mg","Injektionsvätska, lösning",70,C2,775,224,1,0,410,6,13,102.1,FALSE,FALSE
+G03DA04,Prolutex,"Prolutex, inj-vätska, lösning 25 mg Ebb Medical AB","Injektionsvätska, lösning",35,C2,,,,,,,,,TRUE,TRUE
+G03DA04,Prolutex,"Prolutex, inj-vätska, lösning 25 mg Ebb Medical AB","Injektionsvätska, lösning",70,C2,,,,,,,,,TRUE,TRUE
+G03DA04,Prolutex,"Prolutex, inj-vätska, lösning 25 mg Medartuum AB","Injektionsvätska, lösning",35,C2,27,17,1,0,,,,,TRUE,FALSE
+G03DA04,Prolutex,"Prolutex, inj-vätska, lösning 25 mg Medartuum AB","Injektionsvätska, lösning",70,C2,118,53,1,0,34,6.075,13.25,54.45,FALSE,FALSE
+G03DA04,Prolutex 25 mg Injektionslösung,"Prolutex 25 mg Injektionslösung, inj-vätska, lösning","Injektionsvätska, lösning",,C2,742,203,0,0,,,,,TRUE,FALSE
+G03DA04,Utrogest,"Utrogest, kapsel, mjuk 100 mg","Kapsel, mjuk",,C1,47660,6570,0,0.000104909777591272,,,,,TRUE,FALSE
+G03DA04,Utrogest,"Utrogest, kapslar 100 mg EuroPharm",KAPSLAR,10,C1,598,123,1,0,426,12.25,30.3333333333333,69.1666666666667,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, kapsel, mjuk 100 mg","Kapsel, mjuk",,C1,14748,2531,0,6.78058041768375e-05,,,,,TRUE,FALSE
+G03DA04,Utrogestan,"Utrogestan, kapsel, mjuk 100 mg","Kapsel, mjuk",10,C1,766,685,1,0.00130548302872063,45,6.2,13,23.6,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, kapsel, mjuk 200 mg","Kapsel, mjuk",30,C1,113,107,1,0,,,,,TRUE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg","Vaginalkapsel, mjuk",33.33,C1,20921,6406,1,0.00100377611012858,10349,10.79,24,58,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg 2care4 ApS","Vaginalkapsel, mjuk",33.33,C1,17014,6288,1,0.000822851769131304,6417,11,21.3333333333333,56.8000000000002,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg 2care4 ApS","Vaginalkapsel, mjuk",100,C1,5683,4225,1,0.000351926799225761,632,28,62,132,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Abboxia AB","Vaginalkapsel, mjuk",33.33,C1,10049,4722,1,0.00199024778584934,2622,10.5,23.3333333333333,59.9000000000001,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Abboxia AB","Vaginalkapsel, mjuk",100,C1,18822,8129,1,0.000106258633513973,6047,29,64,141,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Abboxia AB","Vaginalkapsel, mjuk",200,C1,2713,1361,1,0,1059,34,79,161,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Ebb Medical AB","Vaginalkapsel, mjuk",33.33,C1,8410,3919,1,0.000594530321046373,2287,10.5,21.5,58,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Ebb Medical AB","Vaginalkapsel, mjuk",100,C1,13218,7682,1,7.5654410652141e-05,3050,31,66,131,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Laboratoires Besins International","Vaginalkapsel, mjuk",100,C1,11043,5951,1,0,2794,22,55,127,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Medartuum AB","Vaginalkapsel, mjuk",100,C1,5171,3728,1,0,525,26,65,134,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Medartuum AB","Vaginalkapsel, mjuk",200,C1,480,403,1,0,59,30.9,63,114.6,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 200 mg Orifarm AB","Vaginalkapsel, mjuk",100,C1,5703,4189,1,0,716,29,62.5,131.5,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 300 mg","Vaginalkapsel, mjuk",50,C1,808,204,1,0,432,6.775,15,37.95,FALSE,FALSE
+G03DA04,Utrogestan,"Utrogestan, vaginalkapsel, mjuk 400 mg","Vaginalkapsel, mjuk",66.67,C1,,,,,,,,,TRUE,TRUE
+G03DA04,Utrogestan 100mg Capsules,"Utrogestan 100mg Capsules, kapsel, mjuk 100 mg","Kapsel, mjuk",,C1,189,115,0,0,,,,,TRUE,FALSE
+G03DB01,Duphaston,Duphaston filmdr tabl 10mg,Filmdragerad tablett,60,C5,835,422,1,0.00359281437125749,400,31,74.5,222.1,FALSE,FALSE
+G03DB01,Duphaston,"Duphaston, filmdragerad tablett 10 mg",Filmdragerad tablett,,C5,1031,214,0,0,,,,,TRUE,FALSE
+G03DB01,Duphaston®,Duphaston tabl 5mg,Tablett,50,C5,95,79,1,0,15,13.8,23,59.8,FALSE,FALSE
+G03DB08,Dienogest Besins,"Dienogest Besins, tablett 2 mg",Tablett,84,C3,415,114,1,0,293,43.2,84,146.6,FALSE,FALSE
+G03DB08,Dienosis,"Dienosis, tablett 2 mg",Tablett,28,C3,,,,,,,,,TRUE,TRUE
+G03DB08,Dienosis,"Dienosis, tablett 2 mg",Tablett,84,C3,,,,,,,,,TRUE,TRUE
+G03DB08,Endovelle,"Endovelle, tablett 2 mg",Tablett,84,C3,2179,409,1,0,1580,43,83,114.1,FALSE,FALSE
+G03DB08,Endovelle,"Endovelle, tablett 2 mg Medartuum AB",Tablett,84,C3,171,81,1,0,70,43,84.5,113.4,FALSE,FALSE
+G03DB08,Endovelle,"Endovelle, tablett 2 mg Orifarm AB",Tablett,84,C3,210,97,1,0,88,42.35,84.5,108.6,FALSE,FALSE
+G03DB08,Endovelle,"Endovelle, tablett 2 mg Paranova Läkemedel AB",Tablett,84,C3,254,119,1,0,98,41,84,111.9,FALSE,FALSE
+G03DB08,Visanne,"Visanne, tablett 2 mg",Tablett,28,C3,5560,1137,1,0.0194244604316547,3939,20,29,42,FALSE,FALSE
+G03DB08,Visanne,"Visanne, tablett 2 mg",Tablett,84,C3,7209,919,1,0.000138715494520738,5798,49,84,108,FALSE,FALSE
+G03DB08,Visanne,"Visanne, tablett 2 mg Medartuum AB",Tablett,84,C3,63,22,1,0,38,,,,TRUE,FALSE
+G03DC02,Primolut®-Nor,"Primolut-Nor, tablett 5 mg",Tablett,20,C4,437137,180278,1,0.00042549589716725,179779,13,41.25,238,FALSE,FALSE
+G03DC02,Primolut®-Nor,"Primolut-Nor, tablett 5 mg",Tablett,30,C4,84286,38346,1,0.000320337897159671,37983,15.005359056806,55,231,FALSE,FALSE
+G03DC03,Orgametril,"Orgametril, tablett 5 mg",Tablett,,C4,475,23,0,0,,,,,TRUE,FALSE
+G03DC03,Orgametril®,"Orgametril, tablett 5 mg",Tablett,30,C4,12878,1048,0.999145830097841,0.00225190246932754,11244,15.005359056806,29.9785867237687,40,FALSE,FALSE
+G03DC03,Orgametril®,"Orgametril, tablett 5 mg",Tablett,90,C4,14652,1229,0.351829101829102,0,12956,45.016077170418,89.7435897435897,104,FALSE,FALSE
+G03FA01,Activelle,Activelle tabl Cross Pharma,Filmdragerad tablett,84,B2,2032,1898,1,0,51,29,85,133,FALSE,FALSE
+G03FA01,Activelle,"Activelle, Filmdragerad tablett Medartuum AB",Filmdragerad tablett,84,B2,1194,1101,1,0,62,57,84,106.5,FALSE,FALSE
+G03FA01,Activelle®,"Activelle, filmdragerad tablett 1 mg/0,5 mg Novo Nordisk Scandinavia AB",Filmdragerad tablett,28,B2,,,,,,,,,TRUE,TRUE
+G03FA01,Activelle®,"Activelle, filmdragerad tablett 1 mg/0,5 mg Novo Nordisk Scandinavia AB",Filmdragerad tablett,84,B2,451261,67355,0.998216109967403,0.000168416947176911,359981,61,89,175,FALSE,FALSE
+G03FA01,Cliovelle,"Cliovelle, tablett 1 mg/0,5 mg Abacus Medicine A/S",Tablett,84,B2,4054,4027,1,0,14,9.3,17.5,36.5,FALSE,FALSE
+G03FA01,Cliovelle,"Cliovelle, tablett 1 mg/0,5 mg Campus Pharma AB",Tablett,84,B2,352007,62277,1,0.000258517586298,259887,62,93,220,FALSE,FALSE
+G03FA01,Cliovelle,"Cliovelle, tablett 1 mg/0,5 mg Paranova Läkemedel AB",Tablett,84,B2,10641,8551,1,9.3976130062964e-05,868,57,82,162,FALSE,FALSE
+G03FA01,CombiPatch,"CombiPatch, depotplåster 0,05/0,25 mg per day",Depotplåster,,B1,,,,,,,,,TRUE,TRUE
+G03FA01,Estalis,"Estalis, depotplåster 50 mikrogram/250 mikrogram/24 timmar 2care4 ApS",Depotplåster,84,B1,2307,1560,1,0,633,45,84,160.2,FALSE,FALSE
+G03FA01,Estalis,"Estalis, depotplåster 50 mikrogram/250 mikrogram/24 timmar Medartuum AB",Depotplåster,84,B1,289,268,1,0,13,40.4,80,131.8,FALSE,FALSE
+G03FA01,Estalis,"Estalis, depotplåster 50 mikrogram/250 mikrogram/24 timmar Orifarm AB",Depotplåster,82.76,B1,35636,9786,1,0.000505107194971377,18135,56,93,208,FALSE,FALSE
+G03FA01,Estalis,"Estalis, depotplåster 50 mikrogram/250 mikrogram/24 timmar Paranova Läkemedel AB",Depotplåster,84,B1,2207,1691,1,0,281,33,83,178,FALSE,FALSE
+G03FA01,Estalis®,"Estalis, depotplåster 50 mikrogram/250 mikrogram/24 timmar Sandoz A/S",Depotplåster,28,B1,3100,1356,1,0.0551612903225806,1495,24,61,160.4,FALSE,FALSE
+G03FA01,Estalis®,"Estalis, depotplåster 50 mikrogram/250 mikrogram/24 timmar Sandoz A/S",Depotplåster,84,B1,91534,25234,1,0.000557170013328381,54106,49,92,221,FALSE,FALSE
+G03FA01,Eviana,"Eviana, filmdragerad tablett 0,5 mg/0,1 mg",Filmdragerad tablett,84,B2,56809,7550,1,0.000686510940167931,48259,63,88,144,FALSE,FALSE
+G03FA01,Evorel® Micronor,Evorel Micronor depplåste+tabl,Tablett och depotplåster,,B1,225,62,0,0,,,,,TRUE,FALSE
+G03FA01,Femanor®,"Femanor, tablett",Tablett,84,B2,139611,17809,0.997929962538768,0.000243533818968419,117634,60,87,157,FALSE,FALSE
+G03FA01,Kliogest®,"Kliogest, filmdragerad tablett 2 mg/1 mg",Filmdragerad tablett,84,B2,21775,3014,0.965694603903559,0.000183696900114811,17982,63,83.8323353293413,154,FALSE,FALSE
+G03FA01,Noresmea,"Noresmea, filmdragerad tablett 1 mg/0,5 mg",Filmdragerad tablett,84,B2,112813,34258,1,0.000336840612340776,65140,63,122,281,FALSE,FALSE
+G03FA12,Duova,"Duova, tablett 1 mg/2,5 mg Orifarm AB",Tablett,84,B3,2126,1704,1,0,374,60.3,90,255,FALSE,FALSE
+G03FA12,Duova,"Indivina tabl 1mg/2,5mg Orifar",Tablett,28,B3,,,,,,,,,TRUE,TRUE
+G03FA12,Indivina,Indivina tabl 1mg/5mg IVAX,Tablett,84,B3,67,59,1,0,,,,,TRUE,FALSE
+G03FA12,Indivina®,"Indivina tabl 1mg/2,5mg Parano",Tablett,84,B3,2032,1905,1,0.000492125984251969,123,32.2,72,92,FALSE,FALSE
+G03FA12,Indivina®,Indivina tabl 1mg/5mg Paranova,Tablett,84,B3,112,105,1,0,,,,,TRUE,FALSE
+G03FA12,Indivina®,Indivina tabl 2mg/5mg Paranova,Tablett,84,B3,393,378,1,0,14,68.9,86.5,118.6,FALSE,FALSE
+G03FA12,Indivina®,"Indivina, tablett 1 mg/2,5 mg Orifarm AB",Tablett,84,B3,18611,9552,1,5.37316640696362e-05,5323,59,86,137,FALSE,FALSE
+G03FA12,Indivina®,"Indivina, tablett 1 mg/2,5 mg Orion Pharma AB",Tablett,84,B3,491780,55075,1,0.000229777542803693,405833,59,88,164,FALSE,FALSE
+G03FA12,Indivina®,"Indivina, tablett 1 mg/5 mg Orion Pharma AB",Tablett,84,B3,76458,12636,1,0.000300818750163488,60267,59,86,138,FALSE,FALSE
+G03FA12,Indivina®,"Indivina, tablett 2 mg/5 mg Orion Pharma AB",Tablett,84,B3,137958,19628,1,0.000173965989649024,106570,58,86,137,FALSE,FALSE
+G03FA12,Premelle,Premelle tabl Orifarm,Tablett,84,B3,821,687,1,0,124,35,85,114,FALSE,FALSE
+G03FA12,Premelle®,Premelle tabl Wyeth Lederle,Tablett,84,B3,79,77,1,0,,,,,TRUE,FALSE
+G03FA14,Femostonconti,"Femostonconti, filmdragerad tablett 0,5 mg/2,5 mg",Filmdragerad tablett,84,B4,25048,6061,1,0.000239540083040562,18107,52,85,134,FALSE,FALSE
+G03FA14,Femostonconti,"Femostonconti, filmdragerad tablett 1 mg/5 mg",Filmdragerad tablett,84,B4,36976,7601,1,0.000162267416702726,28246,52,85,131,FALSE,FALSE
+G03FA15,Climodien,"Climodien, tablett 2 mg",Tablett,,B5,,,,,,,,,TRUE,TRUE
+G03FA15,Climodien®,Climodien tablett 2mg/2mg,Dragerad tablett,,B5,2806,440,0,0.000356379187455453,,,,,TRUE,FALSE
+G03FA15,Lafamme,"Lafamme, dragerad tablett 2 mg/2 mg",Dragerad tablett,,B5,,,,,,,,,TRUE,TRUE
+G03FA17,Angemin®,"Angemin, filmdragerad tablett 1 mg/2 mg",Filmdragerad tablett,84,B6,26743,3189,1,0.000560894439666455,22857,63,90,167,FALSE,FALSE
+G03FB05,Estalis Sekvens,"Estalis Sekvens, Depotplåster Orifarm AB",Depotplåster,82.76,B1,4556,1351,1,0.000438981562774363,2660,54.9,85,150,FALSE,FALSE
+G03FB05,Estalis® Sekvens,Estalis Sekvens depotplåster,Depotplåster,28,B1,698,287,1,0.0487106017191977,364,21,37,103,FALSE,FALSE
+G03FB05,Estalis® Sekvens,Estalis Sekvens depotplåster,Depotplåster,84,B1,3110,1294,1,0,1322,52,83,127,FALSE,FALSE
+G03FB05,Femasekvens®,"Femasekvens, tablett",Tablett,84,B8,118667,19829,1,0.000261235221249379,96228,60,85,127,FALSE,FALSE
+G03FB05,Novofem®,"Novofem, filmdragerad tablett",Filmdragerad tablett,84,B8,491289,71775,1,0.000287000116021324,409566,60,85,124,FALSE,FALSE
+G03FB05,Sequidot®,"Sequidot, depotplåster",Depotplåster,28,B7,224,109,1,0.0982142857142857,108,21,35,106.3,FALSE,FALSE
+G03FB05,Sequidot®,"Sequidot, depotplåster",Depotplåster,84,B7,28068,6025,1,0.000997577312241699,21123,49,84,164.9,FALSE,FALSE
+G03FB05,Trisekvens,"Trisekvens, tablett",Tablett,,B8,,,,,,,,,TRUE,TRUE
+G03FB05,Trisekvens®,Trisekvens tabl,Filmdragerad tablett,84,B8,53342,8141,0.99998125304638,0.00011248172172022,44333,58,85,123,FALSE,FALSE
+G03FB06,Divina® Plus,"Divina Plus, tablett",Tablett,84,B9,56845,8962,1,0.000175916967191486,46793,60,86,130,FALSE,FALSE
+G03FB06,Premelle® Sekvens,Premelle Sekvens tabl,Tablett,84,B3,,,,,,,,,TRUE,TRUE
+G03FB06,Trivina®,"Trivina, tablett",Tablett,91,B9,43600,5745,1,0.000160550458715596,37079,65,92,137,FALSE,FALSE
+G03FB07,Presomen 28 compositum,"Presomen 28 compositum, tablett 0,3 mg/5 mg",Tablett,,B10,,,,,,,,,TRUE,TRUE
+G03FB08,Femoston,"Femoston, filmdragerad tablett 1 mg + 1 mg/10 mg",Filmdragerad tablett,84,B11,22320,5955,1,0.000268817204301075,15698,56,84,121,FALSE,FALSE
+G03FB08,Femoston,"Femoston, filmdragerad tablett 1/10 mg",Filmdragerad tablett,,B11,,,,,,,,,TRUE,TRUE
+G03FB08,Femoston,"Femoston, filmdragerad tablett 2 mg + 2 mg/10 mg Ebb Medical AB",Filmdragerad tablett,84,B11,171,160,1,0,10,23.6,47.5,72.1,FALSE,FALSE
+G03FB08,Femoston,"Femoston, filmdragerad tablett 2 mg + 2 mg/10 mg Theramex Ireland Limited",Filmdragerad tablett,84,B11,11929,2605,1,0.000251487970492078,8904,54,84.25,121,FALSE,FALSE
+G03FB09,Cyclabil®,Cyclabil tabl,Tablett,84,B12,1008,452,1,0,545,49,81,106,FALSE,FALSE
+G03XX01,Intrarosa,"Intrarosa, vagitorium 6,5 mg Avia Pharma AB",Vagitorium,28,A4,51178,12792,1,0.00205166282386963,36075,24,53,140,FALSE,FALSE
+G03XX01,Intrarosa,"Intrarosa, vagitorium 6,5 mg Ebb Medical AB",Vagitorium,28,A4,2746,1357,1,0.000364166059723234,1078,23.85,51,145.6,FALSE,FALSE

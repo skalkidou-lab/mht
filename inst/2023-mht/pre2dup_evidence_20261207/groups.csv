@@ -1,0 +1,69 @@
+product_category,atc,form,persons,refill_pairs,families,max_min_ratio,inconsistent,suppressed
+A1,G03CA03,Depotplåster,82571,940723,climara;estradot;evopad;evorel;femseven;oesclim,2.21109123434705,TRUE,FALSE
+A1,G03CA03,Gel,20402,168326,divigel,,,FALSE
+A1,G03CA03,Transdermal gel,11502,42298,estrogel,,,FALSE
+A1,G03CA03,"Transdermal spray, lösning",39405,181360,lenzetto,,,FALSE
+A2,G03CA03,Dragerad tablett,51418,606942,progynon,,,FALSE
+A2,G03CA03,Tablett,37822,463184,femanest,,,FALSE
+A3,G03CA03,Vaginalinlägg,65440,792799,oestring,,,FALSE
+A3,G03CA03,Vaginaltablett,299416,3838282,vagidonna;vagifem;vagirux,1.1,FALSE,FALSE
+A4,G03CA04,Vaginalgel,20009,112244,blissel,,,FALSE
+A4,G03CA04,Vaginalkräm,91287,470955,ovesterin,,,FALSE
+A4,G03CA04,Vagitorium,84873,401069,estrokad;ovesterin,17.1666666666667,TRUE,FALSE
+A4,G03CC06,Vaginaltablett,,,,,,TRUE
+A4,G03XX01,Vagitorium,7759,38643,intrarosa,,,FALSE
+A5,G03CA04,Tablett,6303,137990,oestriolaspen;oestriolimipharma;oestriolmylan,1.91489361702128,TRUE,FALSE
+A6,G03CA57,Tablett,12,124,presomen,,,FALSE
+A7,G03CA03,"Injektionsvätska, lösning",,,,,,TRUE
+B1,G03FA01,Depotplåster,17614,97337,estalis,,,FALSE
+B1,G03FA01,Tablett och depotplåster,,,,,,TRUE
+B1,G03FB05,Depotplåster,1281,6407,estalissekvens,,,FALSE
+B10,G03FB07,Tablett,,,,,,TRUE
+B11,G03FB08,Filmdragerad tablett,4948,26035,femoston,,,FALSE
+B12,G03FB09,Tablett,338,545,cyclabil,,,FALSE
+B2,G03FA01,Filmdragerad tablett,60623,495530,activelle;eviana;kliogest;noresmea,1.45521763392857,FALSE,FALSE
+B2,G03FA01,Tablett,49831,396510,cliovelle;femanor,1.06896551724138,FALSE,FALSE
+B3,G03FA12,Tablett,52319,638541,duova;indivina;premelle,1.05882352941176,FALSE,FALSE
+B3,G03FB06,Tablett,,,,,,TRUE
+B4,G03FA14,Filmdragerad tablett,8412,48438,femostonconti,,,FALSE
+B5,G03FA15,Dragerad tablett,,,,,,TRUE
+B5,G03FA15,Tablett,,,,,,TRUE
+B6,G03FA17,Filmdragerad tablett,2066,22857,angemin,,,FALSE
+B7,G03FB05,Depotplåster,3640,21321,sequidot,,,FALSE
+B8,G03FB05,Filmdragerad tablett,53266,453899,novofem;trisekvens,1,FALSE,FALSE
+B8,G03FB05,Tablett,13284,96228,femasekvens,,,FALSE
+B9,G03FB06,Tablett,9673,83872,divinaplus;trivina,1.01268115942029,FALSE,FALSE
+C1,G03DA04,INJEKTIONSVÄTSKA,110,250,progesteron,,,FALSE
+C1,G03DA04,"Injektionsvätska, lösning",,,,,,TRUE
+C1,G03DA04,KAPSLAR,86,426,utrogest,,,FALSE
+C1,G03DA04,"Kapsel, mjuk",46,48,utrogestan,,,FALSE
+C1,G03DA04,Ospecificerad,,,,,,TRUE
+C1,G03DA04,Vaginalgel,9755,29491,crinone,,,FALSE
+C1,G03DA04,"Vaginalkapsel, mjuk",14866,94123,utrogestan,,,FALSE
+C1,G03DA04,Vaginaltablett,14197,48490,lutinus,,,FALSE
+C1,G03DA04,Vagitorium,20958,60561,cyclogest;progesteronmicapl,1.4724430776411,FALSE,FALSE
+C2,G03DA04,"Injektionsvätska, lösning",207,676,prolutex,,,FALSE
+C3,G03AC09,Filmdragerad tablett,203742,1983245,azalia;ceranor;cerazette;desogestrelorifarm;desogestrelsandoz;desogestrelteva;gestrina;velavel;zarelle,1.2035,FALSE,FALSE
+C3,G03AC09,Tablett,39477,170015,desogestrelstada;vinelle,1.01075268817204,FALSE,FALSE
+C3,G03AC10,Filmdragerad tablett,6323,36251,slinda,,,FALSE
+C3,G03DB08,Tablett,1243,13520,dienogestbesins;endovelle;visanne,1.01204819277108,FALSE,FALSE
+C4,G03DA02,Tablett,86145,369663,gestapuran;provera,1.89866666666667,TRUE,FALSE
+C4,G03DC02,Tablett,66237,221119,primolutnor,,,FALSE
+C4,G03DC03,Tablett,1268,24565,orgametril,,,FALSE
+C5,G03DB01,Filmdragerad tablett,164,400,duphaston,,,FALSE
+C5,G03DB01,Tablett,14,15,duphaston,,,FALSE
+D1,G03AC06,"Injektionsvätska, suspension",12457,93986,depoprogevera;depoprovera,1.06741573033708,FALSE,FALSE
+D1,G03AC06,"Injektionsvätska, suspension, förfylld spruta",58668,938454,depoprovera,,,FALSE
+D2,G03AC08,Implantat,225,252,implanon;nexplanon,1.44,FALSE,FALSE
+F1,G03CX01,Tablett,27862,347490,boltin;livial;tibelia;tibocina;tibolonaristo;tibolonmylan;tibolonorifarm,1.7752808988764,TRUE,FALSE
+G1,G03CC07,Tablett med modifierad frisättning,,,,,,TRUE
+H1,G03BA03,Depotplåster,376,1437,intrinsa,,,FALSE
+H1,G03BA03,Gel,,,,,,TRUE
+H1,G03BA03,Gel i dospåse,235,335,testogel,,,FALSE
+H1,G03BA03,INJEKTIONSVÄTSKA,49,594,testovirondepot,,,FALSE
+H1,G03BA03,"Injektionsvätska, lösning",9010,207026,nebido,,,FALSE
+H1,G03BA03,"Injektionsvätska, lösning i förfylld spruta",,,,,,TRUE
+H1,G03BA03,"Kapsel, mjuk",385,3258,undestortestocaps,,,FALSE
+H1,G03BA03,Transdermal gel,18680,246101,testavan;testim;testogel;tostrex,1.20967741935484,FALSE,FALSE
+I1,G03AC01,Tablett,37462,363015,minipe,,,FALSE
+I2,G03AC02,Tablett,35415,391827,exlutena,,,FALSE
