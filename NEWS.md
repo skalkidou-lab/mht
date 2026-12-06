@@ -6,6 +6,8 @@
 * **`inst/2023-mht/rxpre2dup_design_20261206.xlsx` is the approved PRE2DUP design.** It holds the 215 rows of `rxpre2dup_design_proposed.xlsx` with `status` `approved` and the approval date in `source`. Every other cell is unchanged.
 * **`inst/2023-mht/pre2dup_groups_20261206.csv` lists the 6 PRE2DUP bases that are split by product family.** Each is a `product_category`, `atc` and `lform` that `groups.csv` of 2026-12-04 flags as inconsistent.
 * `dev/pre2dup-design-20261206.R` makes both files from `inst/2023-mht/pre2dup_evidence_20261204/`.
+* **`pre2dup_comparison_v20261206()` is new.** It runs `add_lmed_v20261206()` on a grid of every ISO week from 2006-W01 to 2024-W52 for the persons in `ids`. It returns four tables: `category`, `approach`, `agreement` and `provenance`.
+* **`category` counts persons, person-weeks, episodes, stops and false stops per category, without and with PRE2DUP.** `approach` counts persons and person-weeks per approach and level. `agreement` counts person-weeks per pair of levels. Every count below `min_cell` is `NA`, and so is every rate computed from one.
 
 # mht 26.12.4
 

@@ -58,9 +58,11 @@ reference:
 
 - title: Duration evidence
   desc: >
-    Evidence about the durations that LMED records for MHT dispensings, with
-    small cells suppressed.
+    Evidence about the durations that LMED records for MHT dispensings, and a
+    comparison of the weeks without and with PRE2DUP, with small cells
+    suppressed.
   contents:
+  - pre2dup_comparison_v20261206
   - pre2dup_evidence_v20261204
 
 - title: Synthetic fixtures
