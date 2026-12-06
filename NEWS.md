@@ -1,3 +1,9 @@
+# mht 26.12.6
+
+* **`inst/2023-mht/rxpre2dup_design_20261206.xlsx` is the approved PRE2DUP design.** It holds the 215 rows of `rxpre2dup_design_proposed.xlsx` with `status` `approved` and the approval date in `source`. Every other cell is unchanged.
+* **`inst/2023-mht/pre2dup_groups_20261206.csv` lists the 6 PRE2DUP bases that are split by product family.** Each is a `product_category`, `atc` and `lform` that `groups.csv` of 2026-12-04 flags as inconsistent.
+* `dev/pre2dup-design-20261206.R` makes both files from `inst/2023-mht/pre2dup_evidence_20261204/`. No code reads them yet.
+
 # mht 26.12.4
 
 * **`pre2dup_evidence_v20261204()` is new.** It takes MHT dispensings and hospital stays. It returns five tables of evidence about LMED durations without PRE2DUP: `days_per_ddd`, `false_stops`, `packages`, `groups` and `provenance`. Each dispensing with `fddd > 0` gets its own duration from `lmed_durations_v20261105()`.

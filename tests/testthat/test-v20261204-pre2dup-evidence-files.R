@@ -145,7 +145,14 @@ pre2dup_files_vignette_html <- function() {
 #   counts:   every count
 #   derived:  a named list, each statistic and the counts it comes from
 #   keys:     the columns a suppressed row keeps
-pre2dup_files_expect_cells <- function(tbl, d, deciding, counts, derived, keys) {
+pre2dup_files_expect_cells <- function(
+  tbl,
+  d,
+  deciding,
+  counts,
+  derived,
+  keys
+) {
   min_cell <- pre2dup_files_min_cell
   expect_true(
     is.logical(d$suppressed) && !anyNA(d$suppressed),
@@ -167,7 +174,14 @@ pre2dup_files_expect_cells <- function(tbl, d, deciding, counts, derived, keys) 
   for (col in deciding) {
     expect_true(
       all(d$suppressed | (!is.na(d[[col]]) & d[[col]] >= min_cell)),
-      info = paste0(tbl, ": ", col, " is at least ", min_cell, " where released")
+      info = paste0(
+        tbl,
+        ": ",
+        col,
+        " is at least ",
+        min_cell,
+        " where released"
+      )
     )
   }
   for (stat in names(derived)) {

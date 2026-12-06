@@ -147,7 +147,9 @@ test_that("2: a stop is false when a dispensing follows within 90 days and no st
   expect_true(is.na(with_stay$false_stop_rate))
 
   # A stay that ends the day before the gap does not overlap it.
-  before <- data.table::copy(stay)[, utdatum := data.table::as.IDate("2015-01-30")]
+  before <- data.table::copy(stay)[,
+    utdatum := data.table::as.IDate("2015-01-30")
+  ]
   res_before <- pre2dup_evidence_v20261204(lmed, before, min_cell = 1)
   expect_identical(res_before$false_stops$false_stops, 1L)
 
@@ -204,7 +206,11 @@ test_that("3: a family with fewer than min_cell persons is suppressed", {
   expect_true(is.na(res9$groups$families))
 
   ten <- persons_filling(1:10, n = 2L, every = 84L)
-  row10 <- pre2dup_evidence_v20261204(ten, no_stays(), min_cell = 10)$days_per_ddd
+  row10 <- pre2dup_evidence_v20261204(
+    ten,
+    no_stays(),
+    min_cell = 10
+  )$days_per_ddd
   expect_false(row10$suppressed)
   expect_identical(row10$persons, 10L)
   expect_equal(row10$observed_days_per_ddd, 5.6)
@@ -312,7 +318,12 @@ test_that("6: the join ignores fddd, and two rows that share a key each get a du
     produkt = "Ovesterin",
     atc = "G03CA04",
     fddd = 30,
-    lnmn = c("Ovesterin", "Ovesterin", "Ovesterin kram", "Ovesterin vagitorium"),
+    lnmn = c(
+      "Ovesterin",
+      "Ovesterin",
+      "Ovesterin kram",
+      "Ovesterin vagitorium"
+    ),
     forpddd = c(75, 37.5, 75, 37.5),
     lform = c("Vaginalkräm", "Vagitorium", "Vaginalkräm", "Vagitorium")
   )
@@ -419,7 +430,10 @@ test_that("9: a missing column stops with its name, and provenance holds no path
       error = function(e) return(conditionMessage(e))
     ))
   }
-  no_lform <- message_of(pre2dup_evidence_v20261204(lmed[, !"lform"], no_stays()))
+  no_lform <- message_of(pre2dup_evidence_v20261204(
+    lmed[, !"lform"],
+    no_stays()
+  ))
   expect_match(no_lform, "lform", fixed = TRUE)
   two <- message_of(
     pre2dup_evidence_v20261204(lmed[, !c("lform", "startfp")], no_stays())
@@ -550,7 +564,11 @@ test_that("13: a gap of 28 days is bridged and a gap of 29 days is a stop", {
   # leaves the 28 days 2015-01-31 to 2015-02-27 uncovered. A refill on
   # 2015-03-01 leaves 29 days.
   bridged <- disp(lopnr = 1L, edatum = c("2015-01-01", "2015-02-28"), fddd = 30)
-  f28 <- pre2dup_evidence_v20261204(bridged, no_stays(), min_cell = 1)$false_stops
+  f28 <- pre2dup_evidence_v20261204(
+    bridged,
+    no_stays(),
+    min_cell = 1
+  )$false_stops
   expect_identical(f28$stops, 1L)
 
   split <- disp(lopnr = 1L, edatum = c("2015-01-01", "2015-03-01"), fddd = 30)
@@ -595,19 +613,43 @@ test_that("16: lmed_durations_v20261105() computes each row from that row alone"
   x <- data.table::data.table(
     lopnr = c(1L, 1L, 1L, 1L, 2L, 2L, 2L, 3L, 3L, 3L, 3L, 4L),
     produkt = c(
-      "Vagifem", "Vagifem", "Provera", "Provera", "Utrogestan", "Utrogestan",
-      "Jadelle", "Mirena", "Ovesterin", "Ovesterin", "Provera", "Vagifem"
+      "Vagifem",
+      "Vagifem",
+      "Provera",
+      "Provera",
+      "Utrogestan",
+      "Utrogestan",
+      "Jadelle",
+      "Mirena",
+      "Ovesterin",
+      "Ovesterin",
+      "Provera",
+      "Vagifem"
     ),
     edatum = as.Date("2015-01-05") + c(0, 0, 10, 40, 0, 30, 60, 0, 5, 5, 70, 0),
     fddd = c(15, 15, 40, 8, 30, 90, NA, NA, 30, 0, 12, 15),
     lnmn = c(
-      "V", "V", "Provera 10 mg", "Provera 10 mg", "Utrogestan 100 mg",
-      "Utrogestan 200 mg", "J", "M", "O", "O", "Provera 10 mg", "V"
+      "V",
+      "V",
+      "Provera 10 mg",
+      "Provera 10 mg",
+      "Utrogestan 100 mg",
+      "Utrogestan 200 mg",
+      "J",
+      "M",
+      "O",
+      "O",
+      "Provera 10 mg",
+      "V"
     )
   )
   real <- suppressWarnings(lmed_durations_v20261105(x, tab, verbose = FALSE))
   by_row <- data.table::copy(x)[, lopnr := seq_len(nrow(x))]
-  ided <- suppressWarnings(lmed_durations_v20261105(by_row, tab, verbose = FALSE))
+  ided <- suppressWarnings(lmed_durations_v20261105(
+    by_row,
+    tab,
+    verbose = FALSE
+  ))
   expect_identical(nrow(ided), nrow(real))
   expect_identical(x$lopnr[ided$lopnr], real$lopnr)
   cols <- setdiff(names(real), "lopnr")
@@ -644,7 +686,9 @@ test_that("18: Latin-1 text gives no duplicate key and exact person counts", {
   cream <- persons_filling(1:4, n = 3L, every = 84L)
   cream[, lform := iconv("Vaginalkr\u00e4m", "UTF-8", "latin1")]
   pessary <- persons_filling(3:7, n = 2L, every = 84L, forpddd = 30)
-  pessary[, lform := iconv("Vaginalkr\u00e4m, f\u00f6rpackning", "UTF-8", "latin1")]
+  pessary[,
+    lform := iconv("Vaginalkr\u00e4m, f\u00f6rpackning", "UTF-8", "latin1")
+  ]
   lmed <- rbind(cream, pessary)
   res <- pre2dup_evidence_v20261204(lmed, no_stays(), min_cell = 1)
 
