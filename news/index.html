@@ -37,6 +37,15 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.12.6" id="mht-26126">mht 26.12.6<a class="anchor" aria-label="anchor" href="#mht-26126"></a></h2>
+<ul><li>
+<strong><code>inst/2023-mht/rxpre2dup_design_20261206.xlsx</code> is the approved PRE2DUP design.</strong> It holds the 215 rows of <code>rxpre2dup_design_proposed.xlsx</code> with <code>status</code> <code>approved</code> and the approval date in <code>source</code>. Every other cell is unchanged.</li>
+<li>
+<strong><code>inst/2023-mht/pre2dup_groups_20261206.csv</code> lists the 6 PRE2DUP bases that are split by product family.</strong> Each is a <code>product_category</code>, <code>atc</code> and <code>lform</code> that <code>groups.csv</code> of 2026-12-04 flags as inconsistent.</li>
+<li>
+<code>dev/pre2dup-design-20261206.R</code> makes both files from <code>inst/2023-mht/pre2dup_evidence_20261204/</code>. No code reads them yet.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.4" id="mht-26124">mht 26.12.4<a class="anchor" aria-label="anchor" href="#mht-26124"></a></h2>
 <ul><li>
 <strong><code><a href="../reference/pre2dup_evidence_v20261204.html">pre2dup_evidence_v20261204()</a></code> is new.</strong> It takes MHT dispensings and hospital stays. It returns five tables of evidence about LMED durations without PRE2DUP: <code>days_per_ddd</code>, <code>false_stops</code>, <code>packages</code>, <code>groups</code> and <code>provenance</code>. Each dispensing with <code>fddd &gt; 0</code> gets its own duration from <code>lmed_durations_v20261105()</code>.</li>
