@@ -1,8 +1,11 @@
 # mht 26.12.6
 
+* **`add_lmed_v20261206()` is new.** It writes every column of `add_lmed_v20261113()` with the same values, and adds `approachpre2dup1` to `approachpre2dup6` and 28 `rd_approachpre2dup*` columns. In those columns, the categories in the required argument `pre2dup_categories` take their weeks from `swereg::add_rxpre2dup()`. D3 and E1 MUST NOT be in `pre2dup_categories`.
+* **The PRE2DUP group of a dispensing is `product_category|atc|lform`.** For the 6 bases in `pre2dup_groups_20261206.csv`, the group adds the product family. The attribute `pre2dup_coverage` of the returned skeleton gives the share of purchases of each group that match a design row.
+* **mht now imports swereg (>= 27.3.27).**
 * **`inst/2023-mht/rxpre2dup_design_20261206.xlsx` is the approved PRE2DUP design.** It holds the 215 rows of `rxpre2dup_design_proposed.xlsx` with `status` `approved` and the approval date in `source`. Every other cell is unchanged.
 * **`inst/2023-mht/pre2dup_groups_20261206.csv` lists the 6 PRE2DUP bases that are split by product family.** Each is a `product_category`, `atc` and `lform` that `groups.csv` of 2026-12-04 flags as inconsistent.
-* `dev/pre2dup-design-20261206.R` makes both files from `inst/2023-mht/pre2dup_evidence_20261204/`. No code reads them yet.
+* `dev/pre2dup-design-20261206.R` makes both files from `inst/2023-mht/pre2dup_evidence_20261204/`.
 
 # mht 26.12.4
 

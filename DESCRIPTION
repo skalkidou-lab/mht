@@ -1,6 +1,6 @@
 Package: mht
 Title: Menopausal Hormone Therapy Exposure Definitions for Swedish Registry Data
-Version: 26.12.4
+Version: 26.12.6
 Authors@R:
     c(
       person(
@@ -17,7 +17,8 @@ Description: Derives menopausal hormone therapy (MHT) exposure from Swedish
     daily doses are unreliable, and bridges gaps between consecutive
     prescriptions. Applies the approach-based exposure definitions used by the
     Skalkidou-lab MHT studies to person-week skeletons of the form produced by
-    'swereg', on which it does not depend.
+    'swereg'. One entry point also builds the exposure from 'PRE2DUP' drug use
+    periods, which 'swereg' computes.
 Depends: R (>= 4.1.0)
 License: MIT + file LICENSE
 URL: https://github.com/skalkidou-lab/mht, https://skalkidou-lab.github.io/mht/
@@ -35,7 +36,11 @@ Imports:
     glue,
     readxl,
     stats,
-    stringr
+    stringr,
+    swereg (>= 27.3.27)
+Remotes:
+    papadopoulos-lab/swereg,
+    papadopoulos-lab/batchit
 Suggests:
     knitr,
     rmarkdown,

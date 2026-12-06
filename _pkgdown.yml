@@ -44,6 +44,7 @@ reference:
     they read, in how the product categories are flagged, and in whether the
     `rd_approach*` exposure variables are produced.
   contents:
+  - add_lmed_v20261206
   - add_lmed_v20261113
   - add_lmed_v20261112
   - add_lmed_v20261105
