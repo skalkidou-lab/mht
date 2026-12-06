@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.6</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.7</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,17 @@
       <small>Source: <a href="https://github.com/skalkidou-lab/mht/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.12.7" id="mht-26127">mht 26.12.7<a class="anchor" aria-label="anchor" href="#mht-26127"></a></h2>
+<ul><li>
+<strong><code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> and <code><a href="../reference/pre2dup_comparison_v20261207.html">pre2dup_comparison_v20261207()</a></code> are new.</strong> They take the arguments of their 2026-12-06 versions and read the PRE2DUP design of 2026-12-07. The group map stays <code>pre2dup_groups_20261206.csv</code>.</li>
+<li>
+<strong><code>inst/2023-mht/rxpre2dup_design_20261207.xlsx</code> is the approved PRE2DUP design from all 2,194 LMED batches.</strong> It holds the 237 rows of the proposed design with <code>status</code> <code>approved</code> and the approval date in <code>source</code>. Every other cell is unchanged.</li>
+<li>
+<strong><code>inst/2023-mht/pre2dup_evidence_20261207/</code> ships the 6 evidence files of the all-batch run</strong>, with their md5 sums in <code>MANIFEST.md5</code>. <code>dev/pre2dup-design-20261207.R</code> makes the design from them.</li>
+<li>
+<strong><code><a href="../reference/pre2dup_comparison_v20261207.html">pre2dup_comparison_v20261207()</a></code> adds <code>n_purchases_all</code> and <code>n_unmatched_all</code> to <code>provenance</code>.</strong> They count the PRE2DUP purchases of all groups, and those that match no design row. Each total is masked below <code>min_cell</code>, like every count.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.6" id="mht-26126">mht 26.12.6<a class="anchor" aria-label="anchor" href="#mht-26126"></a></h2>
 <ul><li>

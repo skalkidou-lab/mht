@@ -8,6 +8,8 @@ columns onto the skeleton BY REFERENCE. They differ in the LMED
 identifier column they read, in how the product categories are flagged,
 and in whether the `rd_approach*` exposure variables are produced.
 
+- [`add_lmed_v20261207()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261207.md)
+  : Add 2026-12-07 MHT exposure, with and without PRE2DUP, to a skeleton
 - [`add_lmed_v20261206()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261206.md)
   : Add 2026-12-06 MHT exposure, with and without PRE2DUP, to a skeleton
 - [`add_lmed_v20261113()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261113.md)
@@ -37,6 +39,9 @@ Evidence about the durations that LMED records for MHT dispensings, and
 a comparison of the weeks without and with PRE2DUP, with small cells
 suppressed.
 
+- [`pre2dup_comparison_v20261207()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_comparison_v20261207.md)
+  : Compare MHT category weeks and approaches without and with PRE2DUP,
+  2026-12-07
 - [`pre2dup_comparison_v20261206()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_comparison_v20261206.md)
   : Compare MHT category weeks and approaches without and with PRE2DUP
 - [`pre2dup_evidence_v20261204()`](https://skalkidou-lab.github.io/mht/reference/pre2dup_evidence_v20261204.md)
