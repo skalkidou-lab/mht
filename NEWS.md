@@ -1,3 +1,7 @@
+# mht 26.12.8
+
+* **`vignette("lmed-v20261207")` replaces `vignette("lmed-v20261113")`**, which moved to `archive/` in the source repository. Its new section "The PRE2DUP exposure columns" describes the `approachpre2dup*` and `rd_approachpre2dup*` columns. No function, codebook or table changed.
+
 # mht 26.12.7
 
 * **`add_lmed_v20261207()` and `pre2dup_comparison_v20261207()` are new.** They take the arguments of their 2026-12-06 versions and read the PRE2DUP design of 2026-12-07. The group map stays `pre2dup_groups_20261206.csv`.

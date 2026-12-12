@@ -19,7 +19,7 @@ template:
       cta:
         primary:
           text: "Get started"
-          href: "articles/lmed-v20261113.html"
+          href: "articles/lmed-v20261207.html"
         secondary:
           text: "Browse the reference →"
           href: "reference/index.html"
@@ -81,5 +81,5 @@ articles:
 - title: Methodology
   navbar: ~
   contents:
-  - lmed-v20261113
+  - lmed-v20261207
   - pre2dup-evidence-v20261204
