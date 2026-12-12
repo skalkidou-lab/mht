@@ -1,5 +1,13 @@
 # Changelog
 
+## mht 26.12.8
+
+- **[`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
+  replaces `vignette("lmed-v20261113")`**, which moved to `archive/` in
+  the source repository. Its new section “The PRE2DUP exposure columns”
+  describes the `approachpre2dup*` and `rd_approachpre2dup*` columns. No
+  function, codebook or table changed.
+
 ## mht 26.12.7
 
 - **[`add_lmed_v20261207()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261207.md)
@@ -97,9 +105,9 @@
   [`add_lmed_v20261112()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261112.md)
   column of the same name, with `previous` mapped to the value of its
   rule. Every other column is identical. No column holds `previous`.
-- **[`vignette("lmed-v20261113")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261113.md)
-  replaces `vignette("lmed-v20261112")`**, which moved to `archive/` in
-  the source repository.
+- **`vignette("lmed-v20261113")` replaces
+  `vignette("lmed-v20261112")`**, which moved to `archive/` in the
+  source repository.
   [`add_lmed_v20261112()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261112.md)
   and the two 2026-11-05 workbooks are unchanged.
 
