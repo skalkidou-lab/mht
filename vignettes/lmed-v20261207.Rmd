@@ -87,7 +87,7 @@ error_of <- function(expr) {
 
 The text below describes the exposure definition of the `approach*` and `rd_approach*` columns of `add_lmed_v20261207()` for the methods section of an article. It does not describe the PRE2DUP columns. Copy it as it stands. The paper adds which approach, which variant and which rule for former use it analysed. Every number in it is measured from the function or read from its workbooks when this vignette builds. A hidden chunk runs the function on each case that the prose names. These are the gap rule, the two rules for former use, injected oestrogen, injected progesterone and a clash. It stops the build if the function disagrees. The rules of each approach are checked in sections 4 and 5. The sections after this one give the evidence for each sentence.
 
-The text covers the exposure definition only. For the target trial emulation design, the weights and the outcome model, use the manuscript methods of `swereg`: [`vignette("tte-methods", package = "swereg")`, Section 2](https://papadopoulos-lab.github.io/swereg/articles/tte-methods.html#manuscript-methods).
+The text covers the exposure definition only. For the target trial emulation design, the weights and the outcome model, use the manuscript methods of `swereg`: [`vignette("tte-methods-sap", package = "swereg")`](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html#manuscript-methods).
 
 ```{r methods-values, include = FALSE}
 mt_table <- system.file("2023-mht", "product_table_20261105.xlsx", package = "mht")

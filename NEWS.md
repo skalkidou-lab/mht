@@ -1,3 +1,9 @@
+# mht 26.12.9
+
+## Documentation
+
+* `vignette("lmed-v20261207")` links the manuscript methods in the new `swereg` article "TTE methods and SAP", `vignette("tte-methods-sap", package = "swereg")`.
+
 # mht 26.12.8
 
 * **`vignette("lmed-v20261207")` replaces `vignette("lmed-v20261113")`**, which moved to `archive/` in the source repository. Its new section "The PRE2DUP exposure columns" describes the `approachpre2dup*` and `rd_approachpre2dup*` columns. No function, codebook or table changed.
