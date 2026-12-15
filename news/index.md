@@ -1,5 +1,14 @@
 # Changelog
 
+## mht 26.12.9
+
+### Documentation
+
+- [`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
+  links the manuscript methods in the new `swereg` article “TTE methods
+  and SAP”,
+  [`vignette("tte-methods-sap", package = "swereg")`](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html).
+
 ## mht 26.12.8
 
 - **[`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
