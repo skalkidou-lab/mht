@@ -1,3 +1,8 @@
+# mht 26.12.20
+
+* **`add_lmed_v20261218()` and `lmed_category_table_v20261218()` are new.** Before PRE2DUP, `add_lmed_v20261218()` gives each oral 100 mg licence dispensing of progesterone with no `fddd` one unit from `inst/2023-mht/pre2dup_licence_units_20261218.csv`. It reads `rxpre2dup_design_20261218.xlsx`, which adds one row per licence product to the 237 rows of 2026-12-07. On the same input, every column outside `approachpre2dup*` and `rd_approachpre2dup*` equals that of `add_lmed_v20261207()`.
+* **`vignette("lmed-v20261218")` replaces `vignette("lmed-v20261207")`**, which moved to `archive/` in the source repository. The recommended `pre2dup_categories` are now every grid category except `D2`, `D3` and `E1`, and a new section describes licence dispensings.
+
 # mht 26.12.19
 
 * **A test pairs each dated classifier with its category table.** It fails when an `add_lmed_v<date>()` from 20261207 on has no `lmed_category_table_v<date>()`, or a table has no classifier of its date.

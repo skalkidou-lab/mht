@@ -19,7 +19,7 @@ template:
       cta:
         primary:
           text: "Get started"
-          href: "articles/lmed-v20261207.html"
+          href: "articles/lmed-v20261218.html"
         secondary:
           text: "Browse the reference →"
           href: "reference/index.html"
@@ -44,6 +44,7 @@ reference:
     they read, in how the product categories are flagged, and in whether the
     `rd_approach*` exposure variables are produced.
   contents:
+  - add_lmed_v20261218
   - add_lmed_v20261207
   - add_lmed_v20261206
   - add_lmed_v20261113
@@ -62,6 +63,7 @@ reference:
     A table of the categories of an entry point, with their products and the
     level each gives under each approach.
   contents:
+  - lmed_category_table_v20261218
   - lmed_category_table_v20261207
 
 - title: Duration evidence
@@ -88,5 +90,5 @@ articles:
 - title: Methodology
   navbar: ~
   contents:
-  - lmed-v20261207
+  - lmed-v20261218
   - pre2dup-evidence-v20261204
