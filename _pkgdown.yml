@@ -57,6 +57,13 @@ reference:
   - add_lmed_v20250909
   - add_lmed_v20230509
 
+- title: Category tables
+  desc: >
+    A table of the categories of an entry point, with their products and the
+    level each gives under each approach.
+  contents:
+  - lmed_category_table_v20261207
+
 - title: Duration evidence
   desc: >
     Evidence about the durations that LMED records for MHT dispensings, and a

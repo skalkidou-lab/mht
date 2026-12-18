@@ -363,7 +363,22 @@ stopifnot(
 > In the `r n_duration_mapped` duration-rule categories, each dispensation formed a period of use from its dispensing date to the end of its supply. Overlapping periods of one category were combined, and supply remaining at a refill was not carried forward. All periods of use were mapped to ISO weeks. A week was exposed to a category if a period of use of that category covered at least one of its days. Within one treatment level, a gap of up to `r bridge_weeks` weeks between two periods of use was treated as continued use (Nielsen et al. 2008). A gap of `r bridge_weeks + 1L` weeks or more ended the treatment episode. A gap between two different levels was not bridged.
 >
 > Each person-week was assigned one treatment level under six definitions. Approach 1 compared oral or transdermal MHT with no such treatment. Approach 2 classified oral or transdermal oestrogen by route. Approach 3 classified it by the progestogen used with it: none, progesterone or dydrogesterone, or another progestogen. Prolutex (injected progesterone, category C2) was classified with the other progestogens. Approach 4 combined the route of approach 2 with the progestogen type of approach 3, but did not count Prolutex. It separated the routes only for oestrogen with a progestogen, so oestrogen alone was one level for both routes. Approach 5 combined both routes, and separated oestrogen used with a levonorgestrel intrauterine system from oestrogen with another progestogen. Approach 6 was approach 1 with local treatment as a separate level. Local treatment was vaginal oestradiol, vaginal oestriol or prasterone, or oral oestriol. A week with local treatment and another level of approach 6 took that other level. In every approach, tibolone was a separate level. A progestogen counted as MHT only in a week with an oral or transdermal oestrogen. Weeks with none of these levels formed the reference level. These include weeks with only injected oestrogen, a progestogen or an androgen. Under approaches 1 to 5 they also include weeks with only local treatment. Under approaches 4 and 5 they also include weeks of oestrogen with Prolutex. When two levels were in force in the same week, the week was assigned the level started most recently. Levels started in the same week were classified as a separate level of clashing prescriptions, which lasted until the end of that treatment episode.
->
+
+```{r category-table, echo = FALSE}
+category_table <- lmed_category_table_v20261207(rec, approaches = as.character(1:6))
+stopifnot(nrow(category_table) == n_categories_mapped + 1L)
+knitr::kable(
+  category_table,
+  col.names = c("Category", "Meaning", "Products", "Periods of use", paste("Approach", 1:6)),
+  caption = paste(
+    "**Table 1.** The MHT categories of the product table, with Duavive (G1).",
+    "Each row gives the products of a category, the method for its periods of use,",
+    "and its treatment level under approaches 1 to 6.",
+    "A dispensation of a product marked \u2020 excluded the woman."
+  )
+)
+```
+
 > After a treatment episode ended, the subsequent untreated weeks were classified as former use under one of two rules. Under the three-year rule, they were former use if the episode had lasted at least `r previous_weeks_pre2dup` weeks (`r previous_weeks_pre2dup / 52` years of 52 weeks). Otherwise they were excluded. Under the any-duration rule, they were former use after an episode of any length. Under approach 6, both rules applied to an episode of local treatment as to any other episode. Two variants were derived for each approach. In the single-episode variant, all weeks from a second initiation onward were classified as excluded. In the multiple-episode variant, women who reinitiated MHT re-entered the level they initiated, and the rule for former use was applied to each episode. Women with any dispensation of a product that the product table flags (`r excluded_reasons`) were excluded.
 
 References:
