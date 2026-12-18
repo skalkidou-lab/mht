@@ -1,3 +1,9 @@
+# mht 26.12.10
+
+## Documentation
+
+* `vignette("lmed-v20261207")` leads with the PRE2DUP columns, and its suggested methods text now describes them with values that a hidden chunk checks. Its false sentences are corrected, among them one that called `D3` an intrauterine device.
+
 # mht 26.12.9
 
 ## Documentation

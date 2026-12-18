@@ -81,11 +81,22 @@ error_of <- function(expr) {
 }
 ```
 
-`add_lmed_v20261207()` writes every column of `add_lmed_v20261113()` with the same values, and adds a second set of approach columns from PRE2DUP. Section "The PRE2DUP exposure columns" describes that second set. The other sections describe the first set. They call `add_lmed_v20261113()` "the function", and their chunks run it, because it writes the same values. The vignette of `add_lmed_v20261113()`, `lmed-v20261113.Rmd`, is kept in the `archive/` folder of the source repository.
+`add_lmed_v20261207()` writes two families of approach columns. The PRE2DUP columns, `approachpre2dup*` and `rd_approachpre2dup*`, are the columns to analyse. Their weeks come from PRE2DUP for the categories in `pre2dup_categories`, and from the duration rule of section 2 for every other category. The `approach*` and `rd_approach*` columns use the duration rule for every category, and they equal the columns of `add_lmed_v20261113()`.
+
+The recommended `pre2dup_categories` holds every grid category except these seven:
+
+- `C1`, `C3`, `C4` and `C5`, the progestogen categories of progesterone (`C1`), desogestrel, dienogest or drospirenone tablets (`C3`), medroxyprogesterone, norethisterone or lynestrenol tablets (`C4`), and dydrogesterone (`C5`).
+- `D2`, the etonogestrel implants.
+- `D3`, the levonorgestrel implant.
+- `E1`, the LNG-IUDs.
+
+In R, it is `setdiff(mht:::lmed_categories_v20261206, c("C1", "C3", "C4", "C5", "D2", "D3", "E1"))`. These seven categories keep the duration rule, and `D3` and `E1` keep their fixed durations.
+
+Section "The PRE2DUP exposure columns" describes how the PRE2DUP columns differ. Sections 1 to 7 describe the duration rule and the approach rules, which both families share. They call `add_lmed_v20261113()` "the function", and their chunks run it, because it writes the same values as the `approach*` and `rd_approach*` columns. The vignette of `add_lmed_v20261113()`, `lmed-v20261113.Rmd`, is kept in the `archive/` folder of the source repository.
 
 ## Suggested methods text
 
-The text below describes the exposure definition of the `approach*` and `rd_approach*` columns of `add_lmed_v20261207()` for the methods section of an article. It does not describe the PRE2DUP columns. Copy it as it stands. The paper adds which approach, which variant and which rule for former use it analysed. Every number in it is measured from the function or read from its workbooks when this vignette builds. A hidden chunk runs the function on each case that the prose names. These are the gap rule, the two rules for former use, injected oestrogen, injected progesterone and a clash. It stops the build if the function disagrees. The rules of each approach are checked in sections 4 and 5. The sections after this one give the evidence for each sentence.
+The text below describes the exposure definition of the PRE2DUP columns, `approachpre2dup*` and `rd_approachpre2dup*`, under the recommended `pre2dup_categories`. Copy it into the methods section of an article as it stands. The paper adds which approach, which variant and which rule for former use it analysed. Every number in it is measured from the function, or read from its workbooks and from `swereg`, when this vignette builds. Two hidden chunks run the function on the cases that the prose names, and stop the build if the function disagrees. The chunk `pre2dup-methods-values` runs `add_lmed_v20261207()` and reads the PRE2DUP columns. It checks the gap rule between PRE2DUP periods of use, and the two rules for former use on a duration-rule category. Further checks cover a reinitiation and Utrogestan (`C1`), whose weeks PRE2DUP leaves unchanged. The chunk also checks the category counts and the two PRE2DUP defaults. The chunk `methods-values` runs `add_lmed_v20261113()`, whose columns equal the `approach*` and `rd_approach*` columns. It checks the gap rule of the duration rule, a gap between two levels, the two rules for former use and the month length. It also checks injected oestrogen, Prolutex, local treatment, tibolone and a clash. The PRE2DUP joining details (stockpiling, the hospital extension and the package match) come from the documentation of `swereg`, and nothing here checks them. The rules of each approach are checked in sections 4 and 5. The sections after this one give the evidence for each sentence.
 
 The text covers the exposure definition only. For the target trial emulation design, the weights and the outcome model, use the manuscript methods of `swereg`: [`vignette("tte-methods-sap", package = "swereg")`](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html#manuscript-methods).
 
@@ -201,26 +212,173 @@ stopifnot(
 )
 ```
 
-> **Assessment of MHT exposure.** MHT exposure was derived from dispensations in the Swedish Prescribed Drug Register (Socialstyrelsen 2024), using the R package mht (version `r packageVersion("mht")`, function `add_lmed_v20261207()`). Each dispensed product name was classified by a product table shipped with the package into one of `r n_categories` categories, defined by drug group, route of administration and progestogen type, or as not MHT. Products classified as not MHT did not contribute exposure.
+```{r pre2dup-methods-values, include = FALSE}
+# The PRE2DUP values of the methods text. The chunk defines its own toy helpers,
+# with every lmed column that add_lmed_v20261207() needs.
+pd_monday <- as.Date("2020-01-06")
+pd_grid <- function(n_weeks) {
+  return(data.table(
+    id = 1L,
+    isoyearweek = cstime::date_to_isoyearweek_c(pd_monday + 7L * (seq_len(n_weeks) - 1L))
+  ))
+}
+# One dispensing for person 1, on the Monday of toy week `week`.
+pd_rx <- function(produkt, atc, lnmn, lform, week, fddd) {
+  return(data.table(
+    lopnr = 1L, edatum = pd_monday + 7L * (week - 1L), atc = atc, produkt = produkt,
+    fddd = fddd, lnmn = lnmn, antal = 1, lform = lform
+  ))
+}
+pd_divigel <- function(week, fddd = 91) {
+  return(pd_rx("Divigel", "G03CA03", "Divigel, gel 1 mg", "Gel", week, fddd))
+}
+pd_stays <- data.table(lopnr = integer(0), indatum = as.Date(character(0)), utdatum = as.Date(character(0)))
+pd_design <- mht:::lmed_read_pre2dup_design_v20261207()
+pd_run <- function(lmed, n_weeks, categories) {
+  skel <- pd_grid(n_weeks)
+  add_lmed_v20261207(skel, lmed, pd_stays, pre2dup_categories = categories, verbose = FALSE)
+  return(skel[])
+}
+pd_sets <- function(lmed, n_weeks, categories) {
+  return(mht:::pre2dup_comparison_sets_v20261207(pd_grid(n_weeks), lmed, pd_stays, 1L, categories, pd_design))
+}
+
+# The recommended pre2dup_categories.
+grid_categories <- mht:::lmed_categories_v20261206
+duration_categories <- c("C1", "C3", "C4", "C5", "D2", "D3", "E1")
+rec <- setdiff(grid_categories, duration_categories)
+
+# The categories that hold a product. G1 (Duavive) is classified, then discarded.
+pd_tab <- mht:::lmed_read_product_table_v20261105()
+held <- setdiff(unique(pd_tab$classification), "notmht")
+n_categories_mapped <- length(intersect(grid_categories, held))
+n_pre2dup_mapped <- length(intersect(rec, held))
+n_duration_mapped <- n_categories_mapped - n_pre2dup_mapped
+
+# The PRE2DUP defaults. mht passes neither argument.
+pd_formals <- formals(swereg:::.pre2dup_periods)
+days_covered <- pd_formals$days_covered
+global_hosp_max <- pd_formals$global_hosp_max
+# The groups that PRE2DUP splits further by product family, and those of them in `rec`.
+family_groups <- fread(system.file("2023-mht", "pre2dup_groups_20261206.csv", package = "mht"))
+n_family_groups <- nrow(family_groups)
+family_rec <- sort(intersect(family_groups$product_category, rec))
+family_duration <- sort(setdiff(family_groups$product_category, rec))
+n_family_rec <- length(family_rec)
+
+# The uncovered runs of a category vector that lie between two covered weeks.
+inner_gaps <- function(x) {
+  covered <- which(x)
+  gap <- setdiff(seq(min(covered), max(covered)), covered)
+  return(split(gap, cumsum(c(1L, diff(gap) != 1L))))
+}
+# Divigel at week 1 and again k weeks later, under `rec`. Keep the first layout whose
+# PRE2DUP A1 vector has exactly one gap of `bridge_weeks`, and of `bridge_weeks + 1`.
+pd_layouts <- list()
+for (k in 1:40) {
+  lmed <- rbind(pd_divigel(1L), pd_divigel(1L + k))
+  sets <- pd_sets(lmed, 120L, rec)
+  gaps <- inner_gaps(sets$with$A1)
+  w <- as.character(lengths(gaps))
+  if (length(gaps) == 1L && w %in% as.character(bridge_weeks + 0:1) && is.null(pd_layouts[[w]])) {
+    pd_layouts[[w]] <- list(lmed = lmed, gap = gaps[[1]], sets = sets)
+  }
+  if (length(pd_layouts) == 2L) break
+}
+stopifnot(setequal(names(pd_layouts), as.character(bridge_weeks + 0:1)))
+reference_of <- function(n) {
+  return(if (n == 6L) "no_local_or_systemic_mht" else "local_or_none_mht")
+}
+# One row per layout, one column per approach: TRUE where the approach behaves as the text says.
+pd_bridge <- t(vapply(names(pd_layouts), function(w) {
+  gap <- pd_layouts[[w]]$gap
+  skel <- pd_run(pd_layouts[[w]]$lmed, 120L, rec)
+  return(vapply(1:6, function(n) {
+    col <- skel[[paste0("approachpre2dup", n)]]
+    level <- col[min(gap) - 1L]
+    inside <- if (length(gap) == bridge_weeks) level else reference_of(n)
+    return(level != reference_of(n) && col[max(gap) + 1L] == level && all(col[gap] == inside))
+  }, logical(1)))
+}, logical(6)))
+
+# Former use with A1 removed from the set, so Divigel follows the duration rule.
+no_a1 <- setdiff(rec, "A1")
+pd_former <- vapply(150:160, function(n) {
+  skel <- pd_run(pd_divigel(1L, 7 * n), n + 4L, no_a1)
+  stopifnot(all(skel$approachpre2dup1[seq_len(n)] == "systemic_mht"))
+  return(c(skel$rd_approachpre2dup1_single_prev3y[n + 1L], skel$rd_approachpre2dup1_single_prevany[n + 1L]))
+}, character(2))
+previous_weeks_pre2dup <- (150:160)[which(pd_former[1, ] == "previous3y")[1]]
+# Divigel for weeks 1 to 30, then again from week 41: a second episode.
+restart <- pd_run(rbind(pd_divigel(1L, 210), pd_divigel(41L, 210)), 80L, no_a1)
+
+# Utrogestan (C1) alone: its C1 weeks are the same without and with PRE2DUP.
+utro <- pd_rx("Utrogestan", "G03DA04", "Utrogestan, vaginalkapsel, mjuk 200 mg Orifarm AB", "Vaginalkapsel, mjuk", 1L, 100)
+utro_sets <- pd_sets(utro, 60L, rec)
+# Utrogestan with Divigel: A1 takes PRE2DUP, and the C1 weeks stay those of Utrogestan alone.
+utro_mixed <- pd_sets(rbind(utro, pd_divigel(1L)), 60L, rec)
+
+stopifnot(
+  length(rec) == 26L,
+  n_categories_mapped == 32L,
+  n_pre2dup_mapped == 25L,
+  n_duration_mapped == length(duration_categories),
+  identical(setdiff(grid_categories, held), "D4"),
+  identical(setdiff(held, grid_categories), "G1"),
+  identical(pd_tab[classification == "G1", produkt_clean], "duavive"),
+  identical(pd_tab[produkt_clean == "prolutex", classification], "C2"),
+  # Every product with a monthly-dose rule is in a duration-rule category.
+  all(mt_groups[!is.na(minimum_monthly_dose), Subgrupp] %in% duration_categories),
+  days_covered == 5,
+  global_hosp_max == 30,
+  sum(swereg::pre2dup_atc_parameters$partial_atc == "G03") == 1L,
+  n_family_groups == 6L,
+  identical(family_rec, c("A1", "A4", "A5", "F1")),
+  identical(family_duration, c("C1", "C4")),
+  all(pd_bridge),
+  # Both bridge layouts ran A1 through PRE2DUP, and PRE2DUP changed the A1 weeks.
+  all(vapply(pd_layouts, function(l) "A1" %in% l$sets$coverage$product_category, logical(1))),
+  any(vapply(pd_layouts, function(l) !identical(l$sets$with$A1, l$sets$without$A1), logical(1))),
+  identical(pd_former[1, ], ifelse(150:160 >= 156L, "previous3y", "exclude")),
+  all(pd_former[2, ] == "previousany"),
+  previous_weeks_pre2dup == previous_weeks,
+  all(restart$rd_approachpre2dup1_single_prev3y[41:80] == "exclude"),
+  all(restart$rd_approachpre2dup1_single_prevany[41:80] == "exclude"),
+  restart$rd_approachpre2dup1_multiple_prevany[41] == "systemic_mht",
+  any(utro_sets$without$C1),
+  identical(which(utro_sets$without$C1), 1:32),
+  identical(utro_sets$without$C1, utro_sets$with$C1),
+  !any(startsWith(utro_sets$coverage$group, "C1|")),
+  "A1" %in% utro_mixed$coverage$product_category,
+  !("C1" %in% utro_mixed$coverage$product_category),
+  identical(utro_mixed$without$C1, utro_mixed$with$C1),
+  identical(utro_mixed$with$C1, utro_sets$without$C1)
+)
+```
+
+> **Assessment of MHT exposure.** MHT exposure was derived from dispensations in the Swedish Prescribed Drug Register (Socialstyrelsen 2024), using the R package mht (version `r packageVersion("mht")`, function `add_lmed_v20261207()`). Each dispensation was classified by its product name, using a product table shipped with the package. Each product was classified into one of `r n_categories_mapped` categories, as Duavive (conjugated oestrogens with bazedoxifene), or as not MHT. The categories were defined by drug group, route of administration and progestogen type. Duavive and products classified as not MHT contributed no exposure.
 >
-> The duration of each dispensation was the dispensed amount in defined daily doses, read as days of supply. The levonorgestrel intrauterine systems (`r iud_names`) and the implant (`r implant_names`) were given fixed durations of `r fixed_text`. Sequentially dosed progestogens were converted to whole `r month_days`-day treatment months, using a product-specific minimum supply per month. A dispensation that did not reach a product-specific minimum number of months was discarded. The minimum supply and number of months were defined as sufficient for endometrial protection against the proliferative effects of oestrogen, based on Swedish national guidelines for MHT (SFOG 2019) and expert opinion. Dispensations with no date or no positive duration were discarded.
+> For `r n_pre2dup_mapped` of the `r n_categories_mapped` categories, periods of use were estimated with PRE2DUP (Tanskanen et al. 2015; Vattulainen et al. 2026). PRE2DUP uses the package dispensed, the person's own purchase history and hospital days. It joins two consecutive purchases into one period of use when the duration of the first, extended by `r days_covered` days, reaches the second. Hospital days, up to `r global_hosp_max` days, and stockpiled supply can also extend the duration. Package parameters came from an approved design file, and a package with no row in that file took the general PRE2DUP parameters for ATC G03. For the other `r n_duration_mapped` categories, the duration of each dispensation was the dispensed amount in defined daily doses, read as days of supply. The levonorgestrel intrauterine systems (`r iud_names`) and the implant (`r implant_names`) were given fixed durations of `r fixed_text`. Progestogens with a product-specific monthly dose were converted to whole `r month_days`-day treatment months, using a product-specific minimum supply per month. A dispensation that did not reach a product-specific minimum number of months was discarded. The minimum supply and number of months were defined as sufficient for endometrial protection against the proliferative effects of oestrogen. They were based on Swedish national guidelines for MHT (SFOG 2019) and expert opinion. Dispensations with no date were discarded. In the duration-rule categories, dispensations with no positive duration were also discarded. In the PRE2DUP categories, dispensations with no ATC code, no positive amount in defined daily doses or no positive number of packages were also discarded.
 >
-> Each dispensation covered the days from its dispensing date to the end of its supply, and was mapped to ISO weeks. A week was exposed to a category if a supply of that category covered at least one of its days. Overlapping supplies of one category were combined, and supply remaining at a refill was not carried forward. Within one treatment level, a gap of up to `r bridge_weeks` weeks between two exposed weeks was treated as continued use (Nielsen et al. 2008). A gap of `r bridge_weeks + 1L` weeks or more ended the treatment episode. A gap between two different levels was not bridged.
+> In the `r n_duration_mapped` duration-rule categories, each dispensation formed a period of use from its dispensing date to the end of its supply. Overlapping periods of one category were combined, and supply remaining at a refill was not carried forward. All periods of use were mapped to ISO weeks. A week was exposed to a category if a period of use of that category covered at least one of its days. Within one treatment level, a gap of up to `r bridge_weeks` weeks between two periods of use was treated as continued use (Nielsen et al. 2008). A gap of `r bridge_weeks + 1L` weeks or more ended the treatment episode. A gap between two different levels was not bridged.
 >
-> Each person-week was assigned one treatment level under six definitions. Approach 1 compared oral or transdermal MHT with no such treatment. Approach 2 classified oral or transdermal oestrogen by route. Approach 3 classified it by the progestogen used with it: none, progesterone or dydrogesterone, or another progestogen. Injected progesterone was classified with the other progestogens. Approach 4 combined the route of approach 2 with the progestogen type of approach 3, but did not count injected progesterone. Approach 5 combined both routes, and separated oestrogen used with a levonorgestrel intrauterine system from oestrogen with another progestogen. Approach 6 was approach 1 with local treatment as a separate level. Local treatment was vaginal oestradiol, vaginal oestriol or prasterone, or oral oestriol. A week with local treatment and another level of approach 6 took that other level. In every approach, tibolone was a separate level. A progestogen counted as MHT only in a week with an oral or transdermal oestrogen. Weeks with none of these levels formed the reference level. These include weeks with only injected oestrogen, a progestogen or an androgen. Under approaches 1 to 5 they also include weeks with only local treatment. Under approaches 4 and 5 they also include weeks of oestrogen with injected progesterone. When two levels were in force in the same week, the week was assigned the level started most recently. Levels started in the same week were classified as a separate level of clashing prescriptions, which lasted until the end of that treatment episode.
+> Each person-week was assigned one treatment level under six definitions. Approach 1 compared oral or transdermal MHT with no such treatment. Approach 2 classified oral or transdermal oestrogen by route. Approach 3 classified it by the progestogen used with it: none, progesterone or dydrogesterone, or another progestogen. Prolutex (injected progesterone, category C2) was classified with the other progestogens. Approach 4 combined the route of approach 2 with the progestogen type of approach 3, but did not count Prolutex. It separated the routes only for oestrogen with a progestogen, so oestrogen alone was one level for both routes. Approach 5 combined both routes, and separated oestrogen used with a levonorgestrel intrauterine system from oestrogen with another progestogen. Approach 6 was approach 1 with local treatment as a separate level. Local treatment was vaginal oestradiol, vaginal oestriol or prasterone, or oral oestriol. A week with local treatment and another level of approach 6 took that other level. In every approach, tibolone was a separate level. A progestogen counted as MHT only in a week with an oral or transdermal oestrogen. Weeks with none of these levels formed the reference level. These include weeks with only injected oestrogen, a progestogen or an androgen. Under approaches 1 to 5 they also include weeks with only local treatment. Under approaches 4 and 5 they also include weeks of oestrogen with Prolutex. When two levels were in force in the same week, the week was assigned the level started most recently. Levels started in the same week were classified as a separate level of clashing prescriptions, which lasted until the end of that treatment episode.
 >
-> After a treatment episode ended, the subsequent untreated weeks were classified as former use under one of two rules. Under the three-year rule, they were former use if the episode had lasted at least `r previous_weeks` weeks (`r previous_weeks / 52` years of 52 weeks). Otherwise they were excluded. Under the any-duration rule, they were former use after an episode of any length. Under approach 6, both rules applied to an episode of local treatment as to any other episode. Two variants were derived for each approach. In the single-episode variant, all person-time from a second initiation onward was excluded. In the multiple-episode variant, women who reinitiated MHT re-entered the level they initiated, and the rule for former use was applied to each episode. Women with any dispensation of a product that the product table flags (`r excluded_reasons`) were excluded.
+> After a treatment episode ended, the subsequent untreated weeks were classified as former use under one of two rules. Under the three-year rule, they were former use if the episode had lasted at least `r previous_weeks_pre2dup` weeks (`r previous_weeks_pre2dup / 52` years of 52 weeks). Otherwise they were excluded. Under the any-duration rule, they were former use after an episode of any length. Under approach 6, both rules applied to an episode of local treatment as to any other episode. Two variants were derived for each approach. In the single-episode variant, all weeks from a second initiation onward were classified as excluded. In the multiple-episode variant, women who reinitiated MHT re-entered the level they initiated, and the rule for former use was applied to each episode. Women with any dispensation of a product that the product table flags (`r excluded_reasons`) were excluded.
 
 References:
 
 - Nielsen LH, Løkkegaard E, Andreasen AH, Keiding N. Using prescription registries to define continuous drug use: how to fill gaps between prescriptions. *Pharmacoepidemiol Drug Saf.* 2008;17(4):384-8. doi:10.1002/pds.1549
+- Tanskanen A, Taipale H, Koponen M, et al. From prescription drug purchases to drug use periods: a second generation method (PRE2DUP). *BMC Medical Informatics and Decision Making* 2015;15:21. doi:[10.1186/s12911-015-0140-z](https://doi.org/10.1186/s12911-015-0140-z).
+- Vattulainen P, Tanskanen A, Taipale H. PRE2DUP-R, advanced, open science method to estimate drug use periods for pharmacoepidemiology. *International Journal of Medical Informatics* 2026;212:106344. doi:[10.1016/j.ijmedinf.2026.106344](https://doi.org/10.1016/j.ijmedinf.2026.106344).
 - Socialstyrelsen. National Prescribed Drug Register. 2024. <https://www.socialstyrelsen.se/en/statistics-and-data/registers/national-prescribed-drug-register/>
 - Svensk Förening för Obstetrik och Gynekologi (SFOG). SFOG-råd för menopausal hormonbehandling 2019. Uppdaterad version 2021. Stockholm: SFOG; 2021.
 
 The text leaves these to the study, because the function does not do them:
 
-- **The new-user requirement.** The function builds no treatment history before a person's first observed week, and does not remove prevalent users. A supply dispensed before that week reads as starting in it. State the washout, and the register coverage it relies on.
-- **Which approach, which variant and which rule for former use.** `rd_approach<N>_single_<rule>` is the single-episode variant, and `rd_approach<N>_multiple_<rule>` is the multiple-episode variant. `<rule>` is `prev3y` for the three-year rule and `prevany` for the any-duration rule. A week of former use is `previous3y` in a `prev3y` column and `previousany` in a `prevany` column. Keep only the rule the study analysed in the sentence on former use.
+- **The new-user requirement.** The function builds no treatment history before a person's first observed week, and does not remove prevalent users. A supply dispensed before that week counts only where its interval overlaps that week, and it then reads as starting in it. PRE2DUP reads the whole purchase history supplied in `lmed`, earlier and later purchases included. State the washout, and the register coverage it relies on.
+- **Which approach, which variant and which rule for former use.** `rd_approachpre2dup<N>_single_<rule>` is the single-episode variant, and `rd_approachpre2dup<N>_multiple_<rule>` is the multiple-episode variant. `<rule>` is `prev3y` for the three-year rule and `prevany` for the any-duration rule. A week of former use is `previous3y` in a `prev3y` column and `previousany` in a `prevany` column. Keep only the rule the study analysed in the sentence on former use.
+- **The choice of `pre2dup_categories`.** The text describes the recommended set. Name the set where the study used another.
 - **The exclusion of flagged women.** The function sets `ri_mht_excluded_product` and removes nobody. The sentence on flagged products is true only when the study excludes on that column.
 - **Any limit on follow-up after initiation or after stopping.** The function sets none.
 
@@ -274,14 +432,16 @@ groups <- groups[!is.na(Preparatnamn)]
 
 ## The PRE2DUP exposure columns
 
-`add_lmed_v20261207()` and its 2026-12-06 predecessor `add_lmed_v20261206()` write every column of `add_lmed_v20261113()` with the same values. They take the same arguments. The 2026-12-07 function reads the PRE2DUP design of 2026-12-07, `rxpre2dup_design_20261207.xlsx`, and the 2026-12-06 function reads that of 2026-12-06. Both functions add these columns, the second set:
+`add_lmed_v20261207()` and its 2026-12-06 predecessor `add_lmed_v20261206()` write every column of `add_lmed_v20261113()` with the same values. They take the same arguments. The 2026-12-07 function reads the PRE2DUP design of 2026-12-07, `rxpre2dup_design_20261207.xlsx`, and the 2026-12-06 function reads that of 2026-12-06. Both functions add these columns, the PRE2DUP columns:
 
 - `approachpre2dup1` to `approachpre2dup6`, the six approaches.
 - 28 `rd_approachpre2dup*` columns, `rd_approachpre2dup<N>_<variant>_<rule>` for `N` from 1 to 6 and `3b`. The functions write them only when `create_rd = TRUE`, which is the default.
 
-These columns follow the rules of the `approach*` and `rd_approach*` columns in sections 4 and 5. Only the weeks of some categories differ. The categories in the required argument `pre2dup_categories` take their weeks from `swereg::add_rxpre2dup()`, which builds PRE2DUP drug use periods. Every other category keeps the weeks of the duration code in section 2. The argument has no default. Give `character(0)` for none, and the second set then equals the first. The functions write no category column for the second set.
+These columns follow the rules of the `approach*` and `rd_approach*` columns in sections 4 and 5. Only the weeks of some categories differ. The categories in the required argument `pre2dup_categories` take their weeks from `swereg::add_rxpre2dup()`, which builds PRE2DUP drug use periods. Every other category keeps the weeks of the duration code in section 2. The argument has no default. Give `character(0)` for none, and the PRE2DUP columns then equal the `approach*` and `rd_approach*` columns. The functions write no category column for the PRE2DUP weeks.
 
-`D3` and `E1` MUST NOT be in `pre2dup_categories`. These intrauterine devices keep their fixed durations in both sets, and the functions stop when the argument names either of them.
+`D3` and `E1` MUST NOT be in `pre2dup_categories`. `D3` is the levonorgestrel implant Jadelle, and `E1` holds the LNG-IUDs. They keep their fixed durations in both column families, and the functions stop when the argument names either of them.
+
+PRE2DUP runs once per group of dispensings. A group is one category, ATC code and dosage form. The file `pre2dup_groups_20261206.csv` names `r n_family_groups` such groups, which PRE2DUP splits further by product family. `r n_family_rec` of them are in the recommended set (`r paste(family_rec, collapse = ", ")`). The groups of `r paste(family_duration, collapse = " and ")` take the duration rule under that set, so their split is not used. In `add_lmed_v20261207()`, each package takes its parameters from the approved design `rxpre2dup_design_20261207.xlsx`, matched on `atc`, `produkt`, `lnmn` and the DDDs of the pack. A package with no design row takes the general PRE2DUP parameters for ATC `G03`. PRE2DUP also reads the inpatient stays in `hosp`. mht passes no global PRE2DUP parameter, so `days_covered` is `r days_covered` days and `global_hosp_max` is `r global_hosp_max` days, the defaults of `swereg`.
 
 The chunk below runs `add_lmed_v20261207()` on one synthetic woman with a Vagifem pack every 8 weeks, with `A3` in `pre2dup_categories`. It counts the new columns, and checks that every column of `add_lmed_v20261113()` has the same values. It also checks that PRE2DUP gives `local_mht` to weeks that the duration code leaves untreated. `create_rd = FALSE` gives no `rd_` column.
 
@@ -307,29 +467,29 @@ no_stays <- data.table(
   indatum = as.Date(character(0)),
   utdatum = as.Date(character(0))
 )
-first_set <- pre2dup_skel()
-add_lmed_v20261113(first_set, vagifem, verbose = FALSE)
-both_sets <- pre2dup_skel()
-add_lmed_v20261207(both_sets, vagifem, no_stays, pre2dup_categories = "A3", verbose = FALSE)
-new_cols <- setdiff(names(both_sets), names(first_set))
+rule_cols <- pre2dup_skel()
+add_lmed_v20261113(rule_cols, vagifem, verbose = FALSE)
+pre2dup_cols <- pre2dup_skel()
+add_lmed_v20261207(pre2dup_cols, vagifem, no_stays, pre2dup_categories = "A3", verbose = FALSE)
+new_cols <- setdiff(names(pre2dup_cols), names(rule_cols))
 new_cols[!startsWith(new_cols, "rd_")]
 sum(startsWith(new_cols, "rd_approachpre2dup"))
 no_rd <- pre2dup_skel()
 add_lmed_v20261207(no_rd, vagifem, no_stays, pre2dup_categories = "A3", create_rd = FALSE, verbose = FALSE)
 stopifnot(
-  all(vapply(names(first_set), function(n) identical(first_set[[n]], both_sets[[n]]), logical(1))),
+  all(vapply(names(rule_cols), function(n) identical(rule_cols[[n]], pre2dup_cols[[n]]), logical(1))),
   identical(new_cols[!startsWith(new_cols, "rd_")], paste0("approachpre2dup", 1:6)),
   sum(startsWith(new_cols, "rd_approachpre2dup")) == 28L,
   all(startsWith(new_cols, "approachpre2dup") | startsWith(new_cols, "rd_approachpre2dup")),
   !any(startsWith(names(no_rd), "rd_"))
 )
-both_sets[, .N, keyby = .(approach6, approachpre2dup6)]
-stopifnot(both_sets[approach6 != "local_mht", any(approachpre2dup6 == "local_mht")])
+pre2dup_cols[, .N, keyby = .(approach6, approachpre2dup6)]
+stopifnot(pre2dup_cols[approach6 != "local_mht", any(approachpre2dup6 == "local_mht")])
 d3_msg <- error_of(add_lmed_v20261207(pre2dup_skel(), vagifem, no_stays, pre2dup_categories = "D3", verbose = FALSE))
-d3_msg
+invisible(d3_msg)
 stopifnot(grepl("must not contain D3", d3_msg, fixed = TRUE))
 iud_msg <- error_of(add_lmed_v20261207(pre2dup_skel(), vagifem, no_stays, pre2dup_categories = "E1", verbose = FALSE))
-iud_msg
+invisible(iud_msg)
 stopifnot(grepl("must not contain E1", iud_msg, fixed = TRUE))
 ```
 
@@ -337,7 +497,7 @@ stopifnot(grepl("must not contain E1", iud_msg, fixed = TRUE))
 
 ### How a product name is looked up
 
-The function reduces the register's product name to its ASCII letters, then lowercases it. `Estradot 25`, `Estradot®` and `Estradot` all become `estradot`. It then looks that key up in the product table, on an exact match. Extra digits, spaces and symbols disappear in the reduction, so they still match. Extra letters do not: `estradotmatrix` would match no key. The table holds one row per raw register name, so several rows can share one key. Rows that share a key MUST agree on the category, on the exclusion flag and on its reason. The function errors where they do not.
+The function reduces the register's product name to its ASCII letters, then lowercases it. `Estradot 25`, `Estradot®` and `Estradot` all become `estradot`. It then looks that key up in the product table, on an exact match. Extra digits, spaces and symbols disappear in the reduction, so they still match. Extra letters do not: `estradotmatrix` would match no key. Each row holds one raw register name, and a raw name can repeat on several rows, so several rows can share one key. Rows that share a key MUST agree on the category, on the exclusion flag and on its reason. The function errors where they do not.
 
 ```{r lookup}
 key_of(c("Estradot 25", "Estradot®", "Estradot", "Estradot Matrix"))
@@ -416,7 +576,7 @@ knitr::kable(legend)
 stopifnot(nrow(legend) == 33L, !anyNA(legend$products))
 ```
 
-The letter groups the drug. `A` is oestrogen alone. `B` is oestrogen with a progestogen in one product. `C` is a progestogen alone. `D`, `E` and `I` are contraceptive progestogens. `F` is tibolone, `G` is a tissue-selective oestrogen complex and `H` is an androgen. The codebook counts `A3`, `A4` and `A5` as local treatment, although `A5` is a peroral oestriol. No rule of approaches 1 to 5 treats one of the three as MHT exposure. Approach 6 treats all three as the level `local_mht`.
+The letter groups the drug. `A` is oestrogen alone, except that `A4` also holds prasterone. `B` is oestrogen with a progestogen in one product. `C` is a progestogen alone. `D`, `E` and `I` are contraceptive progestogens. `F` is tibolone, `G` is a tissue-selective oestrogen complex and `H` is an androgen. The codebook counts `A3`, `A4` and `A5` as local treatment, although `A5` is a peroral oestriol. No rule of approaches 1 to 5 treats one of the three as MHT exposure. Approach 6 treats all three as the level `local_mht`.
 
 ### Products that are not MHT
 
@@ -524,7 +684,7 @@ Four steps run, in this order:
 3. Drop every prescription with no category, no dispensing date, or no positive duration.
 4. Read the strength from `lnmn`, and apply the whole-months rules.
 
-Step 2 runs before step 3 because an implant carries no useful dispensed quantity, and the fixed duration supplies one. Step 4 runs after step 3 because a prescription with no duration has no interval at any strength. If step 4 ran first, a missing `lnmn` on such a row would be an error, although step 3 drops the row.
+Step 2 runs before step 3 because Jadelle and the LNG-IUDs carry no useful dispensed quantity, and the fixed duration supplies one. The `D2` implants use their dispensed DDDs. Step 4 runs after step 3 because a prescription with no duration has no interval at any strength. If step 4 ran first, a missing `lnmn` on such a row would be an error, although step 3 drops the row.
 
 The duration rules come from the codebook's `MHT_groups` sheet, and they are matched by prefix, not by exact key. A rule applies where its codebook name is a prefix of the reduced product name, and the longest such name wins. `Utrogestan 100mg Capsules` takes the `Utrogestan` rule. An alias in the duration layer gives `Utrogest` and `Gepretix` the `Utrogestan` rules. Their categories come from the table, where all three are `C1`. The category lookup and the duration rule are chosen independently, and nothing checks that the rule's codebook subgroup agrees with the table's category.
 
@@ -660,7 +820,7 @@ stopifnot(
 
 Each of the 33 grid categories gets one logical column. `G1` is discarded before this step, and `D4` is a column that no product reaches. A week is `TRUE` for a category where any interval of that category includes at least one day of the week. One day of supply on a Sunday marks that week. The same day plus the Monday marks two weeks. An episode already running at a person's first week is clipped: it reads as starting in that week. The function counts observed weeks and reads no week before the first one.
 
-The synthetic fixtures show the result. `fake_lmed_2026` holds one Utrogestan user, so `lnmn` is set for those rows first. It also carries one product name, `Paracetamol`, that has no row in the product table, so the chunk drops that row. The function would stop on it otherwise. Person 18 held only that row, so the chunk gives her one Estradiol Valerate dispensing instead.
+The synthetic fixtures show the result. `fake_lmed_2026` holds two Utrogestan users, persons 10 and 15, so `lnmn` is set for those rows first. It also carries one product name, `Paracetamol`, that has no row in the product table, so the chunk drops that row. The function would stop on it otherwise. Person 18 held only that row, so the chunk gives her one Estradiol Valerate dispensing instead.
 
 ```{r fixture}
 skeleton <- copy(fake_skeleton_mht)
@@ -744,7 +904,7 @@ The subset is a new `data.table`, so the function writes its columns there.
 
 ## 4. From categories to a treatment level
 
-The `post_grouping` sheet defines six approaches. Each approach is a set of rules. A rule names one treatment variable, the categories a week must carry, and the categories it must not carry. The rule lights its variable in every week that carries all of the first set and none of the second. Several rules can name one variable, and each lights it on its own.
+The `post_grouping` sheet defines six approaches. Each approach is a set of rules. A rule names one treatment variable, the categories a week must carry, and the categories it must not carry. The rule lights its variable in every week that carries all of its required categories and none of its excluded categories. Several rules can name one variable, and each lights it on its own.
 
 The tables below compress the rules that name at least one category. `alone` lists the categories that light the variable on their own. `pairs` lists the combinations that light it, written as `oestrogens + partners`. Every oestrogen listed pairs with every partner listed. The chunk asserts that the pairs are exactly that cross, with no pair missing and none repeated. `excludes` lists the categories a week must not carry. Every rule of one variable carries the same `excludes`, and the chunk asserts that too.
 
