@@ -1,3 +1,7 @@
+# mht 26.12.19
+
+* **A test pairs each dated classifier with its category table.** It fails when an `add_lmed_v<date>()` from 20261207 on has no `lmed_category_table_v<date>()`, or a table has no classifier of its date.
+
 # mht 26.12.18
 
 * **`lmed_category_table_v20261207()` is new.** It returns one row per category of `add_lmed_v20261207()` that holds a product, plus Duavive, with its meaning, its products, how its periods of use are estimated, and its level under each approach. The suggested methods text of `vignette("lmed-v20261207")` prints it.
