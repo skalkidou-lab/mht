@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.19</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.20</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -18,7 +18,7 @@
       <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lmed-v20261207.html">What add_lmed_v20261207() does</a></li>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lmed-v20261218.html">What add_lmed_v20261218() does</a></li>
     <li><a class="dropdown-item" href="../articles/pre2dup-evidence-v20261204.html">Evidence on LMED durations for MHT, without PRE2DUP</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -37,6 +37,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.12.20" id="mht-261220">mht 26.12.20<a class="anchor" aria-label="anchor" href="#mht-261220"></a></h2>
+<ul><li>
+<strong><code><a href="../reference/add_lmed_v20261218.html">add_lmed_v20261218()</a></code> and <code><a href="../reference/lmed_category_table_v20261218.html">lmed_category_table_v20261218()</a></code> are new.</strong> Before PRE2DUP, <code><a href="../reference/add_lmed_v20261218.html">add_lmed_v20261218()</a></code> gives each oral 100 mg licence dispensing of progesterone with no <code>fddd</code> one unit from <code>inst/2023-mht/pre2dup_licence_units_20261218.csv</code>. It reads <code>rxpre2dup_design_20261218.xlsx</code>, which adds one row per licence product to the 237 rows of 2026-12-07. On the same input, every column outside <code>approachpre2dup*</code> and <code>rd_approachpre2dup*</code> equals that of <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code>.</li>
+<li>
+<strong><code><a href="../articles/lmed-v20261218.html">vignette("lmed-v20261218")</a></code> replaces <code>vignette("lmed-v20261207")</code></strong>, which moved to <code>archive/</code> in the source repository. The recommended <code>pre2dup_categories</code> are now every grid category except <code>D2</code>, <code>D3</code> and <code>E1</code>, and a new section describes licence dispensings.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.19" id="mht-261219">mht 26.12.19<a class="anchor" aria-label="anchor" href="#mht-261219"></a></h2>
 <ul><li>
 <strong>A test pairs each dated classifier with its category table.</strong> It fails when an <code>add_lmed_v&lt;date&gt;()</code> from 20261207 on has no <code>lmed_category_table_v&lt;date&gt;()</code>, or a table has no classifier of its date.</li>
@@ -44,14 +51,14 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.18" id="mht-261218">mht 26.12.18<a class="anchor" aria-label="anchor" href="#mht-261218"></a></h2>
 <ul><li>
-<strong><code><a href="../reference/lmed_category_table_v20261207.html">lmed_category_table_v20261207()</a></code> is new.</strong> It returns one row per category of <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> that holds a product, plus Duavive, with its meaning, its products, how its periods of use are estimated, and its level under each approach. The suggested methods text of <code><a href="../articles/lmed-v20261207.html">vignette("lmed-v20261207")</a></code> prints it.</li>
+<strong><code><a href="../reference/lmed_category_table_v20261207.html">lmed_category_table_v20261207()</a></code> is new.</strong> It returns one row per category of <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> that holds a product, plus Duavive, with its meaning, its products, how its periods of use are estimated, and its level under each approach. The suggested methods text of <code>vignette("lmed-v20261207")</code> prints it.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.10" id="mht-261210">mht 26.12.10<a class="anchor" aria-label="anchor" href="#mht-261210"></a></h2>
 <div class="section level3">
 <h3 id="documentation-26-12-10">Documentation<a class="anchor" aria-label="anchor" href="#documentation-26-12-10"></a></h3>
 <ul><li>
-<code><a href="../articles/lmed-v20261207.html">vignette("lmed-v20261207")</a></code> leads with the PRE2DUP columns, and its suggested methods text now describes them with values that a hidden chunk checks. Its false sentences are corrected, among them one that called <code>D3</code> an intrauterine device.</li>
+<code>vignette("lmed-v20261207")</code> leads with the PRE2DUP columns, and its suggested methods text now describes them with values that a hidden chunk checks. Its false sentences are corrected, among them one that called <code>D3</code> an intrauterine device.</li>
 </ul></div>
 </div>
     <div class="section level2">
@@ -59,13 +66,13 @@
 <div class="section level3">
 <h3 id="documentation-26-12-9">Documentation<a class="anchor" aria-label="anchor" href="#documentation-26-12-9"></a></h3>
 <ul><li>
-<code><a href="../articles/lmed-v20261207.html">vignette("lmed-v20261207")</a></code> links the manuscript methods in the new <code>swereg</code> article “TTE methods and SAP”, <code><a href="https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html" class="external-link">vignette("tte-methods-sap", package = "swereg")</a></code>.</li>
+<code>vignette("lmed-v20261207")</code> links the manuscript methods in the new <code>swereg</code> article “TTE methods and SAP”, <code><a href="https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html" class="external-link">vignette("tte-methods-sap", package = "swereg")</a></code>.</li>
 </ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.8" id="mht-26128">mht 26.12.8<a class="anchor" aria-label="anchor" href="#mht-26128"></a></h2>
 <ul><li>
-<strong><code><a href="../articles/lmed-v20261207.html">vignette("lmed-v20261207")</a></code> replaces <code>vignette("lmed-v20261113")</code></strong>, which moved to <code>archive/</code> in the source repository. Its new section “The PRE2DUP exposure columns” describes the <code>approachpre2dup*</code> and <code>rd_approachpre2dup*</code> columns. No function, codebook or table changed.</li>
+<strong><code>vignette("lmed-v20261207")</code> replaces <code>vignette("lmed-v20261113")</code></strong>, which moved to <code>archive/</code> in the source repository. Its new section “The PRE2DUP exposure columns” describes the <code>approachpre2dup*</code> and <code>rd_approachpre2dup*</code> columns. No function, codebook or table changed.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.7" id="mht-26127">mht 26.12.7<a class="anchor" aria-label="anchor" href="#mht-26127"></a></h2>

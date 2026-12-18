@@ -37,6 +37,8 @@ columns onto the skeleton BY REFERENCE. They differ in the LMED
 identifier column they read, in how the product categories are flagged,
 and in whether the `rd_approach*` exposure variables are produced.
 
+- [`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
+  : Add 2026-12-18 MHT exposure, with and without PRE2DUP, to a skeleton
 - [`add_lmed_v20261207()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261207.md)
   : Add 2026-12-07 MHT exposure, with and without PRE2DUP, to a skeleton
 - [`add_lmed_v20261206()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261206.md)
@@ -67,6 +69,8 @@ and in whether the `rd_approach*` exposure variables are produced.
 A table of the categories of an entry point, with their products and the
 level each gives under each approach.
 
+- [`lmed_category_table_v20261218()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261218.md)
+  : The category table of add_lmed_v20261218()
 - [`lmed_category_table_v20261207()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261207.md)
   : The category table of add_lmed_v20261207()
 
@@ -101,7 +105,7 @@ the name of the person identifier column.
 
 ### Methodology
 
-- [What add_lmed_v20261207()
-  does](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md):
+- [What add_lmed_v20261218()
+  does](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218.md):
 - [Evidence on LMED durations for MHT, without
   PRE2DUP](https://skalkidou-lab.github.io/mht/articles/pre2dup-evidence-v20261204.md):

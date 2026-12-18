@@ -1,5 +1,25 @@
 # Changelog
 
+## mht 26.12.20
+
+- **[`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
+  and
+  [`lmed_category_table_v20261218()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261218.md)
+  are new.** Before PRE2DUP,
+  [`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
+  gives each oral 100 mg licence dispensing of progesterone with no
+  `fddd` one unit from
+  `inst/2023-mht/pre2dup_licence_units_20261218.csv`. It reads
+  `rxpre2dup_design_20261218.xlsx`, which adds one row per licence
+  product to the 237 rows of 2026-12-07. On the same input, every column
+  outside `approachpre2dup*` and `rd_approachpre2dup*` equals that of
+  [`add_lmed_v20261207()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261207.md).
+- **[`vignette("lmed-v20261218")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218.md)
+  replaces `vignette("lmed-v20261207")`**, which moved to `archive/` in
+  the source repository. The recommended `pre2dup_categories` are now
+  every grid category except `D2`, `D3` and `E1`, and a new section
+  describes licence dispensings.
+
 ## mht 26.12.19
 
 - **A test pairs each dated classifier with its category table.** It
@@ -14,34 +34,31 @@
   [`add_lmed_v20261207()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261207.md)
   that holds a product, plus Duavive, with its meaning, its products,
   how its periods of use are estimated, and its level under each
-  approach. The suggested methods text of
-  [`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
+  approach. The suggested methods text of `vignette("lmed-v20261207")`
   prints it.
 
 ## mht 26.12.10
 
 ### Documentation
 
-- [`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
-  leads with the PRE2DUP columns, and its suggested methods text now
-  describes them with values that a hidden chunk checks. Its false
-  sentences are corrected, among them one that called `D3` an
-  intrauterine device.
+- `vignette("lmed-v20261207")` leads with the PRE2DUP columns, and its
+  suggested methods text now describes them with values that a hidden
+  chunk checks. Its false sentences are corrected, among them one that
+  called `D3` an intrauterine device.
 
 ## mht 26.12.9
 
 ### Documentation
 
-- [`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
-  links the manuscript methods in the new `swereg` article “TTE methods
-  and SAP”,
+- `vignette("lmed-v20261207")` links the manuscript methods in the new
+  `swereg` article “TTE methods and SAP”,
   [`vignette("tte-methods-sap", package = "swereg")`](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html).
 
 ## mht 26.12.8
 
-- **[`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
-  replaces `vignette("lmed-v20261113")`**, which moved to `archive/` in
-  the source repository. Its new section “The PRE2DUP exposure columns”
+- **`vignette("lmed-v20261207")` replaces
+  `vignette("lmed-v20261113")`**, which moved to `archive/` in the
+  source repository. Its new section “The PRE2DUP exposure columns”
   describes the `approachpre2dup*` and `rd_approachpre2dup*` columns. No
   function, codebook or table changed.
 
