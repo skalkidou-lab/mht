@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.10</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.18</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -144,7 +144,7 @@ methods of <code>swereg</code>: <a href="https://papadopoulos-lab.github.io/swer
 <blockquote>
 <p><strong>Assessment of MHT exposure.</strong> MHT exposure was derived
 from dispensations in the Swedish Prescribed Drug Register
-(Socialstyrelsen 2024), using the R package mht (version 26.12.10,
+(Socialstyrelsen 2024), using the R package mht (version 26.12.18,
 function <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code>). Each dispensation was
 classified by its product name, using a product table shipped with the
 package. Each product was classified into one of 32 categories, as
@@ -210,6 +210,518 @@ Prolutex. When two levels were in force in the same week, the week was
 assigned the level started most recently. Levels started in the same
 week were classified as a separate level of clashing prescriptions,
 which lasted until the end of that treatment episode.</p>
+</blockquote>
+<table class="table">
+<caption>
+<strong>Table 1.</strong> The MHT categories of the product
+table, with Duavive (G1). Each row gives the products of a category, the
+method for its periods of use, and its treatment level under approaches
+1 to 6. A dispensation of a product marked † excluded the
+woman.</caption>
+<colgroup>
+<col width="0%">
+<col width="8%">
+<col width="24%">
+<col width="1%">
+<col width="1%">
+<col width="2%">
+<col width="17%">
+<col width="19%">
+<col width="22%">
+<col width="1%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Category</th>
+<th align="left">Meaning</th>
+<th align="left">Products</th>
+<th align="left">Periods of use</th>
+<th align="left">Approach 1</th>
+<th align="left">Approach 2</th>
+<th align="left">Approach 3</th>
+<th align="left">Approach 4</th>
+<th align="left">Approach 5</th>
+<th align="left">Approach 6</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">A1</td>
+<td align="left">oestrogens, transdermal</td>
+<td align="left">Climara, Climara®, Dermestril, Divigel®, Estradot,
+Estradot 25, Estradot®, Estramon 100, Estramon 25, Estramon 75,
+Estrogel, Evopad, Evorel, Evorel 25, Evorel 50, Evorel®, FemSeven,
+Lenzetto, Oesclim®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">transdermal oestrogen</td>
+<td align="left">oestrogen alone; with C2, C3, C4, D1, D2, D3, E1, I1 or
+I2: oestrogen with another progestogen; with C1 or C5: oestrogen with
+progesterone or dydrogesterone</td>
+<td align="left">oestrogen alone; with C1 or C5: transdermal oestrogen
+with progesterone or dydrogesterone; with C3, C4, D1, D2, D3, E1, I1 or
+I2: transdermal oestrogen with another progestogen</td>
+<td align="left">oestrogen alone; with C1 or C5: oestrogen with
+progesterone or dydrogesterone; with C3, C4, D1, D2, D3, I1 or I2:
+oestrogen with another progestogen; with E1: oestrogen with a
+levonorgestrel intrauterine system</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="even">
+<td align="left">A2</td>
+<td align="left">oestrogens, oral</td>
+<td align="left">Femanest®, Progynon®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen alone; with C2, C3, C4, D1, D2, D3, E1, I1 or
+I2: oestrogen with another progestogen; with C1 or C5: oestrogen with
+progesterone or dydrogesterone</td>
+<td align="left">oestrogen alone; with C1 or C5: oral oestrogen with
+progesterone or dydrogesterone; with C3, C4, D1, D2, D3, E1, I1 or I2:
+oral oestrogen with another progestogen</td>
+<td align="left">oestrogen alone; with C1 or C5: oestrogen with
+progesterone or dydrogesterone; with C3, C4, D1, D2, D3, I1 or I2:
+oestrogen with another progestogen; with E1: oestrogen with a
+levonorgestrel intrauterine system</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">A3</td>
+<td align="left">oestrogens, vaginal, local effect</td>
+<td align="left">Oestring®, Vagidonna, Vagifem, Vagifem®, Vagirux</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">local MHT</td>
+</tr>
+<tr class="even">
+<td align="left">A4</td>
+<td align="left">oestrogens, vaginal, local effect</td>
+<td align="left">Blissel, Estrokad, Ovesterin, Ovesterin®, Gynoflor,
+Intrarosa</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">local MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">A5</td>
+<td align="left">oestrogens, oral</td>
+<td align="left">Oestriol Aspen, Oestriol Imi Pharma®, Oestriol
+Mylan</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">local MHT</td>
+</tr>
+<tr class="even">
+<td align="left">A6</td>
+<td align="left">oestrogens, oral</td>
+<td align="left">Climopax Mono, Premarina®, Presomen</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen alone; with C2, C3, C4, D1, D2, D3, E1, I1 or
+I2: oestrogen with another progestogen; with C1 or C5: oestrogen with
+progesterone or dydrogesterone</td>
+<td align="left">oestrogen alone; with C1 or C5: oral oestrogen with
+progesterone or dydrogesterone; with C3, C4, D1, D2, D3, E1, I1 or I2:
+oral oestrogen with another progestogen</td>
+<td align="left">oestrogen alone; with C1 or C5: oestrogen with
+progesterone or dydrogesterone; with C3, C4, D1, D2, D3, I1 or I2:
+oestrogen with another progestogen; with E1: oestrogen with a
+levonorgestrel intrauterine system</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">A7</td>
+<td align="left">oestrogens, injection</td>
+<td align="left">Delestrogen†, Estradiol Valerate†, Neofollin†</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="even">
+<td align="left">B1</td>
+<td align="left">progestogens in combination with oestrogens,
+transdermal</td>
+<td align="left">CombiPatch, Estalis, Estalis®, Evorel® Micronor,
+Estalis Sekvens, Estalis® Sekvens</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">transdermal oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">transdermal oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">B2</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Activelle, Activelle®, Cliovelle, Eviana, Femanor®,
+Kliogest®, Noresmea</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="even">
+<td align="left">B3</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Duova, Indivina, Indivina®, Premelle, Premelle®,
+Premelle® Sekvens</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">B4</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Femostonconti</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with progesterone or dydrogesterone</td>
+<td align="left">oral oestrogen with progesterone or dydrogesterone</td>
+<td align="left">oestrogen with progesterone or dydrogesterone</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="even">
+<td align="left">B5</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Climodien, Climodien®, Lafamme</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">B6</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Angemin®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="even">
+<td align="left">B7</td>
+<td align="left">progestogens in combination with oestrogens,
+transdermal</td>
+<td align="left">Sequidot®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">transdermal oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">transdermal oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">B8</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Femasekvens®, Novofem®, Trisekvens, Trisekvens®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="even">
+<td align="left">B9</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Divina® Plus, Trivina®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">B10</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Presomen 28 compositum</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="even">
+<td align="left">B11</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Femoston</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with progesterone or dydrogesterone</td>
+<td align="left">oral oestrogen with progesterone or dydrogesterone</td>
+<td align="left">oestrogen with progesterone or dydrogesterone</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="odd">
+<td align="left">B12</td>
+<td align="left">progestogens in combination with oestrogens, oral</td>
+<td align="left">Cyclabil®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">systemic MHT</td>
+<td align="left">oral oestrogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">oral oestrogen with another progestogen</td>
+<td align="left">oestrogen with another progestogen</td>
+<td align="left">systemic MHT</td>
+</tr>
+<tr class="even">
+<td align="left">C1</td>
+<td align="left">progestogens, vaginal progesterone</td>
+<td align="left">Crinone, Crinone®, Cyclogest†, compounded
+progesterone†, Gepretix, Lugesteron†, Lutinus, Progesteron, Progesteron
+MIC APL, Progesteron Streuli, Utrogest, Utrogestan, Utrogestan 100mg
+Capsules</td>
+<td align="left">Duration rule</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with progesterone or
+dydrogesterone</td>
+<td align="left">with A2 or A6: oral oestrogen with progesterone or
+dydrogesterone; with A1: transdermal oestrogen with progesterone or
+dydrogesterone</td>
+<td align="left">with A1, A2 or A6: oestrogen with progesterone or
+dydrogesterone</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="odd">
+<td align="left">C2</td>
+<td align="left">progestogens, intramuscular</td>
+<td align="left">Prolutex†, Prolutex 25 mg Injektionslösung†</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="even">
+<td align="left">C3</td>
+<td align="left">progestogens, oral</td>
+<td align="left">Azalia, Ceranor, Cerazette®, Desogestrel Orifarm,
+Desogestrel STADA, Desogestrel Sandoz, Desogestrel Teva, Gestrina,
+Velavel, Vinelle, Zarelle, Slinda, Dienogest Besins, Dienosis,
+Endovelle, Visanne</td>
+<td align="left">Duration rule</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="odd">
+<td align="left">C4</td>
+<td align="left">progestogens, oral</td>
+<td align="left">Gestapuran®, Provera, Provera®, Primolut®-Nor,
+Orgametril, Orgametril®</td>
+<td align="left">Duration rule</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="even">
+<td align="left">C5</td>
+<td align="left">progestogens, oral</td>
+<td align="left">Duphaston, Duphaston®</td>
+<td align="left">Duration rule</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with progesterone or
+dydrogesterone</td>
+<td align="left">with A2 or A6: oral oestrogen with progesterone or
+dydrogesterone; with A1: transdermal oestrogen with progesterone or
+dydrogesterone</td>
+<td align="left">with A1, A2 or A6: oestrogen with progesterone or
+dydrogesterone</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="odd">
+<td align="left">D1</td>
+<td align="left">hormonal contraceptives for systemic use; progestogens,
+intramuscular</td>
+<td align="left">Depo-Progevera, Depo-Provera, Depo-Provera®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="even">
+<td align="left">D2</td>
+<td align="left">hormonal contraceptives for systemic use; progestogens,
+subcutaneous implant</td>
+<td align="left">Implanon®, Nexplanon, Nexplanon®</td>
+<td align="left">Duration rule</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="odd">
+<td align="left">D3</td>
+<td align="left">hormonal contraceptives for systemic use; progestogens,
+subcutaneous implant</td>
+<td align="left">Jadelle®</td>
+<td align="left">Duration rule</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="even">
+<td align="left">E1</td>
+<td align="left">intrauterine contraceptives, IUD, progestogen</td>
+<td align="left">Jaydess, Kyleena, Levosert, Levosertone, Mirena</td>
+<td align="left">Duration rule</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with a levonorgestrel
+intrauterine system</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="odd">
+<td align="left">F1</td>
+<td align="left">tibolone, oral</td>
+<td align="left">Boltin, Livial, Livial®, Tibelia, Tibocina, Tibolon
+Aristo, Tibolon Mylan, Tibolon Orifarm</td>
+<td align="left">PRE2DUP</td>
+<td align="left">tibolone</td>
+<td align="left">tibolone</td>
+<td align="left">tibolone</td>
+<td align="left">tibolone</td>
+<td align="left">tibolone</td>
+<td align="left">tibolone</td>
+</tr>
+<tr class="even">
+<td align="left">G1</td>
+<td align="left">oestrogens with bazedoxifene, oral</td>
+<td align="left">DUAVIVE</td>
+<td align="left">None</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="odd">
+<td align="left">H1</td>
+<td align="left">androgens</td>
+<td align="left">Intrinsa, Nebido, Nebido®, Testavan, Testim, Testogel,
+Testogel®, Testosteron Depot Panpharma, Testosteron-Depot Jenapharm,
+Testoviron Depot, Testoviron-Depot-250, Testoviron®-Depot, Tostran,
+Tostrex, Undestor® Testocaps®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="even">
+<td align="left">I1</td>
+<td align="left">hormonal contraceptives for systemic use; progestogens,
+oral</td>
+<td align="left">Mini-Pe®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+</tr>
+<tr class="odd">
+<td align="left">I2</td>
+<td align="left">hormonal contraceptives for systemic use; progestogens,
+oral</td>
+<td align="left">Exlutena®</td>
+<td align="left">PRE2DUP</td>
+<td align="left">reference level</td>
+<td align="left">reference level</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">with A2 or A6: oral oestrogen with another progestogen;
+with A1: transdermal oestrogen with another progestogen</td>
+<td align="left">with A1, A2 or A6: oestrogen with another
+progestogen</td>
+<td align="left">reference level</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
 <p>After a treatment episode ended, the subsequent untreated weeks were
 classified as former use under one of two rules. Under the three-year
 rule, they were former use if the episode had lasted at least 156 weeks

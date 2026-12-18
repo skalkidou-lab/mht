@@ -1,5 +1,16 @@
 # Changelog
 
+## mht 26.12.18
+
+- **[`lmed_category_table_v20261207()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261207.md)
+  is new.** It returns one row per category of
+  [`add_lmed_v20261207()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261207.md)
+  that holds a product, plus Duavive, with its meaning, its products,
+  how its periods of use are estimated, and its level under each
+  approach. The suggested methods text of
+  [`vignette("lmed-v20261207")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261207.md)
+  prints it.
+
 ## mht 26.12.10
 
 ### Documentation

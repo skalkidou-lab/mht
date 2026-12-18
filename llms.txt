@@ -62,6 +62,14 @@ and in whether the `rd_approach*` exposure variables are produced.
 - [`add_lmed_v20230509()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20230509.md)
   : Add 2023 MHT exposure variables to a person-week skeleton
 
+## Category tables
+
+A table of the categories of an entry point, with their products and the
+level each gives under each approach.
+
+- [`lmed_category_table_v20261207()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261207.md)
+  : The category table of add_lmed_v20261207()
+
 ## Duration evidence
 
 Evidence about the durations that LMED records for MHT dispensings, and
