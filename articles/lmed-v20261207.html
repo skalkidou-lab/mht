@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.9</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.10</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,86 +72,144 @@
 
     
     
-<p><code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> writes every column of
-<code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code> with the same values, and adds a
-second set of approach columns from PRE2DUP. Section “The PRE2DUP
-exposure columns” describes that second set. The other sections describe
-the first set. They call <code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code> “the
-function”, and their chunks run it, because it writes the same values.
-The vignette of <code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code>,
-<code>lmed-v20261113.Rmd</code>, is kept in the <code>archive/</code>
-folder of the source repository.</p>
+<p><code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> writes two families of approach
+columns. The PRE2DUP columns, <code>approachpre2dup*</code> and
+<code>rd_approachpre2dup*</code>, are the columns to analyse. Their
+weeks come from PRE2DUP for the categories in
+<code>pre2dup_categories</code>, and from the duration rule of section 2
+for every other category. The <code>approach*</code> and
+<code>rd_approach*</code> columns use the duration rule for every
+category, and they equal the columns of
+<code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code>.</p>
+<p>The recommended <code>pre2dup_categories</code> holds every grid
+category except these seven:</p>
+<ul>
+<li>
+<code>C1</code>, <code>C3</code>, <code>C4</code> and
+<code>C5</code>, the progestogen categories of progesterone
+(<code>C1</code>), desogestrel, dienogest or drospirenone tablets
+(<code>C3</code>), medroxyprogesterone, norethisterone or lynestrenol
+tablets (<code>C4</code>), and dydrogesterone (<code>C5</code>).</li>
+<li>
+<code>D2</code>, the etonogestrel implants.</li>
+<li>
+<code>D3</code>, the levonorgestrel implant.</li>
+<li>
+<code>E1</code>, the LNG-IUDs.</li>
+</ul>
+<p>In R, it is
+<code>setdiff(mht:::lmed_categories_v20261206, c("C1", "C3", "C4", "C5", "D2", "D3", "E1"))</code>.
+These seven categories keep the duration rule, and <code>D3</code> and
+<code>E1</code> keep their fixed durations.</p>
+<p>Section “The PRE2DUP exposure columns” describes how the PRE2DUP
+columns differ. Sections 1 to 7 describe the duration rule and the
+approach rules, which both families share. They call
+<code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code> “the function”, and their chunks run
+it, because it writes the same values as the <code>approach*</code> and
+<code>rd_approach*</code> columns. The vignette of
+<code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code>, <code>lmed-v20261113.Rmd</code>, is
+kept in the <code>archive/</code> folder of the source repository.</p>
 <div class="section level2">
 <h2 id="suggested-methods-text">Suggested methods text<a class="anchor" aria-label="anchor" href="#suggested-methods-text"></a>
 </h2>
-<p>The text below describes the exposure definition of the
-<code>approach*</code> and <code>rd_approach*</code> columns of
-<code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> for the methods section of an article.
-It does not describe the PRE2DUP columns. Copy it as it stands. The
-paper adds which approach, which variant and which rule for former use
-it analysed. Every number in it is measured from the function or read
-from its workbooks when this vignette builds. A hidden chunk runs the
-function on each case that the prose names. These are the gap rule, the
-two rules for former use, injected oestrogen, injected progesterone and
-a clash. It stops the build if the function disagrees. The rules of each
-approach are checked in sections 4 and 5. The sections after this one
-give the evidence for each sentence.</p>
+<p>The text below describes the exposure definition of the PRE2DUP
+columns, <code>approachpre2dup*</code> and
+<code>rd_approachpre2dup*</code>, under the recommended
+<code>pre2dup_categories</code>. Copy it into the methods section of an
+article as it stands. The paper adds which approach, which variant and
+which rule for former use it analysed. Every number in it is measured
+from the function, or read from its workbooks and from
+<code>swereg</code>, when this vignette builds. Two hidden chunks run
+the function on the cases that the prose names, and stop the build if
+the function disagrees. The chunk <code>pre2dup-methods-values</code>
+runs <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> and reads the PRE2DUP columns. It
+checks the gap rule between PRE2DUP periods of use, and the two rules
+for former use on a duration-rule category. Further checks cover a
+reinitiation and Utrogestan (<code>C1</code>), whose weeks PRE2DUP
+leaves unchanged. The chunk also checks the category counts and the two
+PRE2DUP defaults. The chunk <code>methods-values</code> runs
+<code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code>, whose columns equal the
+<code>approach*</code> and <code>rd_approach*</code> columns. It checks
+the gap rule of the duration rule, a gap between two levels, the two
+rules for former use and the month length. It also checks injected
+oestrogen, Prolutex, local treatment, tibolone and a clash. The PRE2DUP
+joining details (stockpiling, the hospital extension and the package
+match) come from the documentation of <code>swereg</code>, and nothing
+here checks them. The rules of each approach are checked in sections 4
+and 5. The sections after this one give the evidence for each
+sentence.</p>
 <p>The text covers the exposure definition only. For the target trial
 emulation design, the weights and the outcome model, use the manuscript
 methods of <code>swereg</code>: <a href="https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html#manuscript-methods" class="external-link"><code>vignette("tte-methods-sap", package = "swereg")</code></a>.</p>
 <blockquote>
 <p><strong>Assessment of MHT exposure.</strong> MHT exposure was derived
 from dispensations in the Swedish Prescribed Drug Register
-(Socialstyrelsen 2024), using the R package mht (version 26.12.9,
-function <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code>). Each dispensed product name
-was classified by a product table shipped with the package into one of
-33 categories, defined by drug group, route of administration and
-progestogen type, or as not MHT. Products classified as not MHT did not
-contribute exposure.</p>
-<p>The duration of each dispensation was the dispensed amount in defined
-daily doses, read as days of supply. The levonorgestrel intrauterine
-systems (Jaydess, Kyleena, Levosert, Levosertone, Mirena) and the
-implant (Jadelle) were given fixed durations of 1680 days, or 1008 days
-for Jaydess. Sequentially dosed progestogens were converted to whole
-28-day treatment months, using a product-specific minimum supply per
-month. A dispensation that did not reach a product-specific minimum
-number of months was discarded. The minimum supply and number of months
-were defined as sufficient for endometrial protection against the
-proliferative effects of oestrogen, based on Swedish national guidelines
-for MHT (SFOG 2019) and expert opinion. Dispensations with no date or no
-positive duration were discarded.</p>
-<p>Each dispensation covered the days from its dispensing date to the
-end of its supply, and was mapped to ISO weeks. A week was exposed to a
-category if a supply of that category covered at least one of its days.
-Overlapping supplies of one category were combined, and supply remaining
-at a refill was not carried forward. Within one treatment level, a gap
-of up to 4 weeks between two exposed weeks was treated as continued use
+(Socialstyrelsen 2024), using the R package mht (version 26.12.10,
+function <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code>). Each dispensation was
+classified by its product name, using a product table shipped with the
+package. Each product was classified into one of 32 categories, as
+Duavive (conjugated oestrogens with bazedoxifene), or as not MHT. The
+categories were defined by drug group, route of administration and
+progestogen type. Duavive and products classified as not MHT contributed
+no exposure.</p>
+<p>For 25 of the 32 categories, periods of use were estimated with
+PRE2DUP (Tanskanen et al. 2015; Vattulainen et al. 2026). PRE2DUP uses
+the package dispensed, the person’s own purchase history and hospital
+days. It joins two consecutive purchases into one period of use when the
+duration of the first, extended by 5 days, reaches the second. Hospital
+days, up to 30 days, and stockpiled supply can also extend the duration.
+Package parameters came from an approved design file, and a package with
+no row in that file took the general PRE2DUP parameters for ATC G03. For
+the other 7 categories, the duration of each dispensation was the
+dispensed amount in defined daily doses, read as days of supply. The
+levonorgestrel intrauterine systems (Jaydess, Kyleena, Levosert,
+Levosertone, Mirena) and the implant (Jadelle) were given fixed
+durations of 1680 days, or 1008 days for Jaydess. Progestogens with a
+product-specific monthly dose were converted to whole 28-day treatment
+months, using a product-specific minimum supply per month. A
+dispensation that did not reach a product-specific minimum number of
+months was discarded. The minimum supply and number of months were
+defined as sufficient for endometrial protection against the
+proliferative effects of oestrogen. They were based on Swedish national
+guidelines for MHT (SFOG 2019) and expert opinion. Dispensations with no
+date were discarded. In the duration-rule categories, dispensations with
+no positive duration were also discarded. In the PRE2DUP categories,
+dispensations with no ATC code, no positive amount in defined daily
+doses or no positive number of packages were also discarded.</p>
+<p>In the 7 duration-rule categories, each dispensation formed a period
+of use from its dispensing date to the end of its supply. Overlapping
+periods of one category were combined, and supply remaining at a refill
+was not carried forward. All periods of use were mapped to ISO weeks. A
+week was exposed to a category if a period of use of that category
+covered at least one of its days. Within one treatment level, a gap of
+up to 4 weeks between two periods of use was treated as continued use
 (Nielsen et al. 2008). A gap of 5 weeks or more ended the treatment
 episode. A gap between two different levels was not bridged.</p>
 <p>Each person-week was assigned one treatment level under six
 definitions. Approach 1 compared oral or transdermal MHT with no such
 treatment. Approach 2 classified oral or transdermal oestrogen by route.
 Approach 3 classified it by the progestogen used with it: none,
-progesterone or dydrogesterone, or another progestogen. Injected
-progesterone was classified with the other progestogens. Approach 4
-combined the route of approach 2 with the progestogen type of approach
-3, but did not count injected progesterone. Approach 5 combined both
-routes, and separated oestrogen used with a levonorgestrel intrauterine
-system from oestrogen with another progestogen. Approach 6 was approach
-1 with local treatment as a separate level. Local treatment was vaginal
-oestradiol, vaginal oestriol or prasterone, or oral oestriol. A week
-with local treatment and another level of approach 6 took that other
-level. In every approach, tibolone was a separate level. A progestogen
-counted as MHT only in a week with an oral or transdermal oestrogen.
-Weeks with none of these levels formed the reference level. These
-include weeks with only injected oestrogen, a progestogen or an
-androgen. Under approaches 1 to 5 they also include weeks with only
-local treatment. Under approaches 4 and 5 they also include weeks of
-oestrogen with injected progesterone. When two levels were in force in
-the same week, the week was assigned the level started most recently.
-Levels started in the same week were classified as a separate level of
-clashing prescriptions, which lasted until the end of that treatment
-episode.</p>
+progesterone or dydrogesterone, or another progestogen. Prolutex
+(injected progesterone, category C2) was classified with the other
+progestogens. Approach 4 combined the route of approach 2 with the
+progestogen type of approach 3, but did not count Prolutex. It separated
+the routes only for oestrogen with a progestogen, so oestrogen alone was
+one level for both routes. Approach 5 combined both routes, and
+separated oestrogen used with a levonorgestrel intrauterine system from
+oestrogen with another progestogen. Approach 6 was approach 1 with local
+treatment as a separate level. Local treatment was vaginal oestradiol,
+vaginal oestriol or prasterone, or oral oestriol. A week with local
+treatment and another level of approach 6 took that other level. In
+every approach, tibolone was a separate level. A progestogen counted as
+MHT only in a week with an oral or transdermal oestrogen. Weeks with
+none of these levels formed the reference level. These include weeks
+with only injected oestrogen, a progestogen or an androgen. Under
+approaches 1 to 5 they also include weeks with only local treatment.
+Under approaches 4 and 5 they also include weeks of oestrogen with
+Prolutex. When two levels were in force in the same week, the week was
+assigned the level started most recently. Levels started in the same
+week were classified as a separate level of clashing prescriptions,
+which lasted until the end of that treatment episode.</p>
 <p>After a treatment episode ended, the subsequent untreated weeks were
 classified as former use under one of two rules. Under the three-year
 rule, they were former use if the episode had lasted at least 156 weeks
@@ -159,8 +217,8 @@ rule, they were former use if the episode had lasted at least 156 weeks
 any-duration rule, they were former use after an episode of any length.
 Under approach 6, both rules applied to an episode of local treatment as
 to any other episode. Two variants were derived for each approach. In
-the single-episode variant, all person-time from a second initiation
-onward was excluded. In the multiple-episode variant, women who
+the single-episode variant, all weeks from a second initiation onward
+were classified as excluded. In the multiple-episode variant, women who
 reinitiated MHT re-entered the level they initiated, and the rule for
 former use was applied to each episode. Women with any dispensation of a
 product that the product table flags (possible gender-affirming therapy;
@@ -174,6 +232,13 @@ prescription registries to define continuous drug use: how to fill gaps
 between prescriptions. <em>Pharmacoepidemiol Drug Saf.</em>
 2008;17(4):384-8. <a href="doi:10.1002/pds.1549" class="uri">doi:10.1002/pds.1549</a>
 </li>
+<li>Tanskanen A, Taipale H, Koponen M, et al. From prescription drug
+purchases to drug use periods: a second generation method (PRE2DUP).
+<em>BMC Medical Informatics and Decision Making</em> 2015;15:21. <a href="doi:%5B10.1186/s12911-015-0140-z" class="uri">doi:[10.1186/s12911-015-0140-z</a>](<a href="https://doi.org/10.1186/s12911-015-0140-z" class="external-link uri">https://doi.org/10.1186/s12911-015-0140-z</a>).</li>
+<li>Vattulainen P, Tanskanen A, Taipale H. PRE2DUP-R, advanced, open
+science method to estimate drug use periods for pharmacoepidemiology.
+<em>International Journal of Medical Informatics</em> 2026;212:106344.
+<a href="doi:%5B10.1016/j.ijmedinf.2026.106344" class="uri">doi:[10.1016/j.ijmedinf.2026.106344</a>](<a href="https://doi.org/10.1016/j.ijmedinf.2026.106344" class="external-link uri">https://doi.org/10.1016/j.ijmedinf.2026.106344</a>).</li>
 <li>Socialstyrelsen. National Prescribed Drug Register. 2024. <a href="https://www.socialstyrelsen.se/en/statistics-and-data/registers/national-prescribed-drug-register/" class="external-link uri">https://www.socialstyrelsen.se/en/statistics-and-data/registers/national-prescribed-drug-register/</a>
 </li>
 <li>Svensk Förening för Obstetrik och Gynekologi (SFOG). SFOG-råd för
@@ -186,20 +251,27 @@ them:</p>
 <li>
 <strong>The new-user requirement.</strong> The function builds no
 treatment history before a person’s first observed week, and does not
-remove prevalent users. A supply dispensed before that week reads as
-starting in it. State the washout, and the register coverage it relies
-on.</li>
+remove prevalent users. A supply dispensed before that week counts only
+where its interval overlaps that week, and it then reads as starting in
+it. PRE2DUP reads the whole purchase history supplied in
+<code>lmed</code>, earlier and later purchases included. State the
+washout, and the register coverage it relies on.</li>
 <li>
 <strong>Which approach, which variant and which rule for former
-use.</strong> <code>rd_approach&lt;N&gt;_single_&lt;rule&gt;</code> is
-the single-episode variant, and
-<code>rd_approach&lt;N&gt;_multiple_&lt;rule&gt;</code> is the
+use.</strong>
+<code>rd_approachpre2dup&lt;N&gt;_single_&lt;rule&gt;</code> is the
+single-episode variant, and
+<code>rd_approachpre2dup&lt;N&gt;_multiple_&lt;rule&gt;</code> is the
 multiple-episode variant. <code>&lt;rule&gt;</code> is
 <code>prev3y</code> for the three-year rule and <code>prevany</code> for
 the any-duration rule. A week of former use is <code>previous3y</code>
 in a <code>prev3y</code> column and <code>previousany</code> in a
 <code>prevany</code> column. Keep only the rule the study analysed in
 the sentence on former use.</li>
+<li>
+<strong>The choice of <code>pre2dup_categories</code>.</strong> The
+text describes the recommended set. Name the set where the study used
+another.</li>
 <li>
 <strong>The exclusion of flagged women.</strong> The function sets
 <code>ri_mht_excluded_product</code> and removes nobody. The sentence on
@@ -313,7 +385,7 @@ rejects are in <code><a href="../reference/add_lmed_v20261207.html">?add_lmed_v2
 same arguments. The 2026-12-07 function reads the PRE2DUP design of
 2026-12-07, <code>rxpre2dup_design_20261207.xlsx</code>, and the
 2026-12-06 function reads that of 2026-12-06. Both functions add these
-columns, the second set:</p>
+columns, the PRE2DUP columns:</p>
 <ul>
 <li>
 <code>approachpre2dup1</code> to <code>approachpre2dup6</code>, the
@@ -330,12 +402,29 @@ some categories differ. The categories in the required argument
 <code><a href="https://papadopoulos-lab.github.io/swereg/reference/add_rxpre2dup.html" class="external-link">swereg::add_rxpre2dup()</a></code>, which builds PRE2DUP drug use
 periods. Every other category keeps the weeks of the duration code in
 section 2. The argument has no default. Give <code>character(0)</code>
-for none, and the second set then equals the first. The functions write
-no category column for the second set.</p>
+for none, and the PRE2DUP columns then equal the <code>approach*</code>
+and <code>rd_approach*</code> columns. The functions write no category
+column for the PRE2DUP weeks.</p>
 <p><code>D3</code> and <code>E1</code> MUST NOT be in
-<code>pre2dup_categories</code>. These intrauterine devices keep their
-fixed durations in both sets, and the functions stop when the argument
-names either of them.</p>
+<code>pre2dup_categories</code>. <code>D3</code> is the levonorgestrel
+implant Jadelle, and <code>E1</code> holds the LNG-IUDs. They keep their
+fixed durations in both column families, and the functions stop when the
+argument names either of them.</p>
+<p>PRE2DUP runs once per group of dispensings. A group is one category,
+ATC code and dosage form. The file
+<code>pre2dup_groups_20261206.csv</code> names 6 such groups, which
+PRE2DUP splits further by product family. 4 of them are in the
+recommended set (A1, A4, A5, F1). The groups of C1 and C4 take the
+duration rule under that set, so their split is not used. In
+<code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code>, each package takes its parameters
+from the approved design <code>rxpre2dup_design_20261207.xlsx</code>,
+matched on <code>atc</code>, <code>produkt</code>, <code>lnmn</code> and
+the DDDs of the pack. A package with no design row takes the general
+PRE2DUP parameters for ATC <code>G03</code>. PRE2DUP also reads the
+inpatient stays in <code>hosp</code>. mht passes no global PRE2DUP
+parameter, so <code>days_covered</code> is 5 days and
+<code>global_hosp_max</code> is 30 days, the defaults of
+<code>swereg</code>.</p>
 <p>The chunk below runs <code><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207()</a></code> on one
 synthetic woman with a Vagifem pack every 8 weeks, with <code>A3</code>
 in <code>pre2dup_categories</code>. It counts the new columns, and
@@ -365,11 +454,11 @@ weeks that the duration code leaves untreated.
 <span>  indatum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  utdatum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">first_set</span> <span class="op">&lt;-</span> <span class="fu">pre2dup_skel</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113</a></span><span class="op">(</span><span class="va">first_set</span>, <span class="va">vagifem</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">both_sets</span> <span class="op">&lt;-</span> <span class="fu">pre2dup_skel</span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207</a></span><span class="op">(</span><span class="va">both_sets</span>, <span class="va">vagifem</span>, <span class="va">no_stays</span>, pre2dup_categories <span class="op">=</span> <span class="st">"A3"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">new_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">both_sets</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">first_set</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">rule_cols</span> <span class="op">&lt;-</span> <span class="fu">pre2dup_skel</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113</a></span><span class="op">(</span><span class="va">rule_cols</span>, <span class="va">vagifem</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">pre2dup_cols</span> <span class="op">&lt;-</span> <span class="fu">pre2dup_skel</span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207</a></span><span class="op">(</span><span class="va">pre2dup_cols</span>, <span class="va">vagifem</span>, <span class="va">no_stays</span>, pre2dup_categories <span class="op">=</span> <span class="st">"A3"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">new_cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pre2dup_cols</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">rule_cols</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">new_cols</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">new_cols</span>, <span class="st">"rd_"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] "approachpre2dup1" "approachpre2dup2" "approachpre2dup3" "approachpre2dup4"</span></span>
 <span><span class="co">#&gt; [5] "approachpre2dup5" "approachpre2dup6"</span></span>
@@ -378,27 +467,25 @@ weeks that the duration code leaves untreated.
 <span><span class="va">no_rd</span> <span class="op">&lt;-</span> <span class="fu">pre2dup_skel</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207</a></span><span class="op">(</span><span class="va">no_rd</span>, <span class="va">vagifem</span>, <span class="va">no_stays</span>, pre2dup_categories <span class="op">=</span> <span class="st">"A3"</span>, create_rd <span class="op">=</span> <span class="cn">FALSE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">first_set</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">first_set</span><span class="op">[[</span><span class="va">n</span><span class="op">]</span><span class="op">]</span>, <span class="va">both_sets</span><span class="op">[[</span><span class="va">n</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">rule_cols</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">rule_cols</span><span class="op">[[</span><span class="va">n</span><span class="op">]</span><span class="op">]</span>, <span class="va">pre2dup_cols</span><span class="op">[[</span><span class="va">n</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">new_cols</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">new_cols</span>, <span class="st">"rd_"</span><span class="op">)</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"approachpre2dup"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">new_cols</span>, <span class="st">"rd_approachpre2dup"</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">28L</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">new_cols</span>, <span class="st">"approachpre2dup"</span><span class="op">)</span> <span class="op">|</span> <span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="va">new_cols</span>, <span class="st">"rd_approachpre2dup"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/startsWith.html" class="external-link">startsWith</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">no_rd</span><span class="op">)</span>, <span class="st">"rd_"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="va">both_sets</span><span class="op">[</span>, <span class="va">.N</span>, keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">approach6</span>, <span class="va">approachpre2dup6</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">pre2dup_cols</span><span class="op">[</span>, <span class="va">.N</span>, keyby <span class="op">=</span> <span class="fu">.</span><span class="op">(</span><span class="va">approach6</span>, <span class="va">approachpre2dup6</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; Key: &lt;approach6, approachpre2dup6&gt;</span></span>
 <span><span class="co">#&gt;                   approach6         approachpre2dup6     N</span></span>
 <span><span class="co">#&gt;                      &lt;char&gt;                   &lt;char&gt; &lt;int&gt;</span></span>
 <span><span class="co">#&gt; 1:                local_mht                local_mht    21</span></span>
 <span><span class="co">#&gt; 2: no_local_or_systemic_mht                local_mht    37</span></span>
 <span><span class="co">#&gt; 3: no_local_or_systemic_mht no_local_or_systemic_mht     2</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">both_sets</span><span class="op">[</span><span class="va">approach6</span> <span class="op">!=</span> <span class="st">"local_mht"</span>, <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">approachpre2dup6</span> <span class="op">==</span> <span class="st">"local_mht"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">pre2dup_cols</span><span class="op">[</span><span class="va">approach6</span> <span class="op">!=</span> <span class="st">"local_mht"</span>, <span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">approachpre2dup6</span> <span class="op">==</span> <span class="st">"local_mht"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">d3_msg</span> <span class="op">&lt;-</span> <span class="fu">error_of</span><span class="op">(</span><span class="fu"><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207</a></span><span class="op">(</span><span class="fu">pre2dup_skel</span><span class="op">(</span><span class="op">)</span>, <span class="va">vagifem</span>, <span class="va">no_stays</span>, pre2dup_categories <span class="op">=</span> <span class="st">"D3"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">d3_msg</span></span>
-<span><span class="co">#&gt; [1] "pre2dup_categories must not contain D3. The intrauterine devices D3 and E1 keep their fixed durations"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="va">d3_msg</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"must not contain D3"</span>, <span class="va">d3_msg</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">iud_msg</span> <span class="op">&lt;-</span> <span class="fu">error_of</span><span class="op">(</span><span class="fu"><a href="../reference/add_lmed_v20261207.html">add_lmed_v20261207</a></span><span class="op">(</span><span class="fu">pre2dup_skel</span><span class="op">(</span><span class="op">)</span>, <span class="va">vagifem</span>, <span class="va">no_stays</span>, pre2dup_categories <span class="op">=</span> <span class="st">"E1"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">iud_msg</span></span>
-<span><span class="co">#&gt; [1] "pre2dup_categories must not contain E1. The intrauterine devices D3 and E1 keep their fixed durations"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/invisible.html" class="external-link">invisible</a></span><span class="op">(</span><span class="va">iud_msg</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"must not contain E1"</span>, <span class="va">iud_msg</span>, fixed <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -413,10 +500,11 @@ letters, then lowercases it. <code>Estradot 25</code>,
 <code>estradot</code>. It then looks that key up in the product table,
 on an exact match. Extra digits, spaces and symbols disappear in the
 reduction, so they still match. Extra letters do not:
-<code>estradotmatrix</code> would match no key. The table holds one row
-per raw register name, so several rows can share one key. Rows that
-share a key MUST agree on the category, on the exclusion flag and on its
-reason. The function errors where they do not.</p>
+<code>estradotmatrix</code> would match no key. Each row holds one raw
+register name, and a raw name can repeat on several rows, so several
+rows can share one key. Rows that share a key MUST agree on the
+category, on the exclusion flag and on its reason. The function errors
+where they do not.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">key_of</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Estradot 25"</span>, <span class="st">"Estradot®"</span>, <span class="st">"Estradot"</span>, <span class="st">"Estradot Matrix"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "estradot"       "estradot"       "estradot"       "estradotmatrix"</span></span>
@@ -726,16 +814,17 @@ oral</td>
 </table>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">legend</span><span class="op">)</span> <span class="op">==</span> <span class="fl">33L</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">legend</span><span class="op">$</span><span class="va">products</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The letter groups the drug. <code>A</code> is oestrogen alone.
-<code>B</code> is oestrogen with a progestogen in one product.
-<code>C</code> is a progestogen alone. <code>D</code>, <code>E</code>
-and <code>I</code> are contraceptive progestogens. <code>F</code> is
-tibolone, <code>G</code> is a tissue-selective oestrogen complex and
-<code>H</code> is an androgen. The codebook counts <code>A3</code>,
-<code>A4</code> and <code>A5</code> as local treatment, although
-<code>A5</code> is a peroral oestriol. No rule of approaches 1 to 5
-treats one of the three as MHT exposure. Approach 6 treats all three as
-the level <code>local_mht</code>.</p>
+<p>The letter groups the drug. <code>A</code> is oestrogen alone, except
+that <code>A4</code> also holds prasterone. <code>B</code> is oestrogen
+with a progestogen in one product. <code>C</code> is a progestogen
+alone. <code>D</code>, <code>E</code> and <code>I</code> are
+contraceptive progestogens. <code>F</code> is tibolone, <code>G</code>
+is a tissue-selective oestrogen complex and <code>H</code> is an
+androgen. The codebook counts <code>A3</code>, <code>A4</code> and
+<code>A5</code> as local treatment, although <code>A5</code> is a
+peroral oestriol. No rule of approaches 1 to 5 treats one of the three
+as MHT exposure. Approach 6 treats all three as the level
+<code>local_mht</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="products-that-are-not-mht">Products that are not MHT<a class="anchor" aria-label="anchor" href="#products-that-are-not-mht"></a>
@@ -946,11 +1035,12 @@ positive duration.</li>
 <li>Read the strength from <code>lnmn</code>, and apply the whole-months
 rules.</li>
 </ol>
-<p>Step 2 runs before step 3 because an implant carries no useful
-dispensed quantity, and the fixed duration supplies one. Step 4 runs
-after step 3 because a prescription with no duration has no interval at
-any strength. If step 4 ran first, a missing <code>lnmn</code> on such a
-row would be an error, although step 3 drops the row.</p>
+<p>Step 2 runs before step 3 because Jadelle and the LNG-IUDs carry no
+useful dispensed quantity, and the fixed duration supplies one. The
+<code>D2</code> implants use their dispensed DDDs. Step 4 runs after
+step 3 because a prescription with no duration has no interval at any
+strength. If step 4 ran first, a missing <code>lnmn</code> on such a row
+would be an error, although step 3 drops the row.</p>
 <p>The duration rules come from the codebook’s <code>MHT_groups</code>
 sheet, and they are matched by prefix, not by exact key. A rule applies
 where its codebook name is a prefix of the reduced product name, and the
@@ -1388,11 +1478,12 @@ person’s first week is clipped: it reads as starting in that week. The
 function counts observed weeks and reads no week before the first
 one.</p>
 <p>The synthetic fixtures show the result. <code>fake_lmed_2026</code>
-holds one Utrogestan user, so <code>lnmn</code> is set for those rows
-first. It also carries one product name, <code>Paracetamol</code>, that
-has no row in the product table, so the chunk drops that row. The
-function would stop on it otherwise. Person 18 held only that row, so
-the chunk gives her one Estradiol Valerate dispensing instead.</p>
+holds two Utrogestan users, persons 10 and 15, so <code>lnmn</code> is
+set for those rows first. It also carries one product name,
+<code>Paracetamol</code>, that has no row in the product table, so the
+chunk drops that row. The function would stop on it otherwise. Person 18
+held only that row, so the chunk gives her one Estradiol Valerate
+dispensing instead.</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">skeleton</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">fake_skeleton_mht</span><span class="op">)</span></span>
 <span><span class="va">lmed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/copy.html" class="external-link">copy</a></span><span class="op">(</span><span class="va">fake_lmed_2026</span><span class="op">)</span></span>
@@ -1522,9 +1613,9 @@ its columns there.</p>
 <p>The <code>post_grouping</code> sheet defines six approaches. Each
 approach is a set of rules. A rule names one treatment variable, the
 categories a week must carry, and the categories it must not carry. The
-rule lights its variable in every week that carries all of the first set
-and none of the second. Several rules can name one variable, and each
-lights it on its own.</p>
+rule lights its variable in every week that carries all of its required
+categories and none of its excluded categories. Several rules can name
+one variable, and each lights it on its own.</p>
 <p>The tables below compress the rules that name at least one category.
 <code>alone</code> lists the categories that light the variable on their
 own. <code>pairs</code> lists the combinations that light it, written as
