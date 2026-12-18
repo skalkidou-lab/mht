@@ -1,5 +1,12 @@
 # Changelog
 
+## mht 26.12.19
+
+- **A test pairs each dated classifier with its category table.** It
+  fails when an `add_lmed_v<date>()` from 20261207 on has no
+  `lmed_category_table_v<date>()`, or a table has no classifier of its
+  date.
+
 ## mht 26.12.18
 
 - **[`lmed_category_table_v20261207()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261207.md)
