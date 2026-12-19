@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.20</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.21</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -19,6 +19,7 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/lmed-v20261218.html">What add_lmed_v20261218() does</a></li>
+    <li><a class="dropdown-item" href="../articles/lmed-v20261218-evidence.html">Evidence for the MHT exposure definition of add_lmed_v20261218()</a></li>
     <li><a class="dropdown-item" href="../articles/pre2dup-evidence-v20261204.html">Evidence on LMED durations for MHT, without PRE2DUP</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -36,6 +37,31 @@
       <small>Source: <a href="https://github.com/skalkidou-lab/mht/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="26.12.21" id="mht-261221">mht 26.12.21<a class="anchor" aria-label="anchor" href="#mht-261221"></a></h2>
+<p>No exported function, argument or output changed.</p>
+<div class="section level3">
+<h3 id="documentation-26-12-21">Documentation<a class="anchor" aria-label="anchor" href="#documentation-26-12-21"></a></h3>
+<ul><li>
+<strong><code><a href="../articles/lmed-v20261218.html">vignette("lmed-v20261218")</a></code> is now the methods article.</strong> It says which column to analyse, gives the suggested methods text, and generates its tables by running <code><a href="../reference/add_lmed_v20261218.html">add_lmed_v20261218()</a></code>.</li>
+<li>
+<strong><code><a href="../articles/lmed-v20261218-evidence.html">vignette("lmed-v20261218-evidence")</a></code> is new.</strong> It runs <code><a href="../reference/add_lmed_v20261218.html">add_lmed_v20261218()</a></code> on toy input. For each claim of the methods text, it gives the input, the measured result and an assertion that stops the build.</li>
+<li>
+<strong>Five statements of the methods article are corrected.</strong> D3 and E1 take a fixed duration, not the dispensed amount. “Never imputed” now names the licence exception. The methods text no longer claims that every number in it is measured. The chunk <code>methods-lint</code> stops the build on a typed digit outside an allow-list. The approach 4 partner check now covers D3, I1 and I2. The gap table names its former-use rule, with one column for <code>prev3y</code> and one for <code>prevany</code>.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="tests-26-12-21">Tests<a class="anchor" aria-label="anchor" href="#tests-26-12-21"></a></h3>
+<ul><li>
+<strong>The checks that the methods article no longer shows moved to <code>tests/testthat/test-lmed-v20261218-evidence.R</code>.</strong> Among them:
+<ul><li>
+<code>product_table_20261105.xlsx</code> is a byte copy of <code>product_table_20261002.xlsx</code>, with equal MD5 checksums.</li>
+<li>
+<code>dataDictionary20261105.xlsx</code> is <code>dataDictionary20261002.xlsx</code> with 19 approach 6 rules added to <code>post_grouping</code>, after the 182 rules of approaches 1 to 5. Every other sheet, and every rule of approaches 1 to 5, is unchanged.</li>
+<li>On the synthetic fixture, every column of <code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code> equals the column of <code><a href="../reference/add_lmed_v20261112.html">add_lmed_v20261112()</a></code> after one mapping. The mapping takes <code>previous</code> to <code>previous3y</code> in the <code>_prev3y</code> columns and to <code>previousany</code> in the <code>_prevany</code> columns.</li>
+<li>On the same fixture, <code><a href="../reference/add_lmed_v20261218.html">add_lmed_v20261218()</a></code> with no PRE2DUP category writes every column of <code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code> with the same values. On a toy run with <code>A3</code> in <code>pre2dup_categories</code>, its non-PRE2DUP columns equal those of <code><a href="../reference/add_lmed_v20261113.html">add_lmed_v20261113()</a></code>.</li>
+</ul></li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="26.12.20" id="mht-261220">mht 26.12.20<a class="anchor" aria-label="anchor" href="#mht-261220"></a></h2>
 <ul><li>

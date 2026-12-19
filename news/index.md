@@ -1,5 +1,53 @@
 # Changelog
 
+## mht 26.12.21
+
+No exported function, argument or output changed.
+
+### Documentation
+
+- **[`vignette("lmed-v20261218")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218.md)
+  is now the methods article.** It says which column to analyse, gives
+  the suggested methods text, and generates its tables by running
+  [`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md).
+- **[`vignette("lmed-v20261218-evidence")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218-evidence.md)
+  is new.** It runs
+  [`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
+  on toy input. For each claim of the methods text, it gives the input,
+  the measured result and an assertion that stops the build.
+- **Five statements of the methods article are corrected.** D3 and E1
+  take a fixed duration, not the dispensed amount. “Never imputed” now
+  names the licence exception. The methods text no longer claims that
+  every number in it is measured. The chunk `methods-lint` stops the
+  build on a typed digit outside an allow-list. The approach 4 partner
+  check now covers D3, I1 and I2. The gap table names its former-use
+  rule, with one column for `prev3y` and one for `prevany`.
+
+### Tests
+
+- **The checks that the methods article no longer shows moved to
+  `tests/testthat/test-lmed-v20261218-evidence.R`.** Among them:
+  - `product_table_20261105.xlsx` is a byte copy of
+    `product_table_20261002.xlsx`, with equal MD5 checksums.
+  - `dataDictionary20261105.xlsx` is `dataDictionary20261002.xlsx` with
+    19 approach 6 rules added to `post_grouping`, after the 182 rules of
+    approaches 1 to 5. Every other sheet, and every rule of approaches 1
+    to 5, is unchanged.
+  - On the synthetic fixture, every column of
+    [`add_lmed_v20261113()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261113.md)
+    equals the column of
+    [`add_lmed_v20261112()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261112.md)
+    after one mapping. The mapping takes `previous` to `previous3y` in
+    the `_prev3y` columns and to `previousany` in the `_prevany`
+    columns.
+  - On the same fixture,
+    [`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
+    with no PRE2DUP category writes every column of
+    [`add_lmed_v20261113()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261113.md)
+    with the same values. On a toy run with `A3` in
+    `pre2dup_categories`, its non-PRE2DUP columns equal those of
+    [`add_lmed_v20261113()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261113.md).
+
 ## mht 26.12.20
 
 - **[`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
