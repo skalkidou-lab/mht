@@ -1,0 +1,2 @@
+year_from,year_to,gap_min_days,gap_max_days,p_min,p_usual,p_max
+2006,2024,7,365,0.1,0.5,0.9
