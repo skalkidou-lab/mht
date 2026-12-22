@@ -32,8 +32,8 @@ so the map below carries three columns. Use the rightmost column.
 
 | swereg (removed) | mht 26.7.31 | mht 26.7.31.1 |
 |---|---|---|
-| `swereg::x2023_mht_add_lmed` | `mht::x2023_add_lmed` | `mht::add_lmed_v20230509` |
-| `swereg::x2026_mht_add_lmed` | `mht::x2026_add_lmed` | `mht::add_lmed_v20250909` |
+| `x2023_mht_add_lmed()` | `x2023_add_lmed()` | `mht::add_lmed_v20230509` |
+| `x2026_mht_add_lmed()` | `x2026_add_lmed()` | `mht::add_lmed_v20250909` |
 
 Arguments and return values are unchanged at every step. Only the names moved.
 
