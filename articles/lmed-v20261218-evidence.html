@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mht</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.21</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">26.12.26</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -78,29 +78,28 @@
 of claims in that text. For each claim it gives the input, the measured
 result and the <code><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot()</a></code> assertion that stops the build
 when the result changes.</p>
-<p>Every run here calls <code><a href="../reference/add_lmed_v20261218.html">add_lmed_v20261218()</a></code>, mostly
-through the internal helper <code>mht:::lmed_toy_run_v20261218()</code>.
-The helper builds a skeleton of one woman, with weeks numbered from 1
-starting Monday 2020-01-06. Unless a section says otherwise, the runs
-leave the categories of the dispensed products out of
+<p>Every run here calls <code><a href="../reference/add_lmed_v20261218.html">add_lmed_v20261218()</a></code> through the
+internal helper <code>mht:::lmed_toy_run_v20261218()</code>. The helper
+builds a skeleton of one woman, with weeks numbered from 1 starting
+Monday 2020-01-06. Unless a section says otherwise, the runs leave the
+categories of the dispensed products out of
 <code>pre2dup_categories</code>. Their periods then follow the duration
 rule, and the weeks of each example are exact. The chunks read the
 PRE2DUP columns, <code>approachpre2dup&lt;N&gt;</code> and
 <code>rd_approachpre2dup&lt;N&gt;_&lt;variant&gt;_&lt;rule&gt;</code>,
 unless a section names another column.</p>
-<p>The package tests in
-<code>tests/testthat/test-lmed-v20261218-evidence.R</code> hold the
-other checks. These are agreement with older functions, malformed inputs
-and error messages, the synthetic fixture, and the exhaustive rule
-checks.</p>
+<p>The test file,
+<code>tests/testthat/test-lmed-v20261218-evidence.R</code>, holds the
+other checks: agreement with older functions, malformed inputs and error
+messages, the synthetic fixture, and the exhaustive rule checks.</p>
 <div class="section level2">
 <h2 id="lookup">1. Product lookup, categories and exclusion flags<a class="anchor" aria-label="anchor" href="#lookup"></a>
 </h2>
 <p><strong>Claim.</strong> Each dispensation is classified by its
 product name, using the product table
-<code>product_table_20261105.xlsx</code>. The table has two sheets of
-products. The <code>G</code> sheet holds the ATC groups G02 and G03, and
-the <code>other</code> sheet holds every other ATC code.</p>
+<code>product_table_20261105.xlsx</code>. Its <code>G</code> sheet holds
+the ATC groups G02 and G03, and its <code>other</code> sheet holds every
+other ATC code.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sheet_atc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>G <span class="op">=</span> <span class="st">"G"</span>, other <span class="op">=</span> <span class="st">"other"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="fu">readxl</span><span class="fu">::</span><span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html" class="external-link">read_excel</a></span><span class="op">(</span><span class="va">product_table</span>, sheet <span class="op">=</span> <span class="va">s</span>, col_types <span class="op">=</span> <span class="st">"text"</span><span class="op">)</span><span class="op">$</span><span class="va">atc</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lengths.html" class="external-link">lengths</a></span><span class="op">(</span><span class="va">sheet_atc</span><span class="op">)</span></span>
@@ -112,10 +111,8 @@ the <code>other</code> sheet holds every other ATC code.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> The function reduces a product name to its
 ASCII letters in lower case, and looks that key up on an exact match.
-<code>Estradot 25</code>, <code>Estradot®</code> and
-<code>Estradot</code> all become <code>estradot</code>. Extra letters do
-not match: <code>Estradot Matrix</code> has no row, and the function
-stops on it. The test file checks that error message.</p>
+Extra letters do not match: <code>Estradot Matrix</code> has no row, and
+the function stops on it. The test file checks that error message.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">key_of</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Estradot 25"</span>, <span class="st">"Estradot®"</span>, <span class="st">"Estradot"</span>, <span class="st">"Estradot Matrix"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "estradot"       "estradot"       "estradot"       "estradotmatrix"</span></span>
@@ -129,10 +126,9 @@ stops on it. The test file checks that error message.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">spellings</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span>, <span class="va">spellings</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> Each product is classified into one of the
-categories, or as not MHT. The table below counts the categories that
-hold a product, and the products classified <code>notmht</code>. Table 1
-of <code><a href="../articles/lmed-v20261218.html">vignette("lmed-v20261218")</a></code> lists the products of each
-category.</p>
+categories, or as not MHT. The 33 categories are the 32 grid categories
+that hold a product, plus Duavive (<code>G1</code>). Table 1 of
+<code><a href="../articles/lmed-v20261218.html">vignette("lmed-v20261218")</a></code> lists the products.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">legend</span> <span class="op">&lt;-</span> <span class="va">ptab</span><span class="op">[</span><span class="va">classification</span> <span class="op">!=</span> <span class="st">"notmht"</span>,</span>
 <span>  <span class="fu">.</span><span class="op">(</span>meaning <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">sub</a></span><span class="op">(</span><span class="st">" \\(.*\\)$"</span>, <span class="st">""</span>, <span class="va">classification_meaning</span><span class="op">)</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" | "</span><span class="op">)</span>,</span>
@@ -148,23 +144,29 @@ category.</p>
 <span><span class="co">#&gt; 2:  FALSE  other  2425</span></span>
 <span><span class="co">#&gt; 3:   TRUE      G   153</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">legend</span><span class="op">)</span> <span class="op">==</span> <span class="fl">33L</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">anyNA</a></span><span class="op">(</span><span class="va">legend</span><span class="op">$</span><span class="va">products</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The 33 categories are the 32 grid categories that hold a product,
-plus Duavive (<code>G1</code>). The method of each is in “How periods of
-use are estimated” in <code><a href="../articles/lmed-v20261218.html">vignette("lmed-v20261218")</a></code>.</p>
 <p><strong>Claim.</strong> A product classified as not MHT contributes
 no exposure, and no warning names it. Every row of the
 <code>other</code> sheet is <code>notmht</code>, and no
 <code>other</code> row is flagged. The chunk runs one
 <code>notmht</code> product of the <code>G</code> sheet for 30 weeks,
-with Divigel for 10 weeks. The approach column equals that of Divigel
-alone.</p>
+with Divigel for 10 weeks.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># from chunk notmht</span></span>
 <span><span class="va">notmht_g</span> <span class="op">&lt;-</span> <span class="va">ptab</span><span class="op">[</span><span class="va">classification</span> <span class="op">==</span> <span class="st">"notmht"</span> <span class="op">&amp;</span> <span class="va">atc</span> <span class="op"><a href="https://rdrr.io/pkg/data.table/man/like.html" class="external-link">%like%</a></span> <span class="st">"^G0[23]"</span>, <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">produkt_raw</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">other</span> <span class="op">&lt;-</span> <span class="va">ptab</span><span class="op">[</span><span class="op">!</span><span class="va">atc</span> <span class="op"><a href="https://rdrr.io/pkg/data.table/man/like.html" class="external-link">%like%</a></span> <span class="st">"^G0[23]"</span><span class="op">]</span></span>
-<span><span class="va">with_notmht</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="va">notmht_g</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">1</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">notmht_rx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="va">notmht_g</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fl">1</span>, <span class="fl">30</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">warned</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">with_notmht</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">withCallingHandlers</a></span><span class="op">(</span></span>
+<span>  <span class="fu">mht</span><span class="fu">:::</span><span class="fu">lmed_toy_run_v20261218</span><span class="op">(</span><span class="va">notmht_rx</span>, <span class="fl">40L</span>, <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">rec</span>, <span class="st">"A1"</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  warning <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="va">warned</span> <span class="op">&lt;&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">warned</span>, <span class="fu"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">conditionMessage</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">with_notmht</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks             level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;            &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    10    10      systemic_mht</span></span>
+<span><span class="co">#&gt; 2:    11    40    30 local_or_none_mht</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">notmht_g</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">notmht_g</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0L</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">warned</span><span class="op">)</span> <span class="op">==</span> <span class="fl">0L</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">other</span><span class="op">$</span><span class="va">classification</span> <span class="op">==</span> <span class="st">"notmht"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">other</span><span class="op">$</span><span class="va">exclude_entire_person</span> <span class="op">==</span> <span class="st">"FALSE"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">with_notmht</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -204,10 +206,9 @@ flagged dispensation with no date, or one after follow-up, also flags
 every observed week. Where one woman holds products flagged for
 different reasons, <code>ri_mht_excluded_reason</code> joins the reasons
 in sorted order. The function removes nobody.</p>
-<p>The chunk runs three women. The first holds Neofollin and Prolutex,
-which the table flags for different reasons. The second holds one
-Neofollin dispensation with no date and no quantity. The third holds one
-Neofollin dispensation in week 100, after her 40 observed weeks.</p>
+<p>The first woman holds Neofollin and Prolutex. The second holds
+Neofollin with no date and no quantity. The third holds Neofollin in
+week 100, after her 40 observed weeks.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reason_of</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="va">ptab</span><span class="op">[</span><span class="va">produkt_clean</span> <span class="op">==</span> <span class="fu">key_of</span><span class="op">(</span><span class="va">p</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">exclusion_reason</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">two</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Neofollin"</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Prolutex"</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -215,15 +216,22 @@ Neofollin dispensation in week 100, after her 40 observed weeks.</p>
 <span><span class="va">late</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Neofollin"</span>, <span class="fl">100</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">two</span><span class="op">$</span><span class="va">ri_mht_excluded_reason</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "possible gender-affirming therapy; possible gender-affirming therapy or IVF"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>first <span class="op">=</span> <span class="va">two</span>, second <span class="op">=</span> <span class="va">undated</span>, third <span class="op">=</span> <span class="va">late</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">skel</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>weeks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">skel</span><span class="op">)</span>, flagged_weeks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">skel</span><span class="op">$</span><span class="va">ri_mht_excluded_product</span><span class="op">)</span>, A7_weeks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">skel</span><span class="op">$</span><span class="va">A7</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="co">#&gt;               first second third</span></span>
+<span><span class="co">#&gt; weeks            40     40    40</span></span>
+<span><span class="co">#&gt; flagged_weeks    40     40    40</span></span>
+<span><span class="co">#&gt; A7_weeks          4      0     0</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">two</span><span class="op">$</span><span class="va">ri_mht_excluded_reason</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu">reason_of</span><span class="op">(</span><span class="st">"Neofollin"</span><span class="op">)</span>, <span class="fu">reason_of</span><span class="op">(</span><span class="st">"Prolutex"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">"; "</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">two</span><span class="op">$</span><span class="va">ri_mht_excluded_product</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">undated</span><span class="op">$</span><span class="va">ri_mht_excluded_product</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">undated</span><span class="op">$</span><span class="va">A7</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">late</span><span class="op">$</span><span class="va">ri_mht_excluded_product</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">late</span><span class="op">$</span><span class="va">A7</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">late</span><span class="op">)</span> <span class="op">==</span> <span class="fl">40L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The third woman has no <code>A7</code> week in follow-up, and she is
-flagged in all 40 weeks. The study defines the window of ascertainment
-through the dispensations it passes.</p>
+<p>The study defines the window of ascertainment through the
+dispensations it passes.</p>
 </div>
 <div class="section level2">
 <h2 id="pre2dup">2. PRE2DUP routing, design coverage and licence dispensings<a class="anchor" aria-label="anchor" href="#pre2dup"></a>
@@ -253,8 +261,8 @@ grid column.</p>
 PRE2DUP columns: <code>approachpre2dup1</code> to
 <code>approachpre2dup6</code>, and 28 <code>rd_approachpre2dup*</code>
 columns. The categories in <code>pre2dup_categories</code> take their
-weeks from PRE2DUP. The woman below has a Vagifem pack every 8 weeks,
-with <code>A3</code> in <code>pre2dup_categories</code>. PRE2DUP gives
+weeks from PRE2DUP. The woman has a Vagifem pack every 8 weeks, with
+<code>A3</code> in <code>pre2dup_categories</code>. PRE2DUP gives
 <code>local_mht</code> to weeks that the duration rule leaves
 untreated.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
@@ -281,9 +289,9 @@ untreated.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> PRE2DUP and the duration rule give different
 consequences for the progestogens of the recommended set. Each woman
-below takes Divigel for 60 weeks with one progestogen dispensation,
-under the recommended set. The chunk compares <code>approach3</code>,
-the duration-rule column of the same run, with
+takes Divigel for 60 weeks with one progestogen dispensation, under the
+recommended set. The chunk compares <code>approach3</code>, the
+duration-rule column of the same run, with
 <code>approachpre2dup3</code>.</p>
 <ul>
 <li>One vaginal Utrogestan 200 mg dispensation of 100 DDD
@@ -324,18 +332,15 @@ whole-months rule of the duration rule drops it.</li>
 <span>  <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">provera_mixed</span><span class="op">$</span><span class="va">approach3</span> <span class="op">==</span> <span class="va">syn</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">provera_mixed</span><span class="op">$</span><span class="va">approachpre2dup3</span> <span class="op">==</span> <span class="va">syn</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>PRE2DUP shortens Utrogestan from 32 weeks to 9. It gives Provera 5
-weeks, where the duration rule gives none.</p>
 <p><strong>Claim.</strong> PRE2DUP takes package parameters from the
 approved design file <code>rxpre2dup_design_20261218.xlsx</code>. A
 package with no row in it takes the general PRE2DUP parameters for ATC
 <code>G03</code>. mht passes no global parameter, so
 <code>days_covered</code> and <code>global_hosp_max</code> keep the
 defaults of <code>swereg</code>.</p>
-<p>The attribute <code>pre2dup_coverage</code> of the Utrogestan run
-above gives, per PRE2DUP group, the share of dispensations that match a
-design row. Divigel 1 mg gel has no design row, so its share is 0. The
-Utrogestan pack has one, so its share is 1.</p>
+<p>The attribute <code>pre2dup_coverage</code>, printed above, gives the
+share of dispensations in each PRE2DUP group that match a design row.
+The Utrogestan pack has a design row, and Divigel 1 mg gel has none.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># from chunk pre2dup-methods-values</span></span>
 <span><span class="va">coverage</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">utro_mixed</span>, <span class="st">"pre2dup_coverage"</span><span class="op">)</span></span>
@@ -359,9 +364,10 @@ all 6 are in the recommended set.</p>
 <p><strong>Claim.</strong> In the PRE2DUP categories, a licence
 dispensation of oral 100 mg progesterone counts as one licence unit,
 whatever its number of packs. The duration rule drops it. The woman
-below takes Divigel every 28 days from 2020-01-06, 21 dispensations of
-28 DDD. She has one licence dispensation of Utrogest on 2020-06-01,
-under the recommended set.</p>
+takes Divigel every 28 days, 21 dispensations of 28 DDD. She has one
+licence dispensation of Utrogest on 2020-06-01, under the recommended
+set. The output counts her weeks of
+<code>estrogen_progesterone_bioidentical</code>.</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">licence_woman</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">antal</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">divigel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
@@ -376,6 +382,12 @@ under the recommended set.</p>
 <span><span class="op">}</span></span>
 <span><span class="va">one_pack</span> <span class="op">&lt;-</span> <span class="fu">licence_woman</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">three_packs</span> <span class="op">&lt;-</span> <span class="fu">licence_woman</span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>one_pack <span class="op">=</span> <span class="va">one_pack</span>, three_packs <span class="op">=</span> <span class="va">three_packs</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">skel</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>approach3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">skel</span><span class="op">$</span><span class="va">approach3</span> <span class="op">==</span> <span class="va">bio</span><span class="op">)</span>, approachpre2dup3 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">skel</span><span class="op">$</span><span class="va">approachpre2dup3</span> <span class="op">==</span> <span class="va">bio</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                  one_pack three_packs</span></span>
+<span><span class="co">#&gt; approach3               0           0</span></span>
+<span><span class="co">#&gt; approachpre2dup3       14          14</span></span>
 <span><span class="va">one_pack</span><span class="op">[</span><span class="va">approachpre2dup3</span> <span class="op">==</span> <span class="va">bio</span>, <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">isoyearweek</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; [1] "2020-23" "2020-36"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
@@ -383,11 +395,7 @@ under the recommended set.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">one_pack</span><span class="op">[</span><span class="va">approachpre2dup3</span> <span class="op">==</span> <span class="va">bio</span>, <span class="va">isoyearweek</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"2020-%02d"</span>, <span class="fl">23</span><span class="op">:</span><span class="fl">36</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">three_packs</span><span class="op">$</span><span class="va">approachpre2dup3</span>, <span class="va">one_pack</span><span class="op">$</span><span class="va">approachpre2dup3</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><code>approach3</code> gives her no week of
-<code>estrogen_progesterone_bioidentical</code>.
-<code>approachpre2dup3</code> gives her 14 such weeks, ISO weeks 2020-23
-to 2020-36. Three packs give the weeks of one pack. The test file checks
-the licence table against the design.</p>
+<p>The test file checks the licence table against the design.</p>
 </div>
 <div class="section level2">
 <h2 id="durations">3. Durations and ISO-week boundaries<a class="anchor" aria-label="anchor" href="#durations"></a>
@@ -398,14 +406,39 @@ to <code>edatum + d - 1</code>. A week is exposed if that interval
 covers at least one of its days. Overlapping intervals of one category
 are combined, and supply left at a refill is not carried forward.</p>
 <p>The chunk gives one day of Divigel on a Sunday, then two days from
-that Sunday. It refills a 10-week supply in week 9 for 4 weeks. It also
-dispenses a 10-week supply 4 weeks before the skeleton starts.</p>
+that Sunday. It refills a 10-week supply in week 9 for 4 weeks. A
+10-week supply dispensed 4 weeks before the skeleton starts reads as
+starting in week 1.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">on_sunday</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">fddd</span><span class="op">)</span> <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="va">fddd</span><span class="op">)</span><span class="op">[</span>, <span class="va">edatum</span> <span class="op">:=</span> <span class="va">monday</span> <span class="op">+</span> <span class="fl">6L</span><span class="op">]</span><span class="op">[</span><span class="op">]</span></span>
 <span><span class="va">one_day</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">on_sunday</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">two_days</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">on_sunday</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">refill</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">9</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">early</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="op">-</span><span class="fl">3</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>one_day <span class="op">=</span> <span class="va">one_day</span>, two_days <span class="op">=</span> <span class="va">two_days</span>, refill <span class="op">=</span> <span class="va">refill</span>, early <span class="op">=</span> <span class="va">early</span><span class="op">)</span>, <span class="va">episodes</span>, col <span class="op">=</span> <span class="st">"A1"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $one_day</span></span>
+<span><span class="co">#&gt;     from    to weeks  level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;lgcl&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     1     1   TRUE</span></span>
+<span><span class="co">#&gt; 2:     2    40    39  FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $two_days</span></span>
+<span><span class="co">#&gt;     from    to weeks  level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;lgcl&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     2     2   TRUE</span></span>
+<span><span class="co">#&gt; 2:     3    40    38  FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $refill</span></span>
+<span><span class="co">#&gt;     from    to weeks  level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;lgcl&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    12    12   TRUE</span></span>
+<span><span class="co">#&gt; 2:    13    40    28  FALSE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $early</span></span>
+<span><span class="co">#&gt;     from    to weeks  level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;lgcl&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     6     6   TRUE</span></span>
+<span><span class="co">#&gt; 2:     7    40    34  FALSE</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">one_day</span><span class="op">$</span><span class="va">A1</span><span class="op">)</span>, <span class="fl">1L</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">two_days</span><span class="op">$</span><span class="va">A1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span>,</span>
@@ -413,9 +446,6 @@ dispenses a 10-week supply 4 weeks before the skeleton starts.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">early</span><span class="op">$</span><span class="va">A1</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">early</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">7</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"systemic_mht"</span>, <span class="va">none</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">6L</span>, <span class="fl">1L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>One day on a Sunday marks one week, and two days mark two. The refill
-gives weeks 1 to 12, the union of the two intervals. The early supply
-covers weeks 1 to 6, and its episode reads as starting in week 1.</p>
 <p><strong>Claim.</strong> The levonorgestrel intrauterine systems
 (<code>E1</code>) and the implant Jadelle (<code>D3</code>) take fixed
 durations from the codebook’s <code>MHT_groups</code> sheet, whatever
@@ -464,11 +494,13 @@ their <code>fddd</code>.</p>
 </table>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">groups</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">FDDD</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> <span class="op">==</span> <span class="fl">6L</span>, <span class="va">groups</span><span class="op">[</span><span class="va">Preparatnamn</span> <span class="op">==</span> <span class="st">"Jadelle"</span>, <span class="va">FDDD</span><span class="op">]</span> <span class="op">==</span> <span class="st">"1680"</span><span class="op">)</span></span></code></pre></div>
-<p>1680 days is 240 weeks, and 1008 days is 144 weeks. The chunk
-dispenses each <code>E1</code> product once, with <code>fddd = 1</code>,
-and counts the weeks of its <code>E1</code> column.</p>
+<p>The next chunk dispenses each product once, with
+<code>fddd = 1</code>, and counts its weeks.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iud</span> <span class="op">&lt;-</span> <span class="va">ptab</span><span class="op">[</span><span class="va">classification</span> <span class="op">==</span> <span class="st">"E1"</span>, <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">produkt_raw</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">jadelle_weeks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Jadelle"</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">250L</span><span class="op">)</span><span class="op">$</span><span class="va">D3</span><span class="op">)</span></span>
+<span><span class="va">jadelle_weeks</span></span>
+<span><span class="co">#&gt; [1] 240</span></span>
 <span><span class="va">iud_days</span> <span class="op">&lt;-</span> <span class="va">groups</span><span class="op">[</span><span class="va">Preparatnamn</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">iud</span>, <span class="fu">.</span><span class="op">(</span>produkt <span class="op">=</span> <span class="va">Preparatnamn</span>, days <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">FDDD</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">iud_days</span><span class="op">[</span>, <span class="va">weeks</span> <span class="op">:=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">produkt</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="va">p</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fl">250L</span><span class="op">)</span><span class="op">$</span><span class="va">E1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">iud_days</span></span>
@@ -480,6 +512,7 @@ and counts the weeks of its <code>E1</code> column.</p>
 <span><span class="co">#&gt; 4: Levosertone  1680   240</span></span>
 <span><span class="co">#&gt; 5:      Mirena  1680   240</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
+<span>  <span class="va">jadelle_weeks</span> <span class="op">==</span> <span class="fl">1680</span> <span class="op">/</span> <span class="fl">7</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setequal</a></span><span class="op">(</span><span class="va">iud_days</span><span class="op">$</span><span class="va">produkt</span>, <span class="va">iud</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">iud_days</span><span class="op">$</span><span class="va">weeks</span> <span class="op">==</span> <span class="va">iud_days</span><span class="op">$</span><span class="va">days</span> <span class="op">/</span> <span class="fl">7</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">iud_days</span><span class="op">[</span><span class="va">days</span> <span class="op">==</span> <span class="fl">1008</span>, <span class="va">produkt</span><span class="op">]</span>, <span class="st">"Jaydess"</span><span class="op">)</span>,</span>
@@ -661,8 +694,9 @@ Two Utrogestan rules are keyed on the strength in <code>lnmn</code>.</p>
 </tr>
 </tbody>
 </table>
-<p>The chunk below runs one dispensation per case and counts the weeks
-of its category column.</p>
+<p>The next chunk counts the weeks of one dispensation per case. Divigel
+has no whole-months rule. <code>Utrogest</code> takes the Utrogestan
+rules.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">month_cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
 <span>  produkt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="st">"Cerazette"</span>, <span class="st">"Provera"</span>, <span class="st">"Provera"</span>, <span class="st">"Utrogestan"</span>, <span class="st">"Utrogestan"</span>, <span class="st">"Utrogest"</span>, <span class="st">"Mirena"</span><span class="op">)</span>,</span>
@@ -685,13 +719,8 @@ of its category column.</p>
 <span><span class="co">#&gt; 7:   Utrogest   Utrogest, kapsel, mjuk 100 mg    30     4</span></span>
 <span><span class="co">#&gt; 8:     Mirena                            &lt;NA&gt;     1   240</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">month_cases</span><span class="op">$</span><span class="va">weeks</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">13L</span>, <span class="fl">28L</span>, <span class="fl">28L</span>, <span class="fl">0L</span>, <span class="fl">4L</span>, <span class="fl">8L</span>, <span class="fl">4L</span>, <span class="fl">240L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Divigel has no rule, and its 90 days cover 13 ISO weeks. Cerazette
-and Provera at 28 days of supply reach seven months, 28 weeks. Provera
-at 8 days reaches two months, under the three it needs, so it gets no
-period of use. Utrogestan 100 mg needs 28 days per month and gets one
-month. Utrogestan 200 mg takes the other rule and gets two.
-<code>Utrogest</code> takes the Utrogestan rules. The test file checks
-the drop warning.</p>
+<p>Provera at 8 days reaches two months, under the three it needs. The
+test file checks the drop warning.</p>
 </div>
 <div class="section level2">
 <h2 id="approaches">4. Approach rules and their exceptions<a class="anchor" aria-label="anchor" href="#approaches"></a>
@@ -718,7 +747,7 @@ no category that approaches 1 to 3 do not read.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> Three grid categories, <code>A7</code>,
 <code>D4</code> and <code>H1</code>, are read by no rule. They never
-change exposure. <code>G1</code> has no grid column.</p>
+change exposure.</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">categories</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grep</a></span><span class="op">(</span><span class="st">"^[A-I][0-9]+$"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span>, value <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">categories</span>, <span class="va">read</span><span class="op">)</span></span>
@@ -727,11 +756,9 @@ change exposure. <code>G1</code> has no grid column.</p>
 <p><strong>Claim.</strong> A progestogen counts as MHT only in a week
 with an oral or transdermal oestrogen. Approach 4 pairs an oestrogen
 with a progesterone partner (<code>C1</code>, <code>C5</code>) or
-another partner. Prolutex (<code>C2</code>, injected progesterone) is in
-no approach 4 pair. The chunk derives the partner categories from the
-approach 4 pair rules. It dispenses one product of each partner category
-alone, then with Progynon (<code>A2</code>), and shows the level in
-weeks 1 to 8.</p>
+another partner. The chunk dispenses one product of each partner
+category alone, then with Progynon (<code>A2</code>), and shows the
+level in weeks 1 to 8.</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># from chunk rule-table</span></span>
 <span><span class="va">pair_in</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">a</span>, <span class="va">v</span><span class="op">)</span> <span class="fu">cat_order</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">pg</span><span class="op">[</span><span class="va">approach</span> <span class="op">==</span> <span class="va">a</span> <span class="op">&amp;</span> <span class="va">variable</span> <span class="op">==</span> <span class="va">v</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">includes2</span><span class="op">)</span>, <span class="va">includes2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
@@ -838,39 +865,37 @@ weeks 1 to 8.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">paired</span><span class="op">$</span><span class="va">with_progynon</span>, <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/fifelse.html" class="external-link">fifelse</a></span><span class="op">(</span><span class="va">paired</span><span class="op">$</span><span class="va">category</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">progesterone</span>,</span>
 <span>    <span class="st">"oral_estrogen_progesterone"</span>, <span class="st">"oral_estrogen_other_progestogen"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Each partner alone gives the reference level. With Progynon,
-<code>C1</code> and <code>C5</code> give
-<code>oral_estrogen_progesterone</code>, and every other partner gives
-<code>oral_estrogen_other_progestogen</code>.</p>
-<p><strong>Claim.</strong> <code>C2</code> is excluded from approach 4.
-Prolutex with an oestrogen lights no approach 4 level, so the week is
-the reference level. Approach 3 reads the same week as
-<code>estrogen_progesterone_synthetic</code>.</p>
+<p><strong>Claim.</strong> Prolutex (<code>C2</code>, injected
+progesterone) is excluded from approach 4. It is in no pair, and the
+<code>estrogen_only</code> rule excludes it. A week of Prolutex with an
+oestrogen is therefore the reference level. Approach 3 reads the same
+week as <code>estrogen_progesterone_synthetic</code>. The output lists
+the categories that no approach 4 rule includes, then the level under
+approaches 3 to 5.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">four</span> <span class="op">&lt;-</span> <span class="va">pg</span><span class="op">[</span><span class="va">approach</span> <span class="op">==</span> <span class="st">"4"</span> <span class="op">&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">includes1</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">read4</span> <span class="op">&lt;-</span> <span class="fu">cat_order</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">four</span><span class="op">$</span><span class="va">includes1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">four</span><span class="op">$</span><span class="va">includes2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">with_c2</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Prolutex"</span>, <span class="fl">1</span>, <span class="fl">8</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Progynon"</span>, <span class="fl">1</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">legend</span><span class="op">$</span><span class="va">category</span>, <span class="va">read4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "A3" "A4" "A5" "A7" "C2" "G1" "H1"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>approach3 <span class="op">=</span> <span class="fl">3</span>, approach4 <span class="op">=</span> <span class="fl">4</span>, approach5 <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/toString.html" class="external-link">toString</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">with_c2</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="va">n</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="st">""</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                         approach3                         approach4 </span></span>
+<span><span class="co">#&gt; "estrogen_progesterone_synthetic"               "local_or_none_mht" </span></span>
+<span><span class="co">#&gt;                         approach5 </span></span>
+<span><span class="co">#&gt;               "local_or_none_mht"</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">setdiff</a></span><span class="op">(</span><span class="va">legend</span><span class="op">$</span><span class="va">category</span>, <span class="va">read4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A3"</span>, <span class="st">"A4"</span>, <span class="st">"A5"</span>, <span class="st">"A7"</span>, <span class="st">"C2"</span>, <span class="st">"G1"</span>, <span class="st">"H1"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="op">!</span><span class="st">"C2"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="va">expected_partners</span>,</span>
+<span>  <span class="st">"C2"</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="va">four</span><span class="op">[</span><span class="va">variable</span> <span class="op">==</span> <span class="st">"estrogen_only"</span>, <span class="va">ex_cols</span>, with <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">with_c2</span><span class="op">$</span><span class="va">C2</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">with_c2</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">4</span><span class="op">)</span> <span class="op">==</span> <span class="va">none</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">with_c2</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">5</span><span class="op">)</span> <span class="op">==</span> <span class="va">none</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">with_c2</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">3</span><span class="op">)</span> <span class="op">==</span> <span class="va">syn</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The <code>includes</code> cells of approach 4 name none of
-<code>A3</code>, <code>A4</code>, <code>A5</code>, <code>A7</code>,
-<code>C2</code>, <code>G1</code> or <code>H1</code>. <code>C2</code> is
-among the <code>doesnotinclude</code> cells of
-<code>estrogen_only</code>, so oestrogen with Prolutex is not
-<code>estrogen_only</code> either.</p>
 <p><strong>Claim.</strong> Approach 5 pools the routes and gives
 oestrogen with a levonorgestrel intrauterine system (<code>E1</code>)
-its own level. The chunk runs each product for weeks 1 to 8. A separate
-progestogen runs with Divigel, and a combination product or an oestrogen
-runs alone.</p>
+its own level. The chunk runs each product for weeks 1 to 8, and a
+separate progestogen together with Divigel.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">a5_cases</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/data.table/man/data.table.html" class="external-link">data.table</a></span><span class="op">(</span></span>
 <span>  produkt <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="st">"Progynon"</span>, <span class="st">"Activelle"</span>, <span class="st">"Estalis"</span>, <span class="st">"Femoston"</span>, <span class="st">"Femostonconti"</span>,</span>
@@ -977,31 +1002,29 @@ runs alone.</p>
 <span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> An intrauterine system dispensed during an
 oestrogen episode changes the level in the week of the dispensation, and
-creates no stop. The woman below takes Divigel for weeks 1 to 20 and
-collects Mirena in week 5.</p>
+creates no stop. The woman takes Divigel for weeks 1 to 20 and collects
+Mirena in week 5.</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iud_start</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Mirena"</span>, <span class="fl">5</span>, fddd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">episodes</span><span class="op">(</span><span class="va">iud_start</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     from    to weeks             level</span></span>
-<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;            &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:     1     4     4     estrogen_only</span></span>
-<span><span class="co">#&gt; 2:     5    20    16      estrogen_iud</span></span>
-<span><span class="co">#&gt; 3:    21    40    20 local_or_none_mht</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">iud_start</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks         level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;        &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     4     4 estrogen_only</span></span>
+<span><span class="co">#&gt; 2:     5    20    16  estrogen_iud</span></span>
+<span><span class="co">#&gt; 3:    21    40    20       exclude</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">iud_start</span><span class="op">$</span><span class="va">E1</span><span class="op">)</span>, <span class="fl">5</span><span class="op">:</span><span class="fl">40</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">iud_start</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estrogen_only"</span>, <span class="st">"estrogen_iud"</span>, <span class="va">none</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fl">16L</span>, <span class="fl">20L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">iud_start</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estrogen_only"</span>, <span class="st">"transdermal_estrogen_other_progestogen"</span>, <span class="va">none</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fl">16L</span>, <span class="fl">20L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">iud_start</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estrogen_only"</span>, <span class="st">"estrogen_iud"</span>, <span class="st">"exclude"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fl">16L</span>, <span class="fl">20L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>From week 5 the <code>estrogen_only</code> rule is unlit, because it
-excludes <code>E1</code>, and <code>estrogen_iud</code> is lit. The move
-is between two active levels, so the <code>single</code> variant keeps
-her. Her episode ends with the Divigel in week 20, after 20 weeks, so
-her later weeks are <code>exclude</code>.</p>
+<p>The <code>estrogen_only</code> rule excludes <code>E1</code>, so
+<code>estrogen_iud</code> replaces it from week 5. Both levels are
+active, so the <code>single</code> variant keeps her.</p>
 <p><strong>Claim.</strong> The intrauterine system counts for its full
-fixed duration, because the register shows no removal. The woman below
-collects one device in week 1 and takes Divigel for weeks 150 to 157.
-Mirena still lasts in week 150, and Jaydess does not.</p>
+fixed duration, because the register shows no removal. The woman
+collects one device in week 1 and takes Divigel for weeks 150 to
+157.</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">window</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Mirena <span class="op">=</span> <span class="st">"Mirena"</span>, Jaydess <span class="op">=</span> <span class="st">"Jaydess"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="va">p</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">150</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span>, <span class="fl">200L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">window</span>, <span class="kw">function</span><span class="op">(</span><span class="va">skel</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/toString.html" class="external-link">toString</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">skel</span>, <span class="fl">150</span><span class="op">:</span><span class="fl">157</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="st">""</span><span class="op">)</span></span>
@@ -1096,28 +1119,31 @@ weeks 1 to 8.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> Local treatment that continues after systemic
 treatment gives different answers under approaches 1 and 6. The woman
-below takes Divigel for weeks 1 to 10 and Vagifem for weeks 1 to 20.</p>
+takes Divigel for weeks 1 to 10 and Vagifem for weeks 1 to 20. Only
+approach 1 ends her episode in week 10.</p>
 <div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">to_local</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Vagifem"</span>, <span class="fl">1</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu">episodes</span><span class="op">(</span><span class="va">to_local</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;     from    to weeks                    level</span></span>
-<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                   &lt;char&gt;</span></span>
-<span><span class="co">#&gt; 1:     1    10    10             systemic_mht</span></span>
-<span><span class="co">#&gt; 2:    11    20    10                local_mht</span></span>
-<span><span class="co">#&gt; 3:    21    40    20 no_local_or_systemic_mht</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">to_local</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks        level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;       &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    10    10 systemic_mht</span></span>
+<span><span class="co">#&gt; 2:    11    20    10    local_mht</span></span>
+<span><span class="co">#&gt; 3:    21    40    20      exclude</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">to_local</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks        level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;       &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    10    10 systemic_mht</span></span>
+<span><span class="co">#&gt; 2:    11    40    30      exclude</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">to_local</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"systemic_mht"</span>, <span class="st">"local_mht"</span>, <span class="va">none6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="fl">10L</span>, <span class="fl">20L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">to_local</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"systemic_mht"</span>, <span class="st">"local_mht"</span>, <span class="st">"exclude"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="fl">10L</span>, <span class="fl">20L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">to_local</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"systemic_mht"</span>, <span class="st">"exclude"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="fl">30L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Under approach 6 she moves to <code>local_mht</code> in week 11, with
-no former-use week, and her episode runs 20 weeks. Under approach 1 her
-episode stops after week 10.</p>
 <p><strong>Claim.</strong> Weeks with none of the levels form the
 reference level: <code>local_or_none_mht</code> in approaches 1 to 5,
 and <code>no_local_or_systemic_mht</code> in approach 6. The function
 reads both from one map. A local episode bridges a gap as any other
-episode does. The woman below has a 3-week gap between two Vagifem
+episode does. The woman has a 3-week gap between two Vagifem
 supplies.</p>
 <div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">mht</span><span class="fu">:::</span><span class="va">reference_levels_v20261105</span></span>
@@ -1128,6 +1154,11 @@ supplies.</p>
 <span><span class="co">#&gt;                  approach5                  approach6 </span></span>
 <span><span class="co">#&gt;        "local_or_none_mht" "no_local_or_systemic_mht"</span></span>
 <span><span class="va">local_gap</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Vagifem"</span>, <span class="fl">1</span>, <span class="fl">8</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Vagifem"</span>, <span class="fl">12</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">local_gap</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                    level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                   &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    19    19                local_mht</span></span>
+<span><span class="co">#&gt; 2:    20    40    21 no_local_or_systemic_mht</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu">mht</span><span class="fu">:::</span><span class="va">reference_levels_v20261105</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">none</span>, <span class="fl">5L</span><span class="op">)</span>, <span class="va">none6</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">local_gap</span><span class="op">$</span><span class="va">A3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">12</span><span class="op">:</span><span class="fl">19</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1167,6 +1198,11 @@ Bridging works on the treatment variables, so the category column stays
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gap4</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">15</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">gap5</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">16</span>, <span class="fl">5</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">gap4</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks             level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;            &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    20    20      systemic_mht</span></span>
+<span><span class="co">#&gt; 2:    21    40    20 local_or_none_mht</span></span>
 <span><span class="fu">episodes</span><span class="op">(</span><span class="va">gap5</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     from    to weeks             level</span></span>
 <span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;            &lt;char&gt;</span></span>
@@ -1180,9 +1216,8 @@ Bridging works on the treatment variables, so the category column stays
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> When two levels are in force in one week, the
 week takes the level started most recently. The function judges this at
-ISO-week resolution. The woman below takes Progynon (<code>A2</code>)
-for 30 weeks and adds Divigel (<code>A1</code>) from week 11 for 20
-weeks.</p>
+ISO-week resolution. The woman takes Progynon (<code>A2</code>) for 30
+weeks and adds Divigel (<code>A1</code>) from week 11 for 20 weeks.</p>
 <div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">switched</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Progynon"</span>, <span class="fl">1</span>, <span class="fl">30</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">11</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">episodes</span><span class="op">(</span><span class="va">switched</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
@@ -1191,18 +1226,22 @@ weeks.</p>
 <span><span class="co">#&gt; 1:     1    10    10     peroral_estrogen</span></span>
 <span><span class="co">#&gt; 2:    11    30    20 transdermal_estrogen</span></span>
 <span><span class="co">#&gt; 3:    31    40    10    local_or_none_mht</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">switched</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks             level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;            &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    30    30     estrogen_only</span></span>
+<span><span class="co">#&gt; 2:    31    40    10 local_or_none_mht</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">switched</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">30</span><span class="op">]</span> <span class="op">==</span> <span class="st">"systemic_mht"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">switched</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">31</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"peroral_estrogen"</span>, <span class="st">"transdermal_estrogen"</span>, <span class="va">none</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="fl">20L</span>, <span class="fl">1L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">switched</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">30</span><span class="op">]</span> <span class="op">==</span> <span class="st">"estrogen_only"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Approach 2 reports <code>transdermal_estrogen</code>, the more recent
-start, from week 11. Approach 4 reads <code>estrogen_only</code>
-throughout, because it splits by route only for oestrogen with a
-progestogen.</p>
+<p>Approach 4 reads <code>estrogen_only</code> throughout, because it
+splits by route only for oestrogen with a progestogen.</p>
 <p><strong>Claim.</strong> An exclusion works the same way. The woman
-below takes Divigel for 20 weeks and Utrogestan 100 mg from week 9 for 8
-weeks.</p>
+takes Divigel for 20 weeks and Utrogestan 100 mg from week 9 for 8
+weeks. While <code>C1</code> lasts, <code>estrogen_only</code> is unlit,
+because its rule excludes <code>C1</code>.</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">with_c1</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Utrogestan"</span>, <span class="fl">9</span>, <span class="fl">8</span>, <span class="va">UTROGESTAN</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">episodes</span><span class="op">(</span><span class="va">with_c1</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
@@ -1215,14 +1254,11 @@ weeks.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">with_c1</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">21</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estrogen_only"</span>, <span class="st">"transdermal_estrogen_progesterone"</span>, <span class="st">"estrogen_only"</span>, <span class="va">none</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8L</span>, <span class="fl">8L</span>, <span class="fl">4L</span>, <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>While <code>C1</code> lasts, <code>estrogen_only</code> is unlit,
-because its rule excludes <code>C1</code>. When the progesterone ends,
-<code>estrogen_only</code> lights again.</p>
-<p><strong>Claim.</strong> The most recent start wins, and an earlier
-level returns when the later one ends. Approach 4 has no level for a
-week with both progestogen types and an oestrogen. The woman below takes
-Progynon and Provera (<code>C4</code>) for weeks 1 to 20, and adds
-Utrogestan 100 mg for weeks 5 to 12.</p>
+<p><strong>Claim.</strong> An earlier level returns when the later one
+ends. Approach 4 has no level for a week with both progestogen types and
+an oestrogen, so such a week lights two levels. The woman takes Progynon
+and Provera (<code>C4</code>) for weeks 1 to 20, and adds Utrogestan 100
+mg for weeks 5 to 12.</p>
 <div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">both</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Progynon"</span>, <span class="fl">1</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Provera"</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">20</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Utrogestan"</span>, <span class="fl">5</span>, <span class="fl">8</span>, <span class="va">UTROGESTAN</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">episodes</span><span class="op">(</span><span class="va">both</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
@@ -1239,17 +1275,25 @@ Utrogestan 100 mg for weeks 5 to 12.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">both</span>, <span class="fl">13</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span> <span class="op">==</span> <span class="st">"oral_estrogen_other_progestogen"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">level_in</span><span class="op">(</span><span class="va">both</span>, <span class="fl">21</span><span class="op">)</span> <span class="op">==</span> <span class="va">none</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Weeks 5 to 12 light both levels, and
-<code>oral_estrogen_progesterone</code> started later, so it is
-reported. She returns to <code>oral_estrogen_other_progestogen</code> in
-week 13.</p>
 <p><strong>Claim.</strong> No rule pairs a combination product with a
-separate progestogen. The woman below takes Femoston (<code>B11</code>)
-for weeks 1 to 12 and collects Provera alone in week 5, for weeks 5 to
-16. In the second case she also takes Progynon for weeks 5 to 16.</p>
+separate progestogen. The woman takes Femoston (<code>B11</code>) for
+weeks 1 to 12 and collects Provera alone in week 5, for weeks 5 to 16.
+In the second case she also takes Progynon for weeks 5 to 16, and the
+pair <code>A2 + C4</code> wins.</p>
 <div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">to_provera</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Femoston"</span>, <span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Provera"</span>, <span class="fl">5</span>, fddd <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">to_pair</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Femoston"</span>, <span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Progynon"</span>, <span class="fl">5</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Provera"</span>, <span class="fl">5</span>, fddd <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">to_provera</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                      level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                     &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    12    12 oral_estrogen_progesterone</span></span>
+<span><span class="co">#&gt; 2:    13    40    28          local_or_none_mht</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">to_pair</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                           level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                          &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     4     4      oral_estrogen_progesterone</span></span>
+<span><span class="co">#&gt; 2:     5    16    12 oral_estrogen_other_progestogen</span></span>
+<span><span class="co">#&gt; 3:    17    40    24               local_or_none_mht</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">to_provera</span><span class="op">$</span><span class="va">C4</span><span class="op">[</span><span class="fl">5</span><span class="op">:</span><span class="fl">16</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">to_provera</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span> <span class="op">==</span> <span class="st">"oral_estrogen_progesterone"</span><span class="op">)</span>,</span>
@@ -1258,14 +1302,19 @@ for weeks 1 to 12 and collects Provera alone in week 5, for weeks 5 to
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">to_pair</span>, <span class="fl">5</span><span class="op">:</span><span class="fl">16</span><span class="op">)</span> <span class="op">==</span> <span class="st">"oral_estrogen_other_progestogen"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">level_in</span><span class="op">(</span><span class="va">to_pair</span>, <span class="fl">17</span><span class="op">)</span> <span class="op">==</span> <span class="va">none</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>With Provera alone she is untreated from week 13. With Progynon as
-well, the pair <code>A2 + C4</code> starts in week 5 and wins.</p>
 <p><strong>Claim.</strong> An intrauterine system pairs with an
-oestrogen for its whole fixed duration. The woman below collects Mirena
-in week 1, and takes Divigel for weeks 200 to 207 and again for weeks
-245 to 252.</p>
+oestrogen for its whole fixed duration. The woman collects Mirena in
+week 1, and takes Divigel for weeks 200 to 207 and 245 to 252.</p>
 <div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mirena</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Mirena"</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">200</span>, <span class="fl">8</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">245</span>, <span class="fl">8</span><span class="op">)</span><span class="op">)</span>, <span class="fl">260L</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">mirena</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                                  level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                                 &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1   199   199                      local_or_none_mht</span></span>
+<span><span class="co">#&gt; 2:   200   207     8 transdermal_estrogen_other_progestogen</span></span>
+<span><span class="co">#&gt; 3:   208   244    37                      local_or_none_mht</span></span>
+<span><span class="co">#&gt; 4:   245   252     8                          estrogen_only</span></span>
+<span><span class="co">#&gt; 5:   253   260     8                      local_or_none_mht</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">mirena</span><span class="op">$</span><span class="va">E1</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">240</span><span class="op">]</span><span class="op">)</span>, <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/any.html" class="external-link">any</a></span><span class="op">(</span><span class="va">mirena</span><span class="op">$</span><span class="va">E1</span><span class="op">[</span><span class="fl">241</span><span class="op">:</span><span class="fl">260</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">mirena</span>, <span class="fl">200</span><span class="op">:</span><span class="fl">207</span><span class="op">)</span> <span class="op">==</span> <span class="st">"transdermal_estrogen_other_progestogen"</span><span class="op">)</span>,</span>
@@ -1274,11 +1323,16 @@ in week 1, and takes Divigel for weeks 200 to 207 and again for weeks
 <p><strong>Claim.</strong> Under approach 5, an oestrogen week with an
 intrauterine system and another progestogen lights two levels,
 <code>estrogen_iud</code> and <code>estrogen_other_progestogen</code>.
-The more recent start wins. The woman below collects Mirena and takes
-Divigel for weeks 1 to 20, and adds Provera in week 9 for weeks 9 to
-20.</p>
+The more recent start wins. The woman collects Mirena and takes Divigel
+for weeks 1 to 20, and adds Provera for weeks 9 to 20.</p>
 <div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iud_c4</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Mirena"</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">20</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Provera"</span>, <span class="fl">9</span>, fddd <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">iud_c4</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                      level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                     &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     8     8               estrogen_iud</span></span>
+<span><span class="co">#&gt; 2:     9    20    12 estrogen_other_progestogen</span></span>
+<span><span class="co">#&gt; 3:    21    40    20          local_or_none_mht</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">iud_c4</span><span class="op">$</span><span class="va">C4</span><span class="op">)</span>, <span class="fl">9</span><span class="op">:</span><span class="fl">20</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">iud_c4</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">5</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"estrogen_iud"</span>, <span class="st">"estrogen_other_progestogen"</span>, <span class="va">none</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8L</span>, <span class="fl">12L</span>, <span class="fl">20L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1293,6 +1347,8 @@ takes Progynon for weeks 1 to 30 and Divigel for weeks 1 to 20.</p>
 <span><span class="co"># from chunk methods-values</span></span>
 <span><span class="va">friday</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Progynon"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span><span class="op">[</span>, <span class="va">edatum</span> <span class="op">:=</span> <span class="va">monday</span> <span class="op">+</span> <span class="fl">4L</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">clashed</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Progynon"</span>, <span class="fl">1</span>, <span class="fl">30</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">20</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">friday</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span><span class="co">#&gt; [1] "clashingprescriptions"</span></span>
 <span><span class="fu">episodes</span><span class="op">(</span><span class="va">clashed</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     from    to weeks                 level</span></span>
 <span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                &lt;char&gt;</span></span>
@@ -1304,22 +1360,24 @@ takes Progynon for weeks 1 to 30 and Divigel for weeks 1 to 20.</p>
 <span>  <span class="va">clashed</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">31</span><span class="op">]</span> <span class="op">==</span> <span class="va">none</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">clashed</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">31</span><span class="op">]</span>, <span class="st">"exclude"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The overlap ends in week 20, and the clash lasts to week 30, the last
-treated week. A clash ended with the overlap would read her as a new
+<p>A clash ended with the overlap would read the second woman as a new
 user in week 21. Week 31 is an ordinary stop.</p>
 <p><strong>Claim.</strong> Under approach 4, a woman who starts an
 oestrogen with both progestogen types in one week clashes. The woman
-below starts Divigel, Utrogestan 100 mg and Provera on the same day,
-each for weeks 1 to 12.</p>
+starts Divigel, Utrogestan 100 mg and Provera on the same day, for weeks
+1 to 12.</p>
 <div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clash4</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Utrogestan"</span>, <span class="fl">1</span>, <span class="fl">12</span>, <span class="va">UTROGESTAN</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Provera"</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">12</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">clash4</span>, <span class="fu">ap</span><span class="op">(</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                 level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    12    12 clashingprescriptions</span></span>
+<span><span class="co">#&gt; 2:    13    40    28     local_or_none_mht</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu">level_in</span><span class="op">(</span><span class="va">clash4</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span><span class="op">)</span> <span class="op">==</span> <span class="st">"clashingprescriptions"</span><span class="op">)</span>, <span class="fu">level_in</span><span class="op">(</span><span class="va">clash4</span>, <span class="fl">13</span><span class="op">)</span> <span class="op">==</span> <span class="va">none</span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> A gap between two different levels is not
 bridged, so the approach decides whether a route switch ends an episode.
-The woman below takes Progynon and Provera for weeks 1 to 12. After a
-3-week gap she takes Divigel and Provera for weeks 16 to 40. Her three
-Provera dispensations carry <code>fddd</code> values of 12, 16 and 12,
-and cover weeks 1 to 12, 16 to 31 and 29 to 40.</p>
+The woman takes Progynon and Provera for weeks 1 to 12. After a 3-week
+gap she takes Divigel and Provera for weeks 16 to 40.</p>
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">route_gap</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
 <span>  <span class="fu">rx</span><span class="op">(</span><span class="st">"Progynon"</span>, <span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Provera"</span>, <span class="fl">1</span>, fddd <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>,</span>
@@ -1344,29 +1402,38 @@ and cover weeks 1 to 12, 16 to 31 and 29 to 40.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">route_gap</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">4</span>, <span class="st">"multiple"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">oral4</span>, <span class="st">"exclude"</span>, <span class="va">td4</span>, <span class="st">"exclude"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">12L</span>, <span class="fl">3L</span>, <span class="fl">25L</span>, <span class="fl">12L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>Approaches 3 and 5 put both routes in one level, so the bridge fills
-weeks 13 to 15. One episode runs from week 1 to week 40. Approaches 2
-and 4 give each route its own level, so weeks 13 to 15 are untreated.
-Her first episode ran 12 weeks, so those weeks are <code>exclude</code>.
-The function has no separate argument for this gap: the choice of
-approach decides it.</p>
+the gap. Approaches 2 and 4 give each route its own level, so the gap is
+untreated. It is <code>exclude</code>, because her first episode ran 12
+weeks. The function has no separate argument for this gap.</p>
 </div>
 <div class="section level2">
 <h2 id="former-use">6. Former use, restart and approach 3b<a class="anchor" aria-label="anchor" href="#former-use"></a>
 </h2>
 <p><strong>Claim.</strong> Under the three-year rule, the untreated
 weeks after an episode are former use if the episode lasted at least 156
-weeks, and <code>exclude</code> otherwise. Each woman below starts
+weeks, and <code>exclude</code> otherwise. Every week before her first
+treatment stays <code>local_or_none_mht</code>. Each woman starts
 Divigel in week 5, one for 155 weeks and one for 156.</p>
 <div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">short</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">5</span>, <span class="fl">155</span><span class="op">)</span>, <span class="fl">200L</span><span class="op">)</span></span>
 <span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">5</span>, <span class="fl">156</span><span class="op">)</span>, <span class="fl">200L</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">short</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks             level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;            &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     4     4 local_or_none_mht</span></span>
+<span><span class="co">#&gt; 2:     5   159   155      systemic_mht</span></span>
+<span><span class="co">#&gt; 3:   160   200    41           exclude</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">long</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks             level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;            &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     4     4 local_or_none_mht</span></span>
+<span><span class="co">#&gt; 2:     5   160   156      systemic_mht</span></span>
+<span><span class="co">#&gt; 3:   161   200    40        previous3y</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">short</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span> <span class="op">==</span> <span class="va">none</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">short</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">160</span><span class="op">:</span><span class="fl">200</span><span class="op">]</span> <span class="op">==</span> <span class="st">"exclude"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">long</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span><span class="op">[</span><span class="fl">161</span><span class="op">:</span><span class="fl">200</span><span class="op">]</span> <span class="op">==</span> <span class="st">"previous3y"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>Every week before her first treatment stays
-<code>local_or_none_mht</code>.</p>
 <p><strong>Claim.</strong> Under approach 6, both rules apply to an
 episode of local treatment as to any other episode. The chunk repeats
 the test with Vagifem. Approach 1 reads both women as untreated in every
@@ -1374,6 +1441,18 @@ week.</p>
 <div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">short_local</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Vagifem"</span>, <span class="fl">5</span>, <span class="fl">155</span><span class="op">)</span>, <span class="fl">200L</span><span class="op">)</span></span>
 <span><span class="va">long_local</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Vagifem"</span>, <span class="fl">5</span>, <span class="fl">156</span><span class="op">)</span>, <span class="fl">200L</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">short_local</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                    level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                   &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     4     4 no_local_or_systemic_mht</span></span>
+<span><span class="co">#&gt; 2:     5   159   155                local_mht</span></span>
+<span><span class="co">#&gt; 3:   160   200    41                  exclude</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">long_local</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks                    level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;                   &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1     4     4 no_local_or_systemic_mht</span></span>
+<span><span class="co">#&gt; 2:     5   160   156                local_mht</span></span>
+<span><span class="co">#&gt; 3:   161   200    40               previous3y</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">short_local</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">6</span>, <span class="st">"multiple"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">none6</span>, <span class="st">"local_mht"</span>, <span class="st">"exclude"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fl">155L</span>, <span class="fl">41L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">long_local</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">6</span>, <span class="st">"multiple"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">none6</span>, <span class="st">"local_mht"</span>, <span class="st">"previous3y"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4L</span>, <span class="fl">156L</span>, <span class="fl">40L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1384,11 +1463,10 @@ week.</p>
 weeks are former use after an episode of any length. The two rules
 decide differently only after an episode shorter than 156 weeks:
 <code>prev3y</code> gives <code>exclude</code> and <code>prevany</code>
-gives <code>previousany</code>. After a longer episode both keep the
+gives <code>previousany</code>. After any other episode both keep the
 weeks as former use, with the values <code>previous3y</code> and
 <code>previousany</code>. The chunk adds two women. One takes Divigel
-for 10 weeks from week 5. The other takes Divigel for weeks 1 to 10 and
-again for weeks 21 to 30.</p>
+for weeks 5 to 14, the other for weeks 1 to 10 and 21 to 30.</p>
 <div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ten</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">5</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fl">40L</span><span class="op">)</span></span>
 <span><span class="va">restart</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">21</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span>, <span class="fl">40L</span><span class="op">)</span></span>
@@ -1420,14 +1498,19 @@ again for weeks 21 to 30.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">restart</span><span class="op">[[</span><span class="fu">rd</span><span class="op">(</span><span class="fl">1</span>, <span class="st">"multiple"</span>, <span class="st">"prevany"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"systemic_mht"</span>, <span class="st">"previousany"</span>, <span class="st">"systemic_mht"</span>, <span class="st">"previousany"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">10L</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>In the single-episode variant, both rules exclude every week from the
-second initiation in week 21. In the multiple-episode variant she
-re-enters <code>systemic_mht</code> under both rules, and each rule
-applies to each episode.</p>
+second initiation. In the multiple-episode variant she re-enters
+<code>systemic_mht</code> under both rules, and each rule applies to
+each episode.</p>
 <p><strong>Claim.</strong> A move to injected oestrogen is a stop,
 because a week of <code>A7</code> alone is the reference level. The
-woman below takes Divigel for 10 weeks, then Neofollin for 10 weeks.</p>
+woman takes Divigel for 10 weeks, then Neofollin for 10 weeks.</p>
 <div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">to_a7</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Divigel"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Neofollin"</span>, <span class="fl">11</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">episodes</span><span class="op">(</span><span class="va">to_a7</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;     from    to weeks        level</span></span>
+<span><span class="co">#&gt;    &lt;int&gt; &lt;int&gt; &lt;int&gt;       &lt;char&gt;</span></span>
+<span><span class="co">#&gt; 1:     1    10    10 systemic_mht</span></span>
+<span><span class="co">#&gt; 2:    11    40    30      exclude</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="va">to_a7</span><span class="op">$</span><span class="va">A7</span><span class="op">[</span><span class="fl">11</span><span class="op">:</span><span class="fl">20</span><span class="op">]</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">to_a7</span><span class="op">[[</span><span class="fu">ap</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"systemic_mht"</span>, <span class="va">none</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">10L</span>, <span class="fl">30L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -1436,9 +1519,9 @@ woman below takes Divigel for 10 weeks, then Neofollin for 10 weeks.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p><strong>Claim.</strong> Approach 3b is approach 3 with the two
 <code>estrogen_progesterone</code> levels joined into one. A switch
-between the two creates no former-use week. The woman below takes
-Femoston (<code>B11</code>, the bioidentical level) for 10 weeks, then
-Cyclabil (<code>B12</code>, the synthetic level) for 10 weeks.</p>
+between the two creates no former-use week. The woman takes Femoston
+(<code>B11</code>, the bioidentical level) for 10 weeks, then Cyclabil
+(<code>B12</code>, the synthetic level) for 10 weeks.</p>
 <div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">switcher</span> <span class="op">&lt;-</span> <span class="fu">toy</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu">rx</span><span class="op">(</span><span class="st">"Femoston"</span>, <span class="fl">1</span>, <span class="fl">10</span><span class="op">)</span>, <span class="fu">rx</span><span class="op">(</span><span class="st">"Cyclabil"</span>, <span class="fl">11</span>, <span class="fl">10</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">episodes</span><span class="op">(</span><span class="va">switcher</span>, <span class="fu">rd</span><span class="op">(</span><span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>

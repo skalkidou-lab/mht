@@ -1,5 +1,22 @@
 # Changelog
 
+## mht 26.12.26
+
+No exported function, argument or output changed.
+
+- **[`vignette("lmed-v20261218-evidence")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218-evidence.md)
+  is shorter: 2,298 authored words, from 2,811.** Every claim, its
+  anchor and its assertion stay. The article prints more of its results,
+  so prose that repeated them is gone.
+- **Four results of that article gained an assertion.** A product
+  classified as not MHT raises no warning, a woman with two flagged
+  products is flagged in every week, Jadelle takes 240 weeks, and the
+  approach 4 `estrogen_only` rule excludes `C2`.
+- **`tests/testthat/test-lmed-v20261218-articles.R` is new.** It pins
+  the six sections, the links to them and the chunks of each claim, and
+  it runs each assertion. It reads the source tree, so it skips in an
+  installed package.
+
 ## mht 26.12.21
 
 No exported function, argument or output changed.

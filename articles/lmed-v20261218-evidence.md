@@ -8,28 +8,26 @@ gives the input, the measured result and the
 stops the build when the result changes.
 
 Every run here calls
-[`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md),
-mostly through the internal helper `mht:::lmed_toy_run_v20261218()`. The
-helper builds a skeleton of one woman, with weeks numbered from 1
-starting Monday 2020-01-06. Unless a section says otherwise, the runs
-leave the categories of the dispensed products out of
-`pre2dup_categories`. Their periods then follow the duration rule, and
-the weeks of each example are exact. The chunks read the PRE2DUP
-columns, `approachpre2dup<N>` and
+[`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
+through the internal helper `mht:::lmed_toy_run_v20261218()`. The helper
+builds a skeleton of one woman, with weeks numbered from 1 starting
+Monday 2020-01-06. Unless a section says otherwise, the runs leave the
+categories of the dispensed products out of `pre2dup_categories`. Their
+periods then follow the duration rule, and the weeks of each example are
+exact. The chunks read the PRE2DUP columns, `approachpre2dup<N>` and
 `rd_approachpre2dup<N>_<variant>_<rule>`, unless a section names another
 column.
 
-The package tests in `tests/testthat/test-lmed-v20261218-evidence.R`
-hold the other checks. These are agreement with older functions,
-malformed inputs and error messages, the synthetic fixture, and the
-exhaustive rule checks.
+The test file, `tests/testthat/test-lmed-v20261218-evidence.R`, holds
+the other checks: agreement with older functions, malformed inputs and
+error messages, the synthetic fixture, and the exhaustive rule checks.
 
 ## 1. Product lookup, categories and exclusion flags
 
 **Claim.** Each dispensation is classified by its product name, using
-the product table `product_table_20261105.xlsx`. The table has two
-sheets of products. The `G` sheet holds the ATC groups G02 and G03, and
-the `other` sheet holds every other ATC code.
+the product table `product_table_20261105.xlsx`. Its `G` sheet holds the
+ATC groups G02 and G03, and its `other` sheet holds every other ATC
+code.
 
 ``` r
 sheet_atc <- lapply(c(G = "G", other = "other"), function(s) readxl::read_excel(product_table, sheet = s, col_types = "text")$atc)
@@ -43,10 +41,9 @@ stopifnot(
 ```
 
 **Claim.** The function reduces a product name to its ASCII letters in
-lower case, and looks that key up on an exact match. `Estradot 25`,
-`Estradot®` and `Estradot` all become `estradot`. Extra letters do not
-match: `Estradot Matrix` has no row, and the function stops on it. The
-test file checks that error message.
+lower case, and looks that key up on an exact match. Extra letters do
+not match: `Estradot Matrix` has no row, and the function stops on it.
+The test file checks that error message.
 
 ``` r
 key_of(c("Estradot 25", "Estradot®", "Estradot", "Estradot Matrix"))
@@ -63,10 +60,10 @@ stopifnot(
 ```
 
 **Claim.** Each product is classified into one of the categories, or as
-not MHT. The table below counts the categories that hold a product, and
-the products classified `notmht`. Table 1 of
+not MHT. The 33 categories are the 32 grid categories that hold a
+product, plus Duavive (`G1`). Table 1 of
 [`vignette("lmed-v20261218")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218.md)
-lists the products of each category.
+lists the products.
 
 ``` r
 legend <- ptab[classification != "notmht",
@@ -85,24 +82,28 @@ ptab[, .(rows = .N), keyby = .(mht = classification != "notmht", sheet = fifelse
 stopifnot(nrow(legend) == 33L, !anyNA(legend$products))
 ```
 
-The 33 categories are the 32 grid categories that hold a product, plus
-Duavive (`G1`). The method of each is in “How periods of use are
-estimated” in
-[`vignette("lmed-v20261218")`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218.md).
-
 **Claim.** A product classified as not MHT contributes no exposure, and
 no warning names it. Every row of the `other` sheet is `notmht`, and no
 `other` row is flagged. The chunk runs one `notmht` product of the `G`
-sheet for 30 weeks, with Divigel for 10 weeks. The approach column
-equals that of Divigel alone.
+sheet for 30 weeks, with Divigel for 10 weeks.
 
 ``` r
 # from chunk notmht
 notmht_g <- ptab[classification == "notmht" & atc %like% "^G0[23]", unique(produkt_raw)]
 other <- ptab[!atc %like% "^G0[23]"]
-with_notmht <- toy(rbind(rx("Divigel", 1, 10), rx(notmht_g[1], 1, 30)))
+notmht_rx <- rbind(rx("Divigel", 1, 10), rx(notmht_g[1], 1, 30))
+warned <- character(0)
+with_notmht <- withCallingHandlers(
+  mht:::lmed_toy_run_v20261218(notmht_rx, 40L, setdiff(rec, "A1")),
+  warning = function(w) warned <<- c(warned, conditionMessage(w))
+)
+episodes(with_notmht, ap(1))
+#>     from    to weeks             level
+#>    <int> <int> <int>            <char>
+#> 1:     1    10    10      systemic_mht
+#> 2:    11    40    30 local_or_none_mht
 stopifnot(
-  length(notmht_g) > 0L,
+  length(notmht_g) > 0L, length(warned) == 0L,
   all(other$classification == "notmht"), all(other$exclude_entire_person == "FALSE"),
   identical(with_notmht[[ap(1)]], toy(rx("Divigel", 1, 10))[[ap(1)]])
 )
@@ -146,10 +147,9 @@ after follow-up, also flags every observed week. Where one woman holds
 products flagged for different reasons, `ri_mht_excluded_reason` joins
 the reasons in sorted order. The function removes nobody.
 
-The chunk runs three women. The first holds Neofollin and Prolutex,
-which the table flags for different reasons. The second holds one
-Neofollin dispensation with no date and no quantity. The third holds one
-Neofollin dispensation in week 100, after her 40 observed weeks.
+The first woman holds Neofollin and Prolutex. The second holds Neofollin
+with no date and no quantity. The third holds Neofollin in week 100,
+after her 40 observed weeks.
 
 ``` r
 reason_of <- function(p) ptab[produkt_clean == key_of(p), unique(exclusion_reason)]
@@ -158,17 +158,24 @@ undated <- toy(rx("Neofollin", NA, 0, fddd = NA_real_))
 late <- toy(rx("Neofollin", 100, 4))
 unique(two$ri_mht_excluded_reason)
 #> [1] "possible gender-affirming therapy; possible gender-affirming therapy or IVF"
+sapply(list(first = two, second = undated, third = late), function(skel) {
+  c(weeks = nrow(skel), flagged_weeks = sum(skel$ri_mht_excluded_product), A7_weeks = sum(skel$A7))
+})
+#>               first second third
+#> weeks            40     40    40
+#> flagged_weeks    40     40    40
+#> A7_weeks          4      0     0
 stopifnot(
   identical(unique(two$ri_mht_excluded_reason), paste(sort(c(reason_of("Neofollin"), reason_of("Prolutex"))), collapse = "; ")),
+  all(two$ri_mht_excluded_product),
   all(undated$ri_mht_excluded_product), !any(undated$A7),
   all(late$ri_mht_excluded_product), !any(late$A7),
   nrow(late) == 40L
 )
 ```
 
-The third woman has no `A7` week in follow-up, and she is flagged in all
-40 weeks. The study defines the window of ascertainment through the
-dispensations it passes.
+The study defines the window of ascertainment through the dispensations
+it passes.
 
 ## 2. PRE2DUP routing, design coverage and licence dispensings
 
@@ -198,8 +205,8 @@ stopifnot(
 [`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md)
 writes the PRE2DUP columns: `approachpre2dup1` to `approachpre2dup6`,
 and 28 `rd_approachpre2dup*` columns. The categories in
-`pre2dup_categories` take their weeks from PRE2DUP. The woman below has
-a Vagifem pack every 8 weeks, with `A3` in `pre2dup_categories`. PRE2DUP
+`pre2dup_categories` take their weeks from PRE2DUP. The woman has a
+Vagifem pack every 8 weeks, with `A3` in `pre2dup_categories`. PRE2DUP
 gives `local_mht` to weeks that the duration rule leaves untreated.
 
 ``` r
@@ -227,10 +234,10 @@ stopifnot(
 ```
 
 **Claim.** PRE2DUP and the duration rule give different consequences for
-the progestogens of the recommended set. Each woman below takes Divigel
-for 60 weeks with one progestogen dispensation, under the recommended
-set. The chunk compares `approach3`, the duration-rule column of the
-same run, with `approachpre2dup3`.
+the progestogens of the recommended set. Each woman takes Divigel for 60
+weeks with one progestogen dispensation, under the recommended set. The
+chunk compares `approach3`, the duration-rule column of the same run,
+with `approachpre2dup3`.
 
 - One vaginal Utrogestan 200 mg dispensation of 100 DDD (`C1`).
 - One Provera dispensation of 8 DDD (`C4`). The whole-months rule of the
@@ -271,19 +278,15 @@ stopifnot(
 )
 ```
 
-PRE2DUP shortens Utrogestan from 32 weeks to 9. It gives Provera 5
-weeks, where the duration rule gives none.
-
 **Claim.** PRE2DUP takes package parameters from the approved design
 file `rxpre2dup_design_20261218.xlsx`. A package with no row in it takes
 the general PRE2DUP parameters for ATC `G03`. mht passes no global
 parameter, so `days_covered` and `global_hosp_max` keep the defaults of
 `swereg`.
 
-The attribute `pre2dup_coverage` of the Utrogestan run above gives, per
-PRE2DUP group, the share of dispensations that match a design row.
-Divigel 1 mg gel has no design row, so its share is 0. The Utrogestan
-pack has one, so its share is 1.
+The attribute `pre2dup_coverage`, printed above, gives the share of
+dispensations in each PRE2DUP group that match a design row. The
+Utrogestan pack has a design row, and Divigel 1 mg gel has none.
 
 ``` r
 # from chunk pre2dup-methods-values
@@ -309,9 +312,10 @@ product family, and all 6 are in the recommended set.
 
 **Claim.** In the PRE2DUP categories, a licence dispensation of oral 100
 mg progesterone counts as one licence unit, whatever its number of
-packs. The duration rule drops it. The woman below takes Divigel every
-28 days from 2020-01-06, 21 dispensations of 28 DDD. She has one licence
-dispensation of Utrogest on 2020-06-01, under the recommended set.
+packs. The duration rule drops it. The woman takes Divigel every 28
+days, 21 dispensations of 28 DDD. She has one licence dispensation of
+Utrogest on 2020-06-01, under the recommended set. The output counts her
+weeks of `estrogen_progesterone_bioidentical`.
 
 ``` r
 licence_woman <- function(antal) {
@@ -327,6 +331,12 @@ licence_woman <- function(antal) {
 }
 one_pack <- licence_woman(1)
 three_packs <- licence_woman(3)
+sapply(list(one_pack = one_pack, three_packs = three_packs), function(skel) {
+  c(approach3 = sum(skel$approach3 == bio), approachpre2dup3 = sum(skel$approachpre2dup3 == bio))
+})
+#>                  one_pack three_packs
+#> approach3               0           0
+#> approachpre2dup3       14          14
 one_pack[approachpre2dup3 == bio, range(isoyearweek)]
 #> [1] "2020-23" "2020-36"
 stopifnot(
@@ -336,10 +346,7 @@ stopifnot(
 )
 ```
 
-`approach3` gives her no week of `estrogen_progesterone_bioidentical`.
-`approachpre2dup3` gives her 14 such weeks, ISO weeks 2020-23 to
-2020-36. Three packs give the weeks of one pack. The test file checks
-the licence table against the design.
+The test file checks the licence table against the design.
 
 ## 3. Durations and ISO-week boundaries
 
@@ -349,8 +356,9 @@ covers at least one of its days. Overlapping intervals of one category
 are combined, and supply left at a refill is not carried forward.
 
 The chunk gives one day of Divigel on a Sunday, then two days from that
-Sunday. It refills a 10-week supply in week 9 for 4 weeks. It also
-dispenses a 10-week supply 4 weeks before the skeleton starts.
+Sunday. It refills a 10-week supply in week 9 for 4 weeks. A 10-week
+supply dispensed 4 weeks before the skeleton starts reads as starting in
+week 1.
 
 ``` r
 on_sunday <- function(fddd) rx("Divigel", 1, fddd = fddd)[, edatum := monday + 6L][]
@@ -358,6 +366,30 @@ one_day <- toy(on_sunday(1))
 two_days <- toy(on_sunday(2))
 refill <- toy(rbind(rx("Divigel", 1, 10), rx("Divigel", 9, 4)))
 early <- toy(rx("Divigel", -3, 10))
+lapply(list(one_day = one_day, two_days = two_days, refill = refill, early = early), episodes, col = "A1")
+#> $one_day
+#>     from    to weeks  level
+#>    <int> <int> <int> <lgcl>
+#> 1:     1     1     1   TRUE
+#> 2:     2    40    39  FALSE
+#> 
+#> $two_days
+#>     from    to weeks  level
+#>    <int> <int> <int> <lgcl>
+#> 1:     1     2     2   TRUE
+#> 2:     3    40    38  FALSE
+#> 
+#> $refill
+#>     from    to weeks  level
+#>    <int> <int> <int> <lgcl>
+#> 1:     1    12    12   TRUE
+#> 2:    13    40    28  FALSE
+#> 
+#> $early
+#>     from    to weeks  level
+#>    <int> <int> <int> <lgcl>
+#> 1:     1     6     6   TRUE
+#> 2:     7    40    34  FALSE
 stopifnot(
   identical(which(one_day$A1), 1L),
   identical(which(two_days$A1), 1:2),
@@ -366,10 +398,6 @@ stopifnot(
   identical(early[[ap(1)]][1:7], rep(c("systemic_mht", none), c(6L, 1L)))
 )
 ```
-
-One day on a Sunday marks one week, and two days mark two. The refill
-gives weeks 1 to 12, the union of the two intervals. The early supply
-covers weeks 1 to 6, and its episode reads as starting in week 1.
 
 **Claim.** The levonorgestrel intrauterine systems (`E1`) and the
 implant Jadelle (`D3`) take fixed durations from the codebook’s
@@ -393,12 +421,14 @@ knitr::kable(groups[!is.na(FDDD), .(Preparatnamn, Subgrupp, FDDD)])
 stopifnot(nrow(groups[!is.na(FDDD)]) == 6L, groups[Preparatnamn == "Jadelle", FDDD] == "1680")
 ```
 
-1680 days is 240 weeks, and 1008 days is 144 weeks. The chunk dispenses
-each `E1` product once, with `fddd = 1`, and counts the weeks of its
-`E1` column.
+The next chunk dispenses each product once, with `fddd = 1`, and counts
+its weeks.
 
 ``` r
 iud <- ptab[classification == "E1", unique(produkt_raw)]
+jadelle_weeks <- sum(toy(rx("Jadelle", 1, fddd = 1), 250L)$D3)
+jadelle_weeks
+#> [1] 240
 iud_days <- groups[Preparatnamn %in% iud, .(produkt = Preparatnamn, days = as.numeric(FDDD))]
 iud_days[, weeks := vapply(produkt, function(p) sum(toy(rx(p, 1, fddd = 1), 250L)$E1), integer(1))]
 iud_days
@@ -410,6 +440,7 @@ iud_days
 #> 4: Levosertone  1680   240
 #> 5:      Mirena  1680   240
 stopifnot(
+  jadelle_weeks == 1680 / 7,
   setequal(iud_days$produkt, iud),
   all(iud_days$weeks == iud_days$days / 7),
   identical(iud_days[days == 1008, produkt], "Jaydess"),
@@ -452,8 +483,8 @@ knitr::kable(groups[
 | Gestapuran | C4 | 4 | 3 | NA | NA |
 | Duphaston | C5 | 12 | 1 | NA | NA |
 
-The chunk below runs one dispensation per case and counts the weeks of
-its category column.
+The next chunk counts the weeks of one dispensation per case. Divigel
+has no whole-months rule. `Utrogest` takes the Utrogestan rules.
 
 ``` r
 month_cases <- data.table(
@@ -479,12 +510,8 @@ month_cases
 stopifnot(identical(month_cases$weeks, c(13L, 28L, 28L, 0L, 4L, 8L, 4L, 240L)))
 ```
 
-Divigel has no rule, and its 90 days cover 13 ISO weeks. Cerazette and
-Provera at 28 days of supply reach seven months, 28 weeks. Provera at 8
-days reaches two months, under the three it needs, so it gets no period
-of use. Utrogestan 100 mg needs 28 days per month and gets one month.
-Utrogestan 200 mg takes the other rule and gets two. `Utrogest` takes
-the Utrogestan rules. The test file checks the drop warning.
+Provera at 8 days reaches two months, under the three it needs. The test
+file checks the drop warning.
 
 ## 4. Approach rules and their exceptions
 
@@ -511,7 +538,7 @@ stopifnot(
 ```
 
 **Claim.** Three grid categories, `A7`, `D4` and `H1`, are read by no
-rule. They never change exposure. `G1` has no grid column.
+rule. They never change exposure.
 
 ``` r
 categories <- grep("^[A-I][0-9]+$", names(toy(rx("Divigel", 1, 2), 2L)), value = TRUE)
@@ -522,10 +549,8 @@ stopifnot(length(categories) == 33L, identical(setdiff(categories, read), c("A7"
 
 **Claim.** A progestogen counts as MHT only in a week with an oral or
 transdermal oestrogen. Approach 4 pairs an oestrogen with a progesterone
-partner (`C1`, `C5`) or another partner. Prolutex (`C2`, injected
-progesterone) is in no approach 4 pair. The chunk derives the partner
-categories from the approach 4 pair rules. It dispenses one product of
-each partner category alone, then with Progynon (`A2`), and shows the
+partner (`C1`, `C5`) or another partner. The chunk dispenses one product
+of each partner category alone, then with Progynon (`A2`), and shows the
 level in weeks 1 to 8.
 
 ``` r
@@ -575,13 +600,12 @@ stopifnot(
 )
 ```
 
-Each partner alone gives the reference level. With Progynon, `C1` and
-`C5` give `oral_estrogen_progesterone`, and every other partner gives
-`oral_estrogen_other_progestogen`.
-
-**Claim.** `C2` is excluded from approach 4. Prolutex with an oestrogen
-lights no approach 4 level, so the week is the reference level. Approach
-3 reads the same week as `estrogen_progesterone_synthetic`.
+**Claim.** Prolutex (`C2`, injected progesterone) is excluded from
+approach 4. It is in no pair, and the `estrogen_only` rule excludes it.
+A week of Prolutex with an oestrogen is therefore the reference level.
+Approach 3 reads the same week as `estrogen_progesterone_synthetic`. The
+output lists the categories that no approach 4 rule includes, then the
+level under approaches 3 to 5.
 
 ``` r
 four <- pg[approach == "4" & !is.na(includes1)]
@@ -589,9 +613,15 @@ read4 <- cat_order(c(four$includes1, na.omit(four$includes2)))
 with_c2 <- toy(rbind(rx("Prolutex", 1, 8), rx("Progynon", 1, 8)))
 setdiff(legend$category, read4)
 #> [1] "A3" "A4" "A5" "A7" "C2" "G1" "H1"
+vapply(c(approach3 = 3, approach4 = 4, approach5 = 5), function(n) toString(unique(level_in(with_c2, 1:8, n))), "")
+#>                         approach3                         approach4 
+#> "estrogen_progesterone_synthetic"               "local_or_none_mht" 
+#>                         approach5 
+#>               "local_or_none_mht"
 stopifnot(
   identical(setdiff(legend$category, read4), c("A3", "A4", "A5", "A7", "C2", "G1", "H1")),
   !"C2" %in% expected_partners,
+  "C2" %in% unlist(four[variable == "estrogen_only", ex_cols, with = FALSE]),
   all(with_c2$C2[1:8]),
   all(level_in(with_c2, 1:8, 4) == none),
   all(level_in(with_c2, 1:8, 5) == none),
@@ -599,15 +629,10 @@ stopifnot(
 )
 ```
 
-The `includes` cells of approach 4 name none of `A3`, `A4`, `A5`, `A7`,
-`C2`, `G1` or `H1`. `C2` is among the `doesnotinclude` cells of
-`estrogen_only`, so oestrogen with Prolutex is not `estrogen_only`
-either.
-
 **Claim.** Approach 5 pools the routes and gives oestrogen with a
 levonorgestrel intrauterine system (`E1`) its own level. The chunk runs
-each product for weeks 1 to 8. A separate progestogen runs with Divigel,
-and a combination product or an oestrogen runs alone.
+each product for weeks 1 to 8, and a separate progestogen together with
+Divigel.
 
 ``` r
 a5_cases <- data.table(
@@ -652,17 +677,16 @@ stopifnot(identical(a5_levels$approach5, rep(
 
 **Claim.** An intrauterine system dispensed during an oestrogen episode
 changes the level in the week of the dispensation, and creates no stop.
-The woman below takes Divigel for weeks 1 to 20 and collects Mirena in
-week 5.
+The woman takes Divigel for weeks 1 to 20 and collects Mirena in week 5.
 
 ``` r
 iud_start <- toy(rbind(rx("Divigel", 1, 20), rx("Mirena", 5, fddd = 1)))
-episodes(iud_start, ap(5))
-#>     from    to weeks             level
-#>    <int> <int> <int>            <char>
-#> 1:     1     4     4     estrogen_only
-#> 2:     5    20    16      estrogen_iud
-#> 3:    21    40    20 local_or_none_mht
+episodes(iud_start, rd(5))
+#>     from    to weeks         level
+#>    <int> <int> <int>        <char>
+#> 1:     1     4     4 estrogen_only
+#> 2:     5    20    16  estrogen_iud
+#> 3:    21    40    20       exclude
 stopifnot(
   identical(which(iud_start$E1), 5:40),
   identical(iud_start[[ap(5)]], rep(c("estrogen_only", "estrogen_iud", none), c(4L, 16L, 20L))),
@@ -671,15 +695,12 @@ stopifnot(
 )
 ```
 
-From week 5 the `estrogen_only` rule is unlit, because it excludes `E1`,
-and `estrogen_iud` is lit. The move is between two active levels, so the
-`single` variant keeps her. Her episode ends with the Divigel in week
-20, after 20 weeks, so her later weeks are `exclude`.
+The `estrogen_only` rule excludes `E1`, so `estrogen_iud` replaces it
+from week 5. Both levels are active, so the `single` variant keeps her.
 
 **Claim.** The intrauterine system counts for its full fixed duration,
-because the register shows no removal. The woman below collects one
-device in week 1 and takes Divigel for weeks 150 to 157. Mirena still
-lasts in week 150, and Jaydess does not.
+because the register shows no removal. The woman collects one device in
+week 1 and takes Divigel for weeks 150 to 157.
 
 ``` r
 window <- lapply(c(Mirena = "Mirena", Jaydess = "Jaydess"), function(p) toy(rbind(rx(p, 1, fddd = 1), rx("Divigel", 150, 8)), 200L))
@@ -735,17 +756,23 @@ stopifnot(
 ```
 
 **Claim.** Local treatment that continues after systemic treatment gives
-different answers under approaches 1 and 6. The woman below takes
-Divigel for weeks 1 to 10 and Vagifem for weeks 1 to 20.
+different answers under approaches 1 and 6. The woman takes Divigel for
+weeks 1 to 10 and Vagifem for weeks 1 to 20. Only approach 1 ends her
+episode in week 10.
 
 ``` r
 to_local <- toy(rbind(rx("Divigel", 1, 10), rx("Vagifem", 1, 20)))
-episodes(to_local, ap(6))
-#>     from    to weeks                    level
-#>    <int> <int> <int>                   <char>
-#> 1:     1    10    10             systemic_mht
-#> 2:    11    20    10                local_mht
-#> 3:    21    40    20 no_local_or_systemic_mht
+episodes(to_local, rd(6))
+#>     from    to weeks        level
+#>    <int> <int> <int>       <char>
+#> 1:     1    10    10 systemic_mht
+#> 2:    11    20    10    local_mht
+#> 3:    21    40    20      exclude
+episodes(to_local, rd(1))
+#>     from    to weeks        level
+#>    <int> <int> <int>       <char>
+#> 1:     1    10    10 systemic_mht
+#> 2:    11    40    30      exclude
 stopifnot(
   identical(to_local[[ap(6)]], rep(c("systemic_mht", "local_mht", none6), c(10L, 10L, 20L))),
   identical(to_local[[rd(6)]], rep(c("systemic_mht", "local_mht", "exclude"), c(10L, 10L, 20L))),
@@ -753,15 +780,11 @@ stopifnot(
 )
 ```
 
-Under approach 6 she moves to `local_mht` in week 11, with no former-use
-week, and her episode runs 20 weeks. Under approach 1 her episode stops
-after week 10.
-
 **Claim.** Weeks with none of the levels form the reference level:
 `local_or_none_mht` in approaches 1 to 5, and `no_local_or_systemic_mht`
 in approach 6. The function reads both from one map. A local episode
-bridges a gap as any other episode does. The woman below has a 3-week
-gap between two Vagifem supplies.
+bridges a gap as any other episode does. The woman has a 3-week gap
+between two Vagifem supplies.
 
 ``` r
 mht:::reference_levels_v20261105
@@ -772,6 +795,11 @@ mht:::reference_levels_v20261105
 #>                  approach5                  approach6 
 #>        "local_or_none_mht" "no_local_or_systemic_mht"
 local_gap <- toy(rbind(rx("Vagifem", 1, 8), rx("Vagifem", 12, 8)))
+episodes(local_gap, ap(6))
+#>     from    to weeks                    level
+#>    <int> <int> <int>                   <char>
+#> 1:     1    19    19                local_mht
+#> 2:    20    40    21 no_local_or_systemic_mht
 stopifnot(
   identical(unname(mht:::reference_levels_v20261105), c(rep(none, 5L), none6)),
   identical(which(local_gap$A3), c(1:8, 12:19)),
@@ -815,6 +843,11 @@ bridged gap.
 ``` r
 gap4 <- toy(rbind(rx("Divigel", 1, 10), rx("Divigel", 15, 6)))
 gap5 <- toy(rbind(rx("Divigel", 1, 10), rx("Divigel", 16, 5)))
+episodes(gap4, ap(1))
+#>     from    to weeks             level
+#>    <int> <int> <int>            <char>
+#> 1:     1    20    20      systemic_mht
+#> 2:    21    40    20 local_or_none_mht
 episodes(gap5, ap(1))
 #>     from    to weeks             level
 #>    <int> <int> <int>            <char>
@@ -830,7 +863,7 @@ stopifnot(
 
 **Claim.** When two levels are in force in one week, the week takes the
 level started most recently. The function judges this at ISO-week
-resolution. The woman below takes Progynon (`A2`) for 30 weeks and adds
+resolution. The woman takes Progynon (`A2`) for 30 weeks and adds
 Divigel (`A1`) from week 11 for 20 weeks.
 
 ``` r
@@ -841,6 +874,11 @@ episodes(switched, ap(2))
 #> 1:     1    10    10     peroral_estrogen
 #> 2:    11    30    20 transdermal_estrogen
 #> 3:    31    40    10    local_or_none_mht
+episodes(switched, ap(4))
+#>     from    to weeks             level
+#>    <int> <int> <int>            <char>
+#> 1:     1    30    30     estrogen_only
+#> 2:    31    40    10 local_or_none_mht
 stopifnot(
   all(switched[[ap(1)]][1:30] == "systemic_mht"),
   identical(switched[[ap(2)]][1:31], rep(c("peroral_estrogen", "transdermal_estrogen", none), c(10L, 20L, 1L))),
@@ -848,12 +886,12 @@ stopifnot(
 )
 ```
 
-Approach 2 reports `transdermal_estrogen`, the more recent start, from
-week 11. Approach 4 reads `estrogen_only` throughout, because it splits
-by route only for oestrogen with a progestogen.
+Approach 4 reads `estrogen_only` throughout, because it splits by route
+only for oestrogen with a progestogen.
 
-**Claim.** An exclusion works the same way. The woman below takes
-Divigel for 20 weeks and Utrogestan 100 mg from week 9 for 8 weeks.
+**Claim.** An exclusion works the same way. The woman takes Divigel for
+20 weeks and Utrogestan 100 mg from week 9 for 8 weeks. While `C1`
+lasts, `estrogen_only` is unlit, because its rule excludes `C1`.
 
 ``` r
 with_c1 <- toy(rbind(rx("Divigel", 1, 20), rx("Utrogestan", 9, 8, UTROGESTAN)))
@@ -869,14 +907,10 @@ stopifnot(identical(with_c1[[ap(4)]][1:21], rep(
 )))
 ```
 
-While `C1` lasts, `estrogen_only` is unlit, because its rule excludes
-`C1`. When the progesterone ends, `estrogen_only` lights again.
-
-**Claim.** The most recent start wins, and an earlier level returns when
-the later one ends. Approach 4 has no level for a week with both
-progestogen types and an oestrogen. The woman below takes Progynon and
-Provera (`C4`) for weeks 1 to 20, and adds Utrogestan 100 mg for weeks 5
-to 12.
+**Claim.** An earlier level returns when the later one ends. Approach 4
+has no level for a week with both progestogen types and an oestrogen, so
+such a week lights two levels. The woman takes Progynon and Provera
+(`C4`) for weeks 1 to 20, and adds Utrogestan 100 mg for weeks 5 to 12.
 
 ``` r
 both <- toy(rbind(rx("Progynon", 1, 20), rx("Provera", 1, fddd = 20), rx("Utrogestan", 5, 8, UTROGESTAN)))
@@ -896,18 +930,25 @@ stopifnot(
 )
 ```
 
-Weeks 5 to 12 light both levels, and `oral_estrogen_progesterone`
-started later, so it is reported. She returns to
-`oral_estrogen_other_progestogen` in week 13.
-
 **Claim.** No rule pairs a combination product with a separate
-progestogen. The woman below takes Femoston (`B11`) for weeks 1 to 12
-and collects Provera alone in week 5, for weeks 5 to 16. In the second
-case she also takes Progynon for weeks 5 to 16.
+progestogen. The woman takes Femoston (`B11`) for weeks 1 to 12 and
+collects Provera alone in week 5, for weeks 5 to 16. In the second case
+she also takes Progynon for weeks 5 to 16, and the pair `A2 + C4` wins.
 
 ``` r
 to_provera <- toy(rbind(rx("Femoston", 1, 12), rx("Provera", 5, fddd = 12)))
 to_pair <- toy(rbind(rx("Femoston", 1, 12), rx("Progynon", 5, 12), rx("Provera", 5, fddd = 12)))
+episodes(to_provera, ap(4))
+#>     from    to weeks                      level
+#>    <int> <int> <int>                     <char>
+#> 1:     1    12    12 oral_estrogen_progesterone
+#> 2:    13    40    28          local_or_none_mht
+episodes(to_pair, ap(4))
+#>     from    to weeks                           level
+#>    <int> <int> <int>                          <char>
+#> 1:     1     4     4      oral_estrogen_progesterone
+#> 2:     5    16    12 oral_estrogen_other_progestogen
+#> 3:    17    40    24               local_or_none_mht
 stopifnot(
   all(to_provera$C4[5:16]),
   all(level_in(to_provera, 1:12) == "oral_estrogen_progesterone"),
@@ -918,15 +959,20 @@ stopifnot(
 )
 ```
 
-With Provera alone she is untreated from week 13. With Progynon as well,
-the pair `A2 + C4` starts in week 5 and wins.
-
 **Claim.** An intrauterine system pairs with an oestrogen for its whole
-fixed duration. The woman below collects Mirena in week 1, and takes
-Divigel for weeks 200 to 207 and again for weeks 245 to 252.
+fixed duration. The woman collects Mirena in week 1, and takes Divigel
+for weeks 200 to 207 and 245 to 252.
 
 ``` r
 mirena <- toy(rbind(rx("Mirena", 1, fddd = 1), rx("Divigel", 200, 8), rx("Divigel", 245, 8)), 260L)
+episodes(mirena, ap(4))
+#>     from    to weeks                                  level
+#>    <int> <int> <int>                                 <char>
+#> 1:     1   199   199                      local_or_none_mht
+#> 2:   200   207     8 transdermal_estrogen_other_progestogen
+#> 3:   208   244    37                      local_or_none_mht
+#> 4:   245   252     8                          estrogen_only
+#> 5:   253   260     8                      local_or_none_mht
 stopifnot(
   all(mirena$E1[1:240]), !any(mirena$E1[241:260]),
   all(level_in(mirena, 200:207) == "transdermal_estrogen_other_progestogen"),
@@ -937,11 +983,17 @@ stopifnot(
 **Claim.** Under approach 5, an oestrogen week with an intrauterine
 system and another progestogen lights two levels, `estrogen_iud` and
 `estrogen_other_progestogen`. The more recent start wins. The woman
-below collects Mirena and takes Divigel for weeks 1 to 20, and adds
-Provera in week 9 for weeks 9 to 20.
+collects Mirena and takes Divigel for weeks 1 to 20, and adds Provera
+for weeks 9 to 20.
 
 ``` r
 iud_c4 <- toy(rbind(rx("Mirena", 1, fddd = 1), rx("Divigel", 1, 20), rx("Provera", 9, fddd = 12)))
+episodes(iud_c4, ap(5))
+#>     from    to weeks                      level
+#>    <int> <int> <int>                     <char>
+#> 1:     1     8     8               estrogen_iud
+#> 2:     9    20    12 estrogen_other_progestogen
+#> 3:    21    40    20          local_or_none_mht
 stopifnot(
   identical(which(iud_c4$C4), 9:20),
   identical(iud_c4[[ap(5)]], rep(c("estrogen_iud", "estrogen_other_progestogen", none), c(8L, 12L, 20L)))
@@ -959,6 +1011,8 @@ for weeks 1 to 30 and Divigel for weeks 1 to 20.
 # from chunk methods-values
 friday <- toy(rbind(rx("Progynon", 1, 10), rx("Divigel", 1, 10)[, edatum := monday + 4L]))
 clashed <- toy(rbind(rx("Progynon", 1, 30), rx("Divigel", 1, 20)))
+friday[[ap(2)]][1]
+#> [1] "clashingprescriptions"
 episodes(clashed, ap(2))
 #>     from    to weeks                 level
 #>    <int> <int> <int>                <char>
@@ -972,25 +1026,27 @@ stopifnot(
 )
 ```
 
-The overlap ends in week 20, and the clash lasts to week 30, the last
-treated week. A clash ended with the overlap would read her as a new
-user in week 21. Week 31 is an ordinary stop.
+A clash ended with the overlap would read the second woman as a new user
+in week 21. Week 31 is an ordinary stop.
 
 **Claim.** Under approach 4, a woman who starts an oestrogen with both
-progestogen types in one week clashes. The woman below starts Divigel,
-Utrogestan 100 mg and Provera on the same day, each for weeks 1 to 12.
+progestogen types in one week clashes. The woman starts Divigel,
+Utrogestan 100 mg and Provera on the same day, for weeks 1 to 12.
 
 ``` r
 clash4 <- toy(rbind(rx("Divigel", 1, 12), rx("Utrogestan", 1, 12, UTROGESTAN), rx("Provera", 1, fddd = 12)))
+episodes(clash4, ap(4))
+#>     from    to weeks                 level
+#>    <int> <int> <int>                <char>
+#> 1:     1    12    12 clashingprescriptions
+#> 2:    13    40    28     local_or_none_mht
 stopifnot(all(level_in(clash4, 1:12) == "clashingprescriptions"), level_in(clash4, 13) == none)
 ```
 
 **Claim.** A gap between two different levels is not bridged, so the
-approach decides whether a route switch ends an episode. The woman below
-takes Progynon and Provera for weeks 1 to 12. After a 3-week gap she
-takes Divigel and Provera for weeks 16 to 40. Her three Provera
-dispensations carry `fddd` values of 12, 16 and 12, and cover weeks 1 to
-12, 16 to 31 and 29 to 40.
+approach decides whether a route switch ends an episode. The woman takes
+Progynon and Provera for weeks 1 to 12. After a 3-week gap she takes
+Divigel and Provera for weeks 16 to 40.
 
 ``` r
 route_gap <- toy(rbind(
@@ -1017,31 +1073,40 @@ stopifnot(
 )
 ```
 
-Approaches 3 and 5 put both routes in one level, so the bridge fills
-weeks 13 to 15. One episode runs from week 1 to week 40. Approaches 2
-and 4 give each route its own level, so weeks 13 to 15 are untreated.
-Her first episode ran 12 weeks, so those weeks are `exclude`. The
-function has no separate argument for this gap: the choice of approach
-decides it.
+Approaches 3 and 5 put both routes in one level, so the bridge fills the
+gap. Approaches 2 and 4 give each route its own level, so the gap is
+untreated. It is `exclude`, because her first episode ran 12 weeks. The
+function has no separate argument for this gap.
 
 ## 6. Former use, restart and approach 3b
 
 **Claim.** Under the three-year rule, the untreated weeks after an
 episode are former use if the episode lasted at least 156 weeks, and
-`exclude` otherwise. Each woman below starts Divigel in week 5, one for
-155 weeks and one for 156.
+`exclude` otherwise. Every week before her first treatment stays
+`local_or_none_mht`. Each woman starts Divigel in week 5, one for 155
+weeks and one for 156.
 
 ``` r
 short <- toy(rx("Divigel", 5, 155), 200L)
 long <- toy(rx("Divigel", 5, 156), 200L)
+episodes(short, rd(1))
+#>     from    to weeks             level
+#>    <int> <int> <int>            <char>
+#> 1:     1     4     4 local_or_none_mht
+#> 2:     5   159   155      systemic_mht
+#> 3:   160   200    41           exclude
+episodes(long, rd(1))
+#>     from    to weeks             level
+#>    <int> <int> <int>            <char>
+#> 1:     1     4     4 local_or_none_mht
+#> 2:     5   160   156      systemic_mht
+#> 3:   161   200    40        previous3y
 stopifnot(
   all(short[[rd(1)]][1:4] == none),
   all(short[[rd(1)]][160:200] == "exclude"),
   all(long[[rd(1)]][161:200] == "previous3y")
 )
 ```
-
-Every week before her first treatment stays `local_or_none_mht`.
 
 **Claim.** Under approach 6, both rules apply to an episode of local
 treatment as to any other episode. The chunk repeats the test with
@@ -1050,6 +1115,18 @@ Vagifem. Approach 1 reads both women as untreated in every week.
 ``` r
 short_local <- toy(rx("Vagifem", 5, 155), 200L)
 long_local <- toy(rx("Vagifem", 5, 156), 200L)
+episodes(short_local, rd(6))
+#>     from    to weeks                    level
+#>    <int> <int> <int>                   <char>
+#> 1:     1     4     4 no_local_or_systemic_mht
+#> 2:     5   159   155                local_mht
+#> 3:   160   200    41                  exclude
+episodes(long_local, rd(6))
+#>     from    to weeks                    level
+#>    <int> <int> <int>                   <char>
+#> 1:     1     4     4 no_local_or_systemic_mht
+#> 2:     5   160   156                local_mht
+#> 3:   161   200    40               previous3y
 stopifnot(
   identical(short_local[[rd(6, "multiple")]], rep(c(none6, "local_mht", "exclude"), c(4L, 155L, 41L))),
   identical(long_local[[rd(6, "multiple")]], rep(c(none6, "local_mht", "previous3y"), c(4L, 156L, 40L))),
@@ -1061,10 +1138,10 @@ stopifnot(
 **Claim.** Under the any-duration rule, the untreated weeks are former
 use after an episode of any length. The two rules decide differently
 only after an episode shorter than 156 weeks: `prev3y` gives `exclude`
-and `prevany` gives `previousany`. After a longer episode both keep the
+and `prevany` gives `previousany`. After any other episode both keep the
 weeks as former use, with the values `previous3y` and `previousany`. The
-chunk adds two women. One takes Divigel for 10 weeks from week 5. The
-other takes Divigel for weeks 1 to 10 and again for weeks 21 to 30.
+chunk adds two women. One takes Divigel for weeks 5 to 14, the other for
+weeks 1 to 10 and 21 to 30.
 
 ``` r
 ten <- toy(rx("Divigel", 5, 10), 40L)
@@ -1099,16 +1176,20 @@ stopifnot(
 ```
 
 In the single-episode variant, both rules exclude every week from the
-second initiation in week 21. In the multiple-episode variant she
-re-enters `systemic_mht` under both rules, and each rule applies to each
-episode.
+second initiation. In the multiple-episode variant she re-enters
+`systemic_mht` under both rules, and each rule applies to each episode.
 
 **Claim.** A move to injected oestrogen is a stop, because a week of
-`A7` alone is the reference level. The woman below takes Divigel for 10
-weeks, then Neofollin for 10 weeks.
+`A7` alone is the reference level. The woman takes Divigel for 10 weeks,
+then Neofollin for 10 weeks.
 
 ``` r
 to_a7 <- toy(rbind(rx("Divigel", 1, 10), rx("Neofollin", 11, 10)))
+episodes(to_a7, rd(1))
+#>     from    to weeks        level
+#>    <int> <int> <int>       <char>
+#> 1:     1    10    10 systemic_mht
+#> 2:    11    40    30      exclude
 stopifnot(
   all(to_a7$A7[11:20]),
   identical(to_a7[[ap(1)]], rep(c("systemic_mht", none), c(10L, 30L))),
@@ -1119,7 +1200,7 @@ stopifnot(
 
 **Claim.** Approach 3b is approach 3 with the two
 `estrogen_progesterone` levels joined into one. A switch between the two
-creates no former-use week. The woman below takes Femoston (`B11`, the
+creates no former-use week. The woman takes Femoston (`B11`, the
 bioidentical level) for 10 weeks, then Cyclabil (`B12`, the synthetic
 level) for 10 weeks.
 
