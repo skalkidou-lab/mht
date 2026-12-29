@@ -19,17 +19,7 @@ lmed_periods_v20261218 <- function() {
     admission = 350,
     discharge = 377
   )
-  b <- lmed_timeline_v20261218(
-    day = c((0:7) * 100, 810, 910, 1010),
-    duration = rep(102, 11),
-    join = c("first", rep("duration", 7), "merge", "duration", "duration"),
-    start = 0,
-    end = 1112,
-    weeks = 168L,
-    admission = numeric(),
-    discharge = numeric()
-  )
-  return(lmed_draw_periods_v20261218(a, b))
+  return(lmed_draw_periods_v20261218(a))
 }
 
 lmed_timeline_v20261218 <- function(
@@ -85,21 +75,21 @@ lmed_timeline_v20261218 <- function(
 }
 
 # The ends and middle of each brace use the same day scale as its bar.
-lmed_brace_v20261218 <- function(name, from, to, label, at, depth, height) {
+lmed_brace_v20261218 <- function(name, from, to, label, at, depth) {
   u <- seq(0, 1, length.out = 17)
   x <- c(u / 5, (1.5 + u) / 5)
   y <- c(1 - (1 - u)^2, 1 + u^2) / 2
   return(grid::grobTree(
     grid::polylineGrob(
       x = grid::unit(from + (to - from) * c(x, 1 - rev(x)), "native"),
-      y = 1 - (at + depth * c(y, rev(y))) / height,
+      y = 1 - (at + depth * c(y, rev(y))) / 684,
       gp = grid::gpar(col = "#874112", lwd = 1.2),
       name = "curve"
     ),
     grid::textGrob(
       label,
       x = grid::unit((from + to) / 2, "native"),
-      y = 1 - (at + depth + sign(depth) * 6) / height,
+      y = 1 - (at + depth + sign(depth) * 6) / 684,
       gp = grid::gpar(col = "#874112", fontsize = 8),
       name = "caption"
     ),
@@ -107,13 +97,137 @@ lmed_brace_v20261218 <- function(name, from, to, label, at, depth, height) {
   ))
 }
 
-lmed_details_v20261218 <- function(a, b) {
+lmed_panel_v20261218 <- function(x) {
+  native <- function(v) return(grid::unit(v, "native"))
+  y <- function(v) return(1 - v / 684)
+  ink <- "#163551"
+  orange <- "#B46327"
+  reason <- c(
+    first = "Starts",
+    duration = "Early refill",
+    stockpiling = "Refill",
+    extended = "Refill",
+    hospital = "Refill"
+  )
+  decision <- unname(reason[x$join])
+  decision[x$join == "first" & x$day > 0] <- "Restarts"
+  track <- 157 + 13 * ((seq_along(x$day) - 1L) %% 2L)
+  bridge <- which(x$join %in% c("stockpiling", "extended", "hospital"))
+  from <- x$day[bridge - 1] + x$duration[bridge - 1]
+  title <- function(key, label, at) {
+    return(grid::textGrob(
+      label,
+      x = native(-208),
+      y = y(at),
+      just = "left",
+      gp = grid::gpar(col = ink, fontsize = 9),
+      name = key
+    ))
+  }
+  bar <- function(key, left, width, at, height, fill, edge = NA) {
+    return(grid::rectGrob(
+      x = native(left),
+      y = y(at),
+      width = native(width),
+      height = height / 684,
+      just = c("left", "centre"),
+      gp = grid::gpar(fill = fill, col = edge, lwd = 0.4),
+      name = key
+    ))
+  }
+  ticks <- seq(0, 900, 100)
+  return(grid::grobTree(
+    title("event_title", "Pack dispensed", 120),
+    grid::textGrob(
+      decision,
+      x = native(x$day),
+      y = y(106),
+      hjust = c(1, 0.08, 0.8, 0.45, 0.5, 0.5, 0.5),
+      gp = grid::gpar(col = ink, fontsize = 8.5),
+      name = "join"
+    ),
+    grid::textGrob(
+      as.character(x$day),
+      hjust = c(1, 0, rep(0.5, 5)),
+      x = native(x$day),
+      y = y(120),
+      gp = grid::gpar(col = ink, fontface = "bold", fontsize = 9.5),
+      name = "day"
+    ),
+    grid::pointsGrob(
+      x = native(x$day),
+      y = grid::unit(rep(y(132), length(x$day)), "npc"),
+      pch = 16,
+      size = grid::unit(2.4, "mm"),
+      gp = grid::gpar(col = ink),
+      name = "dispensing"
+    ),
+    title("supply_title", "Supply per pack", 163.5),
+    bar("duration", x$day, x$duration, track, 10, "#A4C3DC"),
+    title("gap_title", "Time from end of\nsupply to refill", 205),
+    bar("bridges", from, x$day[bridge] - from, 197, 9, orange),
+    lmed_brace_v20261218("stock", from[1], x$day[3], "40 days", 204, 7),
+    lmed_brace_v20261218("hospital", from[3], x$day[6], "31 days", 204, 7),
+    grid::textGrob(
+      "3 days",
+      x = native((from[2] + x$day[5]) / 2),
+      y = y(217),
+      gp = grid::gpar(col = "#874112", fontsize = 8),
+      name = "extension"
+    ),
+    title("stay_title", "Hospital stay", 245),
+    bar("stay", x$admission, x$discharge - x$admission + 1, 245, 12, "#695379"),
+    grid::textGrob(
+      "Days 350 to 377",
+      x = native(392),
+      y = y(245),
+      just = "left",
+      gp = grid::gpar(col = "#695379", fontsize = 9),
+      name = "stay_label"
+    ),
+    title("period_title", "Days of use", 279),
+    bar("period", x$start, x$end - x$start + 1, 279, 22, "#006F69"),
+    grid::textGrob(
+      "No use\nday 583 to day 804",
+      x = native(694),
+      y = y(279),
+      gp = grid::gpar(col = ink, fontsize = 8.5),
+      name = "pause"
+    ),
+    title("week_title", "Weeks of use", 312),
+    bar("weeks", x$week, 7, 312, 15, "#DCE4EA", "white"),
+    bar("treated", x$treated, 7, 312, 15, ink, "white"),
+    title("day_title", "Day", 337),
+    grid::segmentsGrob(
+      x0 = native(ticks),
+      x1 = native(ticks),
+      y0 = y(321),
+      y1 = y(327),
+      gp = grid::gpar(col = ink, lwd = 0.8)
+    ),
+    grid::textGrob(
+      ticks,
+      x = native(ticks),
+      y = y(337),
+      gp = grid::gpar(col = ink, fontsize = 8.5)
+    ),
+    name = "history",
+    vp = grid::viewport(
+      x = 101 / 504,
+      just = "left",
+      width = 380 / 504,
+      xscale = c(0, 952)
+    )
+  ))
+}
+
+lmed_details_v20261218 <- function(a) {
   native <- function(v) return(grid::unit(v, "native"))
   y <- function(at) return(1 - at / 684)
-  window <- function(left, right, days) {
+  window <- function(days) {
     return(grid::viewport(
-      x = left / 504,
-      width = (right - left) / 504,
+      x = 28 / 504,
+      width = 192 / 504,
       just = "left",
       xscale = days
     ))
@@ -123,9 +237,8 @@ lmed_details_v20261218 <- function(a, b) {
       labels,
       x = native(days),
       y = y(at),
-      hjust = ifelse(days == 64.28, -0.18, 0.5),
       name = "ticks",
-      gp = grid::gpar(col = "#163551", fontsize = 8)
+      gp = grid::gpar(col = "#163551", fontsize = 8.5)
     ))
   }
   bars <- function(name, day, width, at, fill) {
@@ -133,394 +246,140 @@ lmed_details_v20261218 <- function(a, b) {
       x = native(day),
       width = native(width),
       y = y(at),
-      height = 7 / 684,
+      height = 10 / 684,
       just = c("left", "centre"),
       gp = grid::gpar(fill = fill, col = NA),
       name = name
     ))
   }
-  blue <- "#A4C3DC"
   rust <- "#B46327"
   return(grid::gList(
     grid::grobTree(
-      bars("supply", a$day[1:2], a$duration[1:2], c(283, 294), blue),
+      bars("supply", a$day[1:2], a$duration[1:2], c(457, 474), "#A4C3DC"),
       numbers(
         c(0, 24, 64.28, 126, 166),
-        c(272, 305, 283, 282, 282),
+        c(441, 489, 489, 457, 457),
         c("0", "24", "64.28", "126", "166")
       ),
-      bars("gap", 126, 40, 294, rust),
-      lmed_brace_v20261218(
-        "overlap",
-        24,
-        a$duration[1],
-        "Overlap",
-        278,
-        -8,
-        684
-      ),
-      lmed_brace_v20261218(
-        "stock",
-        126,
-        166,
-        "40 days to next refill",
-        299,
-        8,
-        684
-      ),
+      bars("gap", 126, 40, 474, rust),
+      lmed_brace_v20261218("overlap", 24, a$duration[1], "Overlap", 449, -8),
+      lmed_brace_v20261218("stock", 126, 166, "40 days to next refill", 482, 8),
       name = "packs",
-      vp = window(22, 194, c(0, 166))
+      vp = window(c(0, 166))
     ),
     grid::grobTree(
-      bars("allowance", 344, 5, 283, "#DCE4EA"),
-      bars("gap", 344, 3, 283, rust),
-      numbers(344:349, 297),
-      lmed_brace_v20261218("extension", 344, 347, "3 days", 278, -8, 684),
+      bars("allowance", 344, 5, 556, "#DCE4EA"),
+      bars("gap", 344, 3, 556, rust),
+      numbers(344:349, 573),
+      lmed_brace_v20261218("extension", 344, 347, "3 days", 548, -8),
       name = "extra",
-      vp = window(235, 315, c(344, 349))
+      vp = window(c(344, 349))
     ),
     grid::grobTree(
-      bars("parts", c(449, 454), c(5, 26), 283, c(rust, "#E5AF78")),
-      numbers(c(449, 454, 480), 297),
-      lmed_brace_v20261218("hospital", 449, 480, "31 days", 278, -8, 684),
+      bars("parts", c(449, 454), c(5, 26), 639, c(rust, "#E5AF78")),
+      numbers(c(449, 454, 480), 656),
+      lmed_brace_v20261218("hospital", 449, 480, "31 days", 631, -8),
       name = "stay",
-      vp = window(360, 477, c(449, 480))
-    ),
-    grid::grobTree(
-      bars("difference", 802, b$day[9] - 802, 582, rust),
-      numbers(802:810, 595),
-      lmed_brace_v20261218("gap", 802, 810, "8 days", 577, -8, 684),
-      name = "merge",
-      vp = window(26, 207, c(802, 810))
+      vp = window(c(449, 480))
     )
   ))
 }
 
-lmed_panel_v20261218 <- function(x, name, top) {
-  native <- function(v) return(grid::unit(v, "native"))
-  y <- function(v) return(1 - v / 158)
+lmed_draw_periods_v20261218 <- function(a) {
   ink <- "#163551"
-  teal <- "#006F69"
-  orange <- "#874112"
-  reason <- c(
-    first = "Starts",
-    duration = "Early refill",
-    stockpiling = "Refill",
-    extended = "Refill",
-    hospital = "Refill",
-    merge = "Refill"
-  )
-  decision <- unname(reason[x$join])
-  decision[x$join == "first" & x$day > 0] <- "Restarts"
-  if (name == "history_b") {
-    decision[x$join == "duration"] <- ""
-  }
-  color <- ifelse(x$join %in% c("first", "duration"), ink, orange)
-  alternate <- (seq_along(x$day) - 1L) %% 2L
-  label <- if (name == "history_b") {
-    rep(23, length(x$day))
-  } else {
-    8 + 25 * alternate
-  }
-  track <- 60 + 11 * alternate
-  bridge <- which(x$join %in% c("stockpiling", "extended", "hospital", "merge"))
-  from <- x$day[bridge - 1] + x$duration[bridge - 1]
-  bar <- function(key, left, width, at, height, fill, edge = NA) {
-    return(grid::rectGrob(
-      x = native(left),
-      y = y(at),
-      width = native(width),
-      height = height / 158,
-      just = c("left", "centre"),
-      gp = grid::gpar(fill = fill, col = edge, lwd = 0.4),
-      name = key
-    ))
-  }
-  stay <- length(x$admission) > 0L
-  offset <- if (stay) 0 else -17
-  period <- 106 + offset
-  week <- 124 + offset
-  ticks <- seq(0, 1100, 100)
-  return(grid::grobTree(
-    grid::segmentsGrob(
-      x0 = native(ticks),
-      x1 = native(ticks),
-      y0 = y(53),
-      y1 = y(week + 9),
-      gp = grid::gpar(col = "#D7E1E9", lwd = 0.75)
-    ),
-    grid::textGrob(
-      c(
-        "Supply",
-        "per pack",
-        if (stay) "Hospital",
-        "Days of use",
-        "Weeks of use",
-        "Day"
-      ),
-      x = native(-25),
-      y = y(c(60, 71, if (stay) 88, period, week, week + 14)),
-      just = "right",
-      gp = grid::gpar(col = ink, fontsize = 8.5)
-    ),
-    grid::textGrob(
-      as.character(x$day),
-      x = native(x$day),
-      y = y(label),
-      gp = grid::gpar(col = color, fontface = "bold", fontsize = 9.5),
-      name = "day"
-    ),
-    grid::textGrob(
-      decision,
-      x = native(x$day),
-      y = y(label + 10),
-      hjust = ifelse(x$day == 24, 0.12, 0.5),
-      gp = grid::gpar(col = color, fontsize = 8),
-      name = "join"
-    ),
-    grid::segmentsGrob(
-      x0 = native(x$day),
-      x1 = native(x$day),
-      y0 = y(label + ifelse(nzchar(decision), 16, 7)),
-      y1 = y(track),
-      gp = grid::gpar(col = color, lwd = 0.75)
-    ),
-    bar("duration", x$day, x$duration, track, 7, "#A4C3DC"),
-    bar("bridges", from, x$day[bridge] - from, track[bridge - 1], 7, "#B46327"),
-    if (stay) {
-      lmed_brace_v20261218("stock", from[1], x$day[3], "40 days", 76, 6, 158)
-    },
-    if (stay) {
-      lmed_brace_v20261218("hospital", from[3], x$day[6], "31 days", 65, 6, 158)
-    },
-    grid::pointsGrob(
-      x = native(x$day),
-      y = grid::unit(y(track), "npc"),
-      pch = 16,
-      size = grid::unit(1.9, "mm"),
-      gp = grid::gpar(col = color)
-    ),
-    if (stay) {
-      bar("stay", x$admission, x$discharge - x$admission + 1, 88, 8, orange)
-    },
-    if (stay) {
-      grid::textGrob(
-        "Days 350 to 377",
-        x = native(388),
-        y = y(90),
-        just = "left",
-        gp = grid::gpar(col = orange, fontsize = 8)
-      )
-    },
-    bar("period", x$start, x$end - x$start + 1, period, 9, teal),
-    if (stay) {
-      grid::textGrob(
-        "No use",
-        x = native(694),
-        y = y(period),
-        gp = grid::gpar(col = ink, fontsize = 8)
-      )
-    },
-    if (stay) {
-      grid::textGrob(
-        "day 583 to day 804",
-        x = native(694),
-        y = y(87),
-        gp = grid::gpar(col = ink, fontsize = 8)
-      )
-    },
-    if (stay) {
-      grid::segmentsGrob(
-        x0 = native(c(583, 805)),
-        x1 = native(c(583, 805)),
-        y0 = y(94),
-        y1 = y(101),
-        gp = grid::gpar(col = ink, lwd = 0.8)
-      )
-    },
-    if (stay) {
-      grid::segmentsGrob(
-        x0 = native(583),
-        x1 = native(805),
-        y0 = y(97),
-        y1 = y(97),
-        gp = grid::gpar(col = ink, lwd = 0.8)
-      )
-    },
-    bar("weeks", x$week, 7, week, 10, "#DCE4EA", "white"),
-    bar("treated", x$treated, 7, week, 10, ink, "white"),
-    grid::textGrob(
-      ticks,
-      x = native(ticks),
-      y = y(week + 14),
-      gp = grid::gpar(col = "#435E74", fontsize = 8)
-    ),
-    name = name,
-    vp = grid::viewport(
-      x = 90 / 504,
-      y = 1 - top / 684,
-      just = c("left", "top"),
-      width = 396 / 504,
-      height = 158 / 684,
-      xscale = c(0, 1176)
-    )
-  ))
-}
-
-lmed_draw_periods_v20261218 <- function(a, b) {
-  ink <- "#163551"
-  text <- function(label, x, y, size = 9, bold = FALSE, col = ink) {
+  text <- function(label, x, y, size = 9, bold = FALSE) {
     return(grid::textGrob(
       label,
       x = x / 504,
       y = 1 - y / 684,
       just = "left",
       gp = grid::gpar(
-        col = col,
+        col = ink,
         fontsize = size,
         fontface = if (bold) "bold" else "plain"
       )
     ))
   }
-  line <- function(x, end, y, col = "#AFBBC2", width = 0.8) {
-    return(grid::segmentsGrob(
-      x0 = x / 504,
-      x1 = end / 504,
-      y0 = 1 - y / 684,
-      y1 = 1 - y / 684,
-      gp = grid::gpar(col = col, lwd = width, lineend = "butt")
-    ))
-  }
-  heading <- function(y, title) {
-    return(grid::grobTree(
-      line(16, 488, y - 13),
-      text(title, 16, y, 10.5, TRUE)
-    ))
-  }
   return(grid::grobTree(
     grid::rectGrob(gp = grid::gpar(fill = "white", col = NA)),
-    text("PRE2DUP estimates of Divigel use (A1, approach 1)", 16, 16, 13, TRUE),
+    text("PRE2DUP estimates of Divigel use (A1, approach 1)", 18, 21, 14, TRUE),
     text(
-      "Day 0 is the first pack's dispensing date. Each dot marks a pack. Light blue shows its estimated supply.",
-      16,
-      34
-    ),
-    text(
-      "Each pack contains 28 defined daily doses. PRE2DUP uses refill history to estimate how long it lasts.",
-      16,
-      47
+      "Fictional history. Day 0 is the first pack's dispensing date, Monday 6 January 2020.",
+      18,
+      42,
+      10
     ),
     text(
-      "Green marks days of use after PRE2DUP joins the refills. Navy marks weeks with at least one day of use.",
-      16,
-      60
-    ),
-    heading(
-      88,
-      "A    Fictional history with early refills, a hospital stay and a restart"
-    ),
-    lmed_panel_v20261218(a, "history_a", 100),
-    lmed_details_v20261218(a, b),
-    text(
-      c("Refill on day 166", "Refill on day 347", "Refill on day 480"),
-      c(16, 228, 350),
-      252,
-      9,
-      TRUE
+      "Each dot marks a pack of 28 defined daily doses. Light blue shows the supply estimated from refill history.",
+      18,
+      58
     ),
     text(
-      c(
-        "The second pack lasts to day 126. PRE2DUP",
-        "checks both packs together. Their combined",
-        "supply reaches the refill on day 166."
-      ),
-      16,
-      c(327, 338, 349),
-      8.5
+      "Green marks days of use. A week counts as use if it includes at least one day of use.",
+      18,
+      72
     ),
-    text(
-      c(
-        "Supply ends on day 344.",
-        "The refill comes three days",
-        "later, within the limit of",
-        "five days allowed."
-      ),
-      228,
-      c(313, 324, 335, 346),
-      8.3
+    grid::segmentsGrob(
+      x0 = 18 / 504,
+      x1 = 486 / 504,
+      y0 = 1 - c(87, 393, 512, 595) / 684,
+      y1 = 1 - c(87, 393, 512, 595) / 684,
+      gp = grid::gpar(col = "#C4CFD8", lwd = 0.8)
     ),
-    text(
-      c(
-        "Supply ends on day 449.",
-        "Five extra days and",
-        "26 hospital days take the",
-        "estimate to day 480."
-      ),
-      350,
-      c(313, 324, 335, 346),
-      8.5
-    ),
-    text(
-      "Days 0 to 582 and 805 to 840 count as use. Weeks 1 to 84 and 116 to 121 show use over 136 weeks.",
-      16,
-      364,
-      8.8
-    ),
-    heading(
-      391,
-      "B    Fictional history with two periods that PRE2DUP joins in the final step"
-    ),
-    text(
-      "Each pack lasts an estimated 102 days. Except on day 810, refills come after 100 days, before the supply runs out.",
-      16,
-      405,
-      8.5
-    ),
-    lmed_panel_v20261218(b, "history_b", 413),
-    text(
-      "Refill on day 810",
-      16,
-      554,
-      9,
-      TRUE
-    ),
-
-    text(
-      c(
-        "The first estimate ends on day 802. Seven dates lie",
-        "between day 802 and the refill on day 810.",
-        "The difference of eight days falls within 1% of 802 days",
-        "(8.02 days). PRE2DUP therefore joins the two periods."
-      ),
-      238,
-      c(557, 569, 581, 593),
-      8.5
-    ),
-    text(
-      "Days 0 to 1112 count as use. Weeks 1 to 159 show use over 168 weeks.",
-      16,
-      615,
-      8.8
-    ),
-    line(16, 488, 630),
+    lmed_panel_v20261218(a),
     grid::rectGrob(
-      x = c(21, 185, 346) / 504,
-      y = 1 - 646 / 684,
+      x = c(106, 236) / 504,
+      y = 1 - 357 / 684,
       width = 9 / 504,
       height = 9 / 684,
-      gp = grid::gpar(fill = c("#006F69", ink, "#DCE4EA"), col = NA)
+      gp = grid::gpar(fill = c(ink, "#DCE4EA"), col = NA)
+    ),
+    text(c("Week with use", "Week without use"), c(116, 246), 357),
+    text(
+      "Days 0 to 582 and 805 to 840 count as use. Weeks 1 to 84 and 116 to 121 show use over 136 weeks.",
+      18,
+      378
+    ),
+    text("Enlarged intervals", 18, 410, 11, TRUE),
+    text(
+      "Each view has its own day scale. Orange shows the time to the next refill.",
+      132,
+      410
+    ),
+    lmed_details_v20261218(a),
+    text(
+      c("Refill on day 166", "Refill on day 347", "Refill on day 480"),
+      257,
+      c(438, 532, 615),
+      10,
+      TRUE
     ),
     text(
-      c("Days of use", "Week with use", "Week without use"),
-      c(31, 195, 356),
-      646,
-      9
+      c(
+        "The second pack lasts to day 126. The packs",
+        "overlap, so PRE2DUP checks both packs together.",
+        "The estimate reaches the refill on day 166."
+      ),
+      257,
+      c(455, 468, 481)
     ),
     text(
-      "Day 0 is Monday 6 January 2020. Each detail uses its own scale. Orange bars show the gaps between estimates and refills.",
-      16,
-      665,
-      8.3
+      c(
+        "Supply ends on day 344. The refill comes three days",
+        "later, within the five days allowed. PRE2DUP counts",
+        "the intervening days as use."
+      ),
+      257,
+      c(549, 562, 575)
+    ),
+    text(
+      c(
+        "Supply ends on day 449. PRE2DUP adds five days",
+        "and credits 26 hospital days. The estimate then",
+        "reaches the refill on day 480."
+      ),
+      257,
+      c(632, 645, 658)
     )
   ))
 }

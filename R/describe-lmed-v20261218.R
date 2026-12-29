@@ -13,7 +13,7 @@
 #'   codes in input order. The list also contains these elements.
 #'   * `variables` gives one row per column.
 #'   * `tables$categories` gives the products, periods and requested treatment levels.
-#'   * `figures$periods` is a grid grob for two fictional A1 histories, independent of the selection.
+#'   * `figures$periods` is a grid grob for one fictional A1 history, independent of the selection.
 #'   * `methods_text` gives the methods paragraphs.
 #'   * `references` gives the citations and URLs in order of first use.
 #' @seealso [lmed_category_table_v20261218()] and `vignette("lmed-v20261218")`.

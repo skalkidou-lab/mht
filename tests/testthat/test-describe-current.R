@@ -374,7 +374,62 @@ test_that("the original matched and unmatched controls retain their coverage", {
   expect_identical(s$approachpre2dup1[24], "local_or_none_mht")
 })
 
-current_trace <- function(day, stay = FALSE, merge = TRUE) {
+test_that("the hospital track contains only the stay and its labels", {
+  g <- describe_lmed_v20261218(current_raw[1], "A1")$figures$periods
+  panel <- g$children[[grep("^history", names(g$children))[1]]]
+  grDevices::pdf(NULL, width = 7, height = 9.5)
+  on.exit(grDevices::dev.off())
+  grid::grid.draw(g)
+  grid::pushViewport(panel$vp)
+  limits <- function(mark) {
+    grid::convertY(grid::grobY(mark, c(270, 90)), "bigpts", valueOnly = TRUE)
+  }
+  marks <- panel$children
+  stay <- limits(marks$stay)
+  for (mark in marks) {
+    if (identical(mark$name, "stay")) {
+      next
+    }
+    if (
+      identical(mark$label, "Hospital stay") ||
+        identical(mark$label, "Days 350 to 377")
+    ) {
+      next
+    }
+    parts <- if (inherits(mark, "gTree")) mark$children else list(mark)
+    for (part in parts) {
+      edge <- limits(part)
+      expect_true(
+        edge[2] < stay[1] || edge[1] > stay[2],
+        info = paste(
+          "hospital track collision",
+          mark$name,
+          part$name,
+          paste(part$label, collapse = " ")
+        )
+      )
+    }
+  }
+  expect_identical(marks$stay_label$label, "Days 350 to 377")
+  expect_identical(marks$stay_title$label, "Hospital stay")
+  for (label in list(marks$stay_label, marks$stay_title)) {
+    if (!is.null(label)) expect_equal(mean(limits(label)), mean(stay))
+  }
+  expect_identical(marks$pause$label, "No use\nday 583 to day 804")
+  if (!is.null(marks$pause)) {
+    expect_equal(mean(limits(marks$pause)), mean(limits(marks$period)))
+    edges <- grid::convertX(
+      grid::grobX(marks$pause, c(180, 0)),
+      "native",
+      valueOnly = TRUE
+    )
+    expect_gt(edges[1], 583)
+    expect_lt(edges[2], 805)
+  }
+  grid::popViewport()
+})
+
+current_trace <- function(day, stay = FALSE) {
   origin <- as.Date("2020-01-06")
   design <- lmed_read_pre2dup_design_v20261218()
   pack <- design[
@@ -400,9 +455,6 @@ current_trace <- function(day, stay = FALSE, merge = TRUE) {
   }
   periods <- getFromNamespace(".pre2dup_periods", "swereg")
   args <- list(rx, pack, swereg::pre2dup_atc_parameters, hosp = h, trace = TRUE)
-  if (!merge) {
-    args$post_process_perc <- 0
-  }
   out <- do.call(periods, args)
   list(
     purchases = attr(out, "purchases"),
@@ -412,23 +464,16 @@ current_trace <- function(day, stay = FALSE, merge = TRUE) {
   )
 }
 
-test_that("fictional timelines show the purchase trace and the classified weeks", {
+test_that("the fictional timeline shows the purchase trace and the classified weeks", {
   origin <- as.Date("2020-01-06")
-  days <- list(
-    c(0, 24, 166, 242, 347, 480, 805),
-    c((0:7) * 100, 810, 910, 1010)
-  )
-  weeks <- list(c(1:84, 116:121), 1:159)
+  day <- c(0, 24, 166, 242, 347, 480, 805)
+  weeks <- c(1:84, 116:121)
   observed <- list()
   plotted <- list()
   draw <- lmed_panel_v20261218
-  testthat::local_mocked_bindings(lmed_panel_v20261218 = function(
-    x,
-    name,
-    top
-  ) {
-    plotted[[name]] <<- x$join
-    draw(x, name, top)
+  testthat::local_mocked_bindings(lmed_panel_v20261218 = function(x, ...) {
+    plotted[[length(plotted) + 1L]] <<- x$join
+    draw(x, ...)
   })
   run <- add_lmed_v20261218
   testthat::local_mocked_bindings(add_lmed_v20261218 = function(
@@ -453,12 +498,16 @@ test_that("fictional timelines show the purchase trace and the classified weeks"
     g$children[[2L]]$label,
     "PRE2DUP estimates of Divigel use (A1, approach 1)"
   )
-  expect_true(all(c("history_a", "history_b") %in% names(g$children)))
-  expect_length(observed, 2L)
+  expect_identical(grep("^history", names(g$children), value = TRUE), "history")
+  expect_false("merge" %in% names(g$children))
+  expect_length(observed, 1L)
+  expect_length(plotted, 1L)
   labels <- unlist(lapply(g$children, function(child) {
     c(child$label, unlist(lapply(child$children, function(mark) mark$label)))
   }))
-  expect_equal(sum(grepl("Fictional history", labels)), 2L)
+  expect_equal(sum(grepl("Fictional history", labels)), 1L)
+  expect_false(any(grepl("day 810|1112|168 weeks|^[AB] +Fictional", labels)))
+  expect_true(any(grepl("Enlarged", labels)))
   for (term in c(
     "PRE2DUP estimates of Divigel use",
     "Day 0 is the first pack",
@@ -478,13 +527,9 @@ test_that("fictional timelines show the purchase trace and the classified weeks"
     "day 449",
     "three days",
     "26 hospital days",
-    "Seven dates",
-    "8.02 days",
     "day 583 to day 804",
     "Days 0 to 582 and 805 to 840",
-    "Days 0 to 1112",
-    "Weeks 1 to 84 and 116 to 121",
-    "Weeks 1 to 159"
+    "Weeks 1 to 84 and 116 to 121"
   )) {
     expect_true(any(grepl(term, labels, fixed = TRUE)), info = term)
   }
@@ -498,149 +543,119 @@ test_that("fictional timelines show the purchase trace and the classified weeks"
     expect_equal(as.numeric(b$children$caption$x), (from + to) / 2, info = key)
     expect_identical(b$children$caption$label, label, info = key)
   }
-  for (i in seq_along(observed)) {
-    day <- days[[i]]
-    result <- current_trace(day, stay = i == 1)
-    t <- result$purchases
-    panel <- g$children[[c("history_a", "history_b")[i]]]
-    expect_identical(panel$vp$xscale, c(0, 1176))
-    expect_identical(plotted[[panel$name]], t$joined_by)
-    marks <- panel$children
-    expect_equal(as.numeric(marks$day$x), day)
-    expect_identical(marks$day$label, as.character(day))
-    expect_equal(as.numeric(marks$duration$x), day)
-    expect_equal(as.numeric(marks$duration$width), t$duration)
-    track <- as.numeric(marks$duration$y)
-    overlap <- day[-1] < (day + t$duration)[-length(day)]
-    expect_true(any(overlap))
-    expect_true(all(diff(track)[overlap] != 0))
-    labels_by_join <- c(
-      first = "Starts",
-      duration = "Early refill",
-      stockpiling = "Refill",
-      extended = "Refill",
-      hospital = "Refill",
-      merge = "Refill"
+  result <- current_trace(day, stay = TRUE)
+  t <- result$purchases
+  panel <- g$children[[grep("^history", names(g$children))[1]]]
+  expect_identical(panel$vp$xscale, c(0, 952))
+  expect_identical(plotted[[1]], t$joined_by)
+  marks <- panel$children
+  expect_equal(as.numeric(marks$day$x), day)
+  expect_identical(marks$day$label, as.character(day))
+  expect_equal(as.numeric(marks$duration$x), day)
+  expect_equal(as.numeric(marks$duration$width), t$duration)
+  expect_equal(as.numeric(marks$dispensing$x), day)
+  track <- as.numeric(marks$duration$y)
+  overlap <- day[-1] < (day + t$duration)[-length(day)]
+  expect_true(any(overlap))
+  expect_true(all(
+    abs(diff(track)[overlap]) > as.numeric(marks$duration$height)
+  ))
+  expect_gt(as.numeric(marks$dispensing$y)[1], max(track))
+  expect_lt(max(as.numeric(marks$bridges$y)), min(track))
+  expect_gt(min(as.numeric(marks$bridges$y)), as.numeric(marks$stay$y))
+  expect_gt(as.numeric(marks$stay$y), as.numeric(marks$period$y))
+  expect_gt(as.numeric(marks$period$y), as.numeric(marks$weeks$y))
+  expect_equal(marks$weeks$y, marks$treated$y)
+  labels_by_join <- c(
+    first = "Starts",
+    duration = "Early refill",
+    stockpiling = "Refill",
+    extended = "Refill",
+    hospital = "Refill"
+  )
+  reason <- unname(labels_by_join[t$joined_by])
+  reason[t$joined_by == "first" & day > 0] <- "Restarts"
+  expect_identical(marks$join$label, reason)
+  expect_identical(
+    marks$join$label[day == 805],
+    "Restarts"
+  )
+  expect_equal(as.numeric(marks$join$x), day)
+  expect_equal(as.numeric(marks$period$x), result$start)
+  expect_equal(as.numeric(marks$period$width), result$end - result$start + 1)
+  expect_equal(as.numeric(marks$weeks$x), 7 * (seq_len(136) - 1))
+  expect_equal(as.numeric(marks$treated$x), 7 * (weeks - 1))
+  expect_equal(as.numeric(marks$treated$width), 7)
+  input <- observed[[1]]
+  expect_identical(input$selection, "A1")
+  expect_identical(input$rx$edatum, origin + day)
+  expected <- current_rx("Divigel\u00ae", seq_along(day), 4)
+  expected[, c("edatum", "antal") := list(origin + day, 1)]
+  expect_identical(input$rx[, names(expected), with = FALSE], expected)
+  expect_equal(nrow(input$h), 1L)
+  expect_identical(
+    input$s$isoyearweek,
+    cstime::date_to_isoyearweek_c(origin + 7 * (seq_len(136) - 1))
+  )
+  expect_identical(
+    which(input$s$approachpre2dup1 == "systemic_mht"),
+    weeks
+  )
+  coverage <- attr(input$s, "pre2dup_coverage")
+  expect_equal(coverage$coverage, 1)
+  expect_equal(coverage$n_purchases, length(day))
+  special <- which(!t$joined_by %in% c("first", "duration"))
+  from <- day[special - 1] + t$duration[special - 1]
+  expect_equal(as.numeric(marks$bridges$x), from)
+  expect_equal(as.numeric(marks$bridges$width), day[special] - from)
+  expect_equal(from, c(126, 344, 449))
+  brace(panel, "stock", from[1], day[3], "40 days")
+  brace(panel, "hospital", from[3], day[6], "31 days")
+  detail <- g$children$packs
+  expect_equal(detail$vp$xscale, c(0, 166))
+  expect_equal(as.numeric(detail$children$supply$x), day[1:2])
+  expect_equal(as.numeric(detail$children$supply$width), t$duration[1:2])
+  expect_equal(as.numeric(detail$children$gap$x), from[1])
+  expect_equal(as.numeric(detail$children$gap$width), day[3] - from[1])
+  brace(detail, "overlap", day[2], day[1] + t$duration[1], "Overlap")
+  brace(detail, "stock", from[1], day[3], "40 days to next refill")
+  extra <- g$children$extra
+  expect_equal(extra$vp$xscale, c(344, 349))
+  expect_equal(as.numeric(extra$children$gap$x), from[2])
+  expect_equal(as.numeric(extra$children$gap$width), day[5] - from[2])
+  expect_equal(as.numeric(extra$children$allowance$width), 5)
+  brace(extra, "extension", from[2], day[5], "3 days")
+  stay <- g$children$stay
+  expect_equal(stay$vp$xscale, c(449, 480))
+  brace(stay, "hospital", from[3], day[6], "31 days")
+  expect_equal(as.numeric(stay$children$parts$x), c(449, 454))
+  expect_equal(as.numeric(stay$children$parts$width), c(5, 26))
+  expect_identical(input$h$indatum, origin + 350)
+  expect_identical(input$h$utdatum, origin + 377)
+  expect_identical(
+    t$joined_by,
+    c(
+      "first",
+      "duration",
+      "stockpiling",
+      "duration",
+      "extended",
+      "hospital",
+      "first"
     )
-    reason <- unname(labels_by_join[t$joined_by])
-    reason[t$joined_by == "first" & day > 0] <- "Restarts"
-    if (i == 2L) {
-      key <- "Each pack lasts an estimated 102 days. Except on day 810, refills come after 100 days, before the supply runs out."
-      expect_equal(sum(labels == key), 1L)
-      expect_equal(t$duration, rep(102, length(day)))
-      expect_identical(t$joined_by[-1] == "duration", diff(day) == 100)
-      reason[t$joined_by == "duration"] <- ""
-    }
-    expect_identical(marks$join$label, reason)
-    expect_identical(
-      marks$join$label[day == 805],
-      if (i == 1L) "Restarts" else character()
-    )
-    expect_equal(as.numeric(marks$join$x), day)
-    expect_equal(as.numeric(marks$period$x), result$start)
-    expect_equal(as.numeric(marks$period$width), result$end - result$start + 1)
-    expect_equal(as.numeric(marks$weeks$x), 7 * (seq_len(c(136, 168)[i]) - 1))
-    expect_equal(as.numeric(marks$treated$x), 7 * (weeks[[i]] - 1))
-    expect_equal(as.numeric(marks$treated$width), 7)
-    input <- observed[[i]]
-    expect_identical(input$selection, "A1")
-    expect_identical(input$rx$edatum, origin + day)
-    expected <- current_rx("Divigel\u00ae", seq_along(day), 4)
-    expected[, c("edatum", "antal") := list(origin + day, 1)]
-    expect_identical(input$rx[, names(expected), with = FALSE], expected)
-    expect_equal(nrow(input$h), as.integer(i == 1))
-    expect_identical(
-      input$s$isoyearweek,
-      cstime::date_to_isoyearweek_c(origin + 7 * (seq_len(c(136, 168)[i]) - 1))
-    )
-    expect_identical(
-      which(input$s$approachpre2dup1 == "systemic_mht"),
-      weeks[[i]]
-    )
-    coverage <- attr(input$s, "pre2dup_coverage")
-    expect_equal(coverage$coverage, 1)
-    expect_equal(coverage$n_purchases, length(day))
-    special <- which(!t$joined_by %in% c("first", "duration"))
-    from <- day[special - 1] + t$duration[special - 1]
-    expect_equal(as.numeric(marks$bridges$x), from)
-    expect_equal(as.numeric(marks$bridges$width), day[special] - from)
-    if (i == 1) {
-      expect_equal(from, c(126, 344, 449))
-      brace(panel, "stock", from[1], day[3], "40 days")
-      brace(panel, "hospital", from[3], day[6], "31 days")
-      detail <- g$children$packs
-      expect_equal(detail$vp$xscale, c(0, 166))
-      expect_equal(as.numeric(detail$children$supply$x), day[1:2])
-      expect_equal(as.numeric(detail$children$supply$width), t$duration[1:2])
-      expect_equal(as.numeric(detail$children$gap$x), from[1])
-      expect_equal(as.numeric(detail$children$gap$width), day[3] - from[1])
-      brace(detail, "overlap", day[2], day[1] + t$duration[1], "Overlap")
-      brace(detail, "stock", from[1], day[3], "40 days to next refill")
-      extra <- g$children$extra
-      expect_equal(extra$vp$xscale, c(344, 349))
-      expect_equal(as.numeric(extra$children$gap$x), from[2])
-      expect_equal(as.numeric(extra$children$gap$width), day[5] - from[2])
-      expect_equal(as.numeric(extra$children$allowance$width), 5)
-      brace(extra, "extension", from[2], day[5], "3 days")
-      stay <- g$children$stay
-      expect_equal(stay$vp$xscale, c(449, 480))
-      brace(stay, "hospital", from[3], day[6], "31 days")
-      expect_equal(as.numeric(stay$children$parts$x), c(449, 454))
-      expect_equal(as.numeric(stay$children$parts$width), c(5, 26))
-      expect_identical(input$h$indatum, origin + 350)
-      expect_identical(input$h$utdatum, origin + 377)
-      expect_identical(
-        t$joined_by,
-        c(
-          "first",
-          "duration",
-          "stockpiling",
-          "duration",
-          "extended",
-          "hospital",
-          "first"
-        )
-      )
-      expect_equal(result$hospital, c(26, 0))
-      defaults <- formals(getFromNamespace(".pre2dup_periods", "swereg"))
-      expect_equal(defaults$days_covered, 5)
-      expect_equal(day[5] - (day[4] + t$duration[4]), 3)
-      expect_equal(day[5] + t$duration[5] + 5 + result$hospital[1], day[6])
-      expect_equal(result$start, c(0, 805))
-      expect_equal(result$end, c(582, 840))
-      expect_equal(as.numeric(marks$stay$x), 350)
-      expect_equal(as.numeric(marks$stay$width), 28)
-      without <- current_trace(day)
-      expect_equal(without$start, c(0, 480, 805))
-      expect_equal(without$end, c(449, 515, 840))
-    } else {
-      expect_identical(
-        t$joined_by,
-        c("first", rep("duration", 7), "merge", rep("duration", 2))
-      )
-      expect_equal(result$start, 0)
-      expect_equal(result$end, 1112)
-      split <- current_trace(day, merge = FALSE)
-      expect_equal(split$start, c(0, 810))
-      expect_equal(split$end, c(802, 1112))
-      defaults <- formals(getFromNamespace(".pre2dup_periods", "swereg"))
-      expect_equal(defaults$post_process_perc, 1)
-      expect_equal(split$start[2] - split$end[1], 8)
-      merge <- g$children$merge
-      expect_equal(merge$vp$xscale, c(802, 810))
-      brace(merge, "gap", split$end[1], split$start[2], "8 days")
-      expect_equal(as.numeric(merge$children$ticks$x), 802:810)
-      expect_equal(as.numeric(merge$children$difference$x), split$end[1])
-      expect_equal(
-        as.numeric(merge$children$difference$width),
-        split$start[2] - split$end[1]
-      )
-      expect_equal(
-        (split$end[1] - split$start[1]) * defaults$post_process_perc / 100,
-        8.02
-      )
-    }
-  }
+  )
+  expect_equal(result$hospital, c(26, 0))
+  defaults <- formals(getFromNamespace(".pre2dup_periods", "swereg"))
+  expect_equal(defaults$days_covered, 5)
+  expect_equal(day[5] - (day[4] + t$duration[4]), 3)
+  expect_equal(day[5] + t$duration[5] + 5 + result$hospital[1], day[6])
+  expect_equal(result$start, c(0, 805))
+  expect_equal(result$end, c(582, 840))
+  expect_equal(as.numeric(marks$stay$x), 350)
+  expect_equal(as.numeric(marks$stay$width), 28)
+  without <- current_trace(day)
+  expect_equal(without$start, c(0, 480, 805))
+  expect_equal(without$end, c(449, 515, 840))
 })
 
 test_that("restart and former use follow the requested variant and threshold", {

@@ -21,7 +21,7 @@ codes in input order. The list also contains these elements.
 \itemize{
 \item \code{variables} gives one row per column.
 \item \code{tables$categories} gives the products, periods and requested treatment levels.
-\item \code{figures$periods} is a grid grob for two fictional A1 histories, independent of the selection.
+\item \code{figures$periods} is a grid grob for one fictional A1 history, independent of the selection.
 \item \code{methods_text} gives the methods paragraphs.
 \item \code{references} gives the citations and URLs in order of first use.
 }
