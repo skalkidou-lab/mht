@@ -1,5 +1,17 @@
 # Changelog
 
+## mht 26.12.29
+
+- Added
+  [`describe_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/describe_lmed_v20261218.md)
+  to describe selected PRE2DUP exposure columns from
+  [`add_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/add_lmed_v20261218.md).
+- Updated the methods article to use the returned definitions, category
+  table, methods text, figure and references. The figure illustrated one
+  fictional Divigel history.
+- Corrected the DOI links in the methods article and the swereg
+  dependency statement in the README.
+
 ## mht 26.12.26
 
 No exported function, argument or output changed.

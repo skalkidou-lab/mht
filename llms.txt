@@ -69,6 +69,8 @@ and in whether the `rd_approach*` exposure variables are produced.
 A table of the categories of an entry point, with their products and the
 level each gives under each approach.
 
+- [`describe_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/describe_lmed_v20261218.md)
+  : Describe the PRE2DUP exposures of add_lmed_v20261218()
 - [`lmed_category_table_v20261218()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261218.md)
   : The category table of add_lmed_v20261218()
 - [`lmed_category_table_v20261207()`](https://skalkidou-lab.github.io/mht/reference/lmed_category_table_v20261207.md)
