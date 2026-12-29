@@ -18,9 +18,6 @@ cat_order <- function(x) {
   return(x[order(substr(x, 1, 1), as.integer(substring(x, 2)))])
 }
 
-# The recommended pre2dup_categories: every grid category except D2, D3 and E1.
-rec <- setdiff(mht:::lmed_categories_v20261206, c("D2", "D3", "E1"))
-
 # One dispensing for person 1, on the Monday of toy week `week`, with every
 # lmed column that add_lmed_v20261218() needs.
 monday <- as.Date("2020-01-06")
@@ -38,13 +35,60 @@ progynon <- function(week, n_weeks) {
 }
 ```
 
-This article tells an analyst which columns of `add_lmed_v20261218()` to analyse, and gives a methods text for a manuscript. Every table here is generated from the package when the article builds. The evidence for each claim is in a separate article, `vignette("lmed-v20261218-evidence")`.
+In this fictional history, the estimated supply of Divigel ends on day 344 and the next refill comes on day 347. PRE2DUP counts the intervening days as continuous use. A later refill comes 31 days after the estimated supply ends. That refill continues the same period because of a hospital stay.
 
-## Which columns to analyse
+`add_lmed_v20261218()` classifies menopausal hormone therapy (MHT) by week. The Swedish Prescribed Drug Register records the dispensing date and quantity. PRE2DUP estimates periods of use from these records. Dispensing data cannot establish adherence.
 
-`add_lmed_v20261218()` writes two families of approach columns. Analyse the PRE2DUP family: `approachpre2dup<N>` and `rd_approachpre2dup<N>_<variant>_<rule>`. Its weeks come from PRE2DUP for the categories in `pre2dup_categories`, and from the duration rule for every other category. The comparison family, `approach<N>` and `rd_approach<N>_<variant>_<rule>` without `pre2dup` in the name, uses the duration rule for every category.
+The example describes approaches 1 to 6 and one additional column for former use. The recommended set of PRE2DUP categories excludes D2, D3 and E1. For a study, supply the columns analysed and the same categories used in `add_lmed_v20261218()`.
 
-In an `rd_` column name, `<variant>` is `single` or `multiple`, and `<rule>` is `prev3y` or `prevany`. The table gives one row per approach. Its levels come from the `post_grouping` sheet that the function reads, and its reference level from the map `mht:::reference_levels_v20261105`. Every approach column can also hold `clashingprescriptions`. Every `rd_` column can also hold `exclude` and the former-use value of its rule.
+```{r description}
+rec <- c(
+  paste0("A", 1:7), paste0("B", 1:12), paste0("C", 1:5),
+  "D1", "D4", "F1", "H1", "I1", "I2"
+)
+columns <- c(
+  "approachpre2dup1", "approachpre2dup2", "approachpre2dup3",
+  "approachpre2dup4", "approachpre2dup5", "approachpre2dup6",
+  "rd_approachpre2dup1_single_prev3y"
+)
+description <- mht::describe_lmed_v20261218(columns, pre2dup_categories = rec)
+```
+
+## From dispensings to weeks of use
+
+Each dot represents one pack of Divigel with 28 defined daily doses. The width of a light blue bar shows how long PRE2DUP estimates that pack will last. A defined daily dose measures quantity. The same quantity can last longer at a lower daily dose. PRE2DUP estimates the rate of use from the spacing of purchases and applies the duration limits for this product. The first pack lasts an estimated 64.28 days and the second reaches the upper limit of 102 days.
+
+```{r periods, echo = FALSE, dev = "png", fig.width = 7, fig.height = 9.5, dpi = 144, fig.retina = 1, out.width = "100%", fig.alt = "Dispensings and weeks of use", fig.cap = "Fictional Divigel history. A1 identifies the product category. Approach 1 determines whether a week counts as systemic MHT. The figure uses A1 and approach 1 even when the requested columns differ."}
+grid::grid.draw(description$figures$periods)
+```
+
+The first enlarged view shows an early refill on day 24. The light blue bars overlap from day 24 to day 64.28. The second pack alone reaches day 126, but the next refill comes on day 166. The orange brace spans the 40 days between those dates. It does not measure how much medicine remains.
+
+Because the estimates overlap, PRE2DUP checks whether the combined supply from both packs covers the full interval from day 0 to day 166. This stockpiling calculation uses the total quantity and the estimated rate of use. It does not add the days of overlap to the second pack. The resulting estimate reaches day 166. The next refill, on day 242, falls within the estimated supply from day 166.
+
+The pack dispensed on day 242 reaches day 344. PRE2DUP allows a five-day extension, so the refill on day 347 continues the same period. The pack dispensed on day 347 reaches day 449. The orange brace in the last enlarged view spans 31 days from day 449 to the refill on day 480.
+
+The five-day extension alone reaches day 454. For the hospital stay from day 350 to day 377, PRE2DUP credits 26 days. These bring the estimate to day 480. Without the stay, the first period would end on day 449 and a new period would start on day 480.
+
+The first green bar ends on day 582. The interval from day 583 through day 804 is too long to bridge. Use restarts on day 805 and ends on day 840.
+
+The dark blue marks show systemic MHT in weeks 1 to 84 and 116 to 121. A single day of use makes the entire ISO week count as exposed. Day 840 is a Monday, so the last period includes week 121.
+
+<style>
+table { display: block; overflow-x: auto; }
+</style>
+
+## PRE2DUP exposure columns
+
+The additional `rd_` column illustrates one study choice for approach 1. It applies the single-episode variant and the three-year rule for former use.
+
+```{r variables, echo = FALSE}
+knitr::kable(description$variables, format = "html")
+```
+
+The `approachpre2dup<N>` columns give the weekly treatment level. The `rd_approachpre2dup<N>_<variant>_<rule>` columns also classify former use and restarts. The variant is `single` or `multiple`, and the rule is `prev3y` or `prevany`. The classifier writes these additional columns when `create_rd = TRUE`.
+
+The treatment levels come from the `post_grouping` sheet of the codebook. Competing levels can give `clashingprescriptions`. The `rd_` columns can also contain `exclude` and the former-use value for the selected rule.
 
 ```{r columns, echo = FALSE}
 rules <- mht:::lmed_read_approach_rules_v20261105()
@@ -89,25 +133,20 @@ stopifnot(
 knitr::kable(column_table, col.names = c("Approach", "Treatment levels", "Reference level", "Approach column", "Example `rd_` column"))
 ```
 
-Approach 3b has the four `rd_approachpre2dup3b_<variant>_<rule>` columns, but no `approachpre2dup3b` column. Its `rd_` columns are those of approach 3, with the two `estrogen_progesterone_*` levels joined into one.
+Approach 3b combines the two `estrogen_progesterone_*` levels of approach 3. It has four `rd_approachpre2dup3b_<variant>_<rule>` columns and no `approachpre2dup3b` column.
 
-## Suggested methods text
+## Methods for the example
 
-The block below describes the PRE2DUP columns under the recommended `pre2dup_categories`. Edit the bracketed sentence to match the study, and add which approach, variant and rule for former use the study analysed. Every number in the block comes from inline R, apart from citation years, ATC and category codes, `100 mg`, approach numbers and `52 weeks`. The chunk `methods-lint` stops the build on any other digit. The hidden chunk `methods-values` computes the numbers, and it stops the build if a count or a measured gap differs from the value it expects.
-
-The text covers the exposure definition only. For the target trial emulation design, the weights and the outcome model, use the manuscript methods of `swereg`: [`vignette("tte-methods-sap", package = "swereg")`](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html#manuscript-methods).
+The quotation covers the exposure definition. The [swereg methods](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html#manuscript-methods) cover target trial emulation, weights and the outcome model.
 
 ```{r methods-values, include = FALSE}
 # The function that the toy runs call.
 entry <- "add_lmed_v20261218"
 stopifnot(any(grepl(entry, deparse(body(mht:::lmed_toy_run_v20261218)), fixed = TRUE)))
-entry_code <- paste0("\x60", entry, "()\x60")
-
 # How each category gets its periods of use.
 facts <- mht:::lmed_method_facts_v20261218(rec)
 cats_of <- function(m) cat_order(facts[method == m, category])
 n_categories <- nrow(facts[method != "none"])
-n_pre2dup <- length(cats_of("PRE2DUP"))
 methods <- c("PRE2DUP", "dispensed amount", "fixed duration", "none")
 method_summary <- facts[, .(n = .N, categories = paste(cat_order(category), collapse = ", ")), by = method]
 method_summary <- method_summary[match(methods, method)]
@@ -119,31 +158,11 @@ stopifnot(
   identical(cats_of("none"), "G1"),
   n_categories == 32L
 )
-# "category D2 (Nexplanon, ...)" or "categories D3 (...) and E1 (...)".
-cat_phrase <- function(cats) {
-  each <- paste0(cats, " (", facts[match(cats, category), products], ")")
-  if (length(each) == 1L) {
-    return(paste("category", each))
-  }
-  return(paste("categories", paste(each[-length(each)], collapse = ", "), "and", each[length(each)]))
-}
-# The fixed durations of the products in the fixed-duration categories.
 product_rules <- mht:::lmed_read_product_rules_v20261105()
-fixed_products <- mht:::lmed_normalize_product_name_v20260828(
-  unlist(strsplit(facts[method == "fixed duration", products], ", ", fixed = TRUE))
-)
-fixed <- product_rules[name_clean %in% fixed_products & !is.na(fddd_fixed)]
-# No dispensed-amount product has a whole-months rule, so its duration is its fddd.
 amount_products <- mht:::lmed_normalize_product_name_v20260828(
   unlist(strsplit(facts[method == "dispensed amount", products], ", ", fixed = TRUE))
 )
 stopifnot(!any(product_rules[!is.na(monthly_dose), name_clean] %in% amount_products))
-fixed_common <- as.numeric(names(which.max(table(fixed$fddd_fixed))))
-fixed_text <- paste0(
-  fixed_common, " days",
-  paste0(", or ", fixed[fddd_fixed != fixed_common, paste0(fddd_fixed, " days for ", preparatnamn)], collapse = "")
-)
-
 # The licence units and the settings of their measurement.
 lic_method <- mht:::lmed_licence_method_v20261218()
 lic_units <- fread(
@@ -151,13 +170,6 @@ lic_units <- fread(
   colClasses = "character", encoding = "UTF-8"
 )
 stopifnot(uniqueN(lic_units$unit_ddd) == 1L)
-lic_products <- paste(
-  paste(lic_units$produkt[-nrow(lic_units)], collapse = ", "), "or", lic_units$produkt[nrow(lic_units)]
-)
-lic_text <- paste0(
-  lic_units$dur_min, ", ", lic_units$dur_usual, " and ", lic_units$dur_max, " days for ", lic_units$produkt,
-  collapse = "; "
-)
 pct <- as.integer(round(100 * c(lic_method$p_min, lic_method$p_usual, lic_method$p_max)))
 
 # The PRE2DUP defaults. mht passes neither argument.
@@ -201,33 +213,25 @@ expected_gaps <- data.table(
 stopifnot(identical(gaps, expected_gaps))
 bridge_weeks <- max(gaps[level == "same" & prev3y == td, gap])
 previous_weeks <- min(gaps[prev3y == "previous3y", episode])
-
-excluded_reasons <- local({
-  tab <- mht:::lmed_read_product_table_v20261105()
-  paste(sort(unique(tab$exclusion_reason[tab$exclude_entire_person %in% TRUE])), collapse = "; ")
-})
 ```
 
-> **Assessment of MHT exposure.** MHT exposure was derived from dispensations in the Swedish Prescribed Drug Register (Socialstyrelsen), using the R package mht (version `r packageVersion("mht")`, function `r entry_code`). Each dispensation was classified by its product name, using a product table shipped with the package. Each product was classified into one of `r n_categories` categories, as Duavive (conjugated oestrogens with bazedoxifene), or as not MHT. The categories were defined by drug group, route of administration and progestogen type. Duavive and products classified as not MHT contributed no exposure.
->
-> For `r n_pre2dup` of the `r n_categories` categories, periods of use were estimated with PRE2DUP (Tanskanen et al. 2015; Vattulainen et al. 2026). PRE2DUP uses the package dispensed, the person's own purchase history and hospital days. It joins two consecutive purchases into one period of use when the duration of the first, extended by `r pd_formals$days_covered` days, reaches the second. Hospital days, up to `r pd_formals$global_hosp_max` days, and stockpiled supply can also extend the duration. Package parameters came from an approved design file. A package with no row in that file took the general PRE2DUP parameters for ATC G03. In `r cat_phrase(cats_of("dispensed amount"))`, the duration of each dispensation was the dispensed amount in defined daily doses, read as days of supply. Dispensations in `r cat_phrase(cats_of("fixed duration"))` took a fixed duration of `r fixed_text`.
->
-> Oral 100 mg progesterone dispensed under licence is recorded with no amount in defined daily doses. In the PRE2DUP categories, such a dispensation of `r lic_products` counted as one licence unit of `r lic_units$unit_ddd[1]` defined daily doses. This applied to a dispensation with a positive number of packages, whatever that number. PRE2DUP gave a licence unit a minimum, usual and maximum duration, taken from refill intervals in the register from `r lic_method$year_from` to `r lic_method$year_to`. A refill interval ran from a licence dispensing of one package to the person's next dispensing of that product, `r lic_method$gap_min_days` to `r lic_method$gap_max_days` days later. The `r pct[1]`th, `r pct[2]`th and `r pct[3]`th percentiles of these intervals gave the durations: `r lic_text`. Dispensations with no date were discarded. In the dispensed-amount categories, dispensations with no positive amount in defined daily doses were also discarded. Other PRE2DUP dispensations with no ATC code, no positive amount in defined daily doses or no positive number of packages were also discarded.
->
-> Outside PRE2DUP, each dispensation formed a period of use from its dispensing date to the end of its supply. Overlapping periods of one category were combined, and supply remaining at a refill was not carried forward. All periods of use were mapped to ISO weeks. A week was exposed to a category if a period of use of that category covered at least one of its days. Within one treatment level, a gap of up to `r bridge_weeks` weeks between two periods of use was treated as continued use (Nielsen et al. 2008). A gap of `r bridge_weeks + 1L` weeks or more ended the treatment episode. A gap between two different levels was not bridged.
->
-> Each person-week was assigned one treatment level under six definitions. Approach 1 compared oral or transdermal MHT with no such treatment. Approach 2 classified oral or transdermal oestrogen by route. Approach 3 classified it by the progestogen used with it: none, progesterone or dydrogesterone, or another progestogen. Prolutex (injected progesterone, category C2) was classified with the other progestogens. Approach 4 combined the route of approach 2 with the progestogen type of approach 3, but did not count Prolutex. It separated the routes only for oestrogen with a progestogen, so oestrogen alone was one level for both routes. Approach 5 combined both routes, and separated oestrogen used with a levonorgestrel intrauterine system from oestrogen with another progestogen. Approach 6 was approach 1 with local treatment as a separate level. Local treatment was vaginal oestradiol, vaginal oestriol or prasterone, or oral oestriol. A week with local treatment and another level of approach 6 took that other level. In every approach, tibolone was a separate level. A progestogen counted as MHT only in a week with an oral or transdermal oestrogen. Weeks with none of these levels formed the reference level. These include weeks with only injected oestrogen, a progestogen or an androgen. Under approaches 1 to 5 they also include weeks with only local treatment. Under approach 4 and approach 5 they also include weeks of oestrogen with Prolutex. When two levels were in force in the same week, the week was assigned the level started most recently. Levels started in the same week were classified as a separate level of clashing prescriptions, which lasted until the end of that treatment episode.
->
-> After a treatment episode ended, the subsequent untreated weeks were classified as former use under one of two rules. Under the three-year rule, they were former use if the episode had lasted at least `r previous_weeks` weeks (`r previous_weeks / 52` years of 52 weeks). Otherwise they were excluded. Under the any-duration rule, they were former use after an episode of any length. Under approach 6, both rules applied to an episode of local treatment as to any other episode. Two variants were derived for each approach. In the single-episode variant, all weeks from a second initiation onward were classified as excluded. In the multiple-episode variant, women who reinitiated MHT re-entered the level they initiated, and the rule for former use was applied to each episode. [Keep only if the study excluded on the flag:] Women with any dispensation of a product that the product table flags (`r excluded_reasons`) were excluded.
-
 ```{r methods-lint, include = FALSE}
-# Stop the build when the methods block holds a literal number. The block is
-# the first run of lines in this file that start with ">".
-src <- readLines(knitr::current_input(dir = TRUE), encoding = "UTF-8", warn = FALSE)
-quoted <- which(startsWith(src, ">"))
-block <- src[quoted[cumsum(c(1L, diff(quoted) != 1L)) == 1L]]
-stopifnot(grepl("Assessment of MHT exposure", block[1], fixed = TRUE))
-text <- gsub("`r [^`]*`", " ", paste(block, collapse = " "))
+# Check the unexpanded templates used for this selection.
+parts <- mht:::lmed_methods_v20261218(columns, rec)
+stopifnot(
+  length(parts$templates) > 0L, all(nzchar(parts$templates)),
+  length(parts$values) > 0L, all(nzchar(unlist(parts$values))),
+  identical(description$classifier, entry),
+  identical(rec, setdiff(mht:::lmed_categories_v20261206, c("D2", "D3", "E1"))),
+  identical(parts$values$bridge, bridge_weeks),
+  identical(parts$values$minimum, previous_weeks),
+  parts$values$extension == pd_formals$days_covered,
+  parts$values$hospital == pd_formals$global_hosp_max,
+  identical(parts$values$jaydess, product_rules[preparatnamn == "Jaydess", fddd_fixed]),
+  identical(parts$values$jadelle, product_rules[preparatnamn == "Jadelle", fddd_fixed]),
+  parts$values$unit == as.numeric(lic_units$unit_ddd[1])
+)
+text <- paste(parts$templates, collapse = " ")
 # The allow-list: the only contexts where the block may hold a typed digit.
 allowed <- c(
   citation = "\\b[A-Z][A-Za-z]+ et al\\. [0-9]{4}\\b", # (Author et al. YYYY) or Author et al. YYYY
@@ -242,51 +246,50 @@ for (p in allowed) {
 typed <- regmatches(text, gregexpr("\\S*[0-9]\\S*", text))[[1]]
 if (length(typed) > 0L) {
   stop(
-    "methods-lint: the methods text holds a literal number outside inline R and the allow-list: ",
+    "methods-lint: the methods text holds a literal number outside the allow-list: ",
     paste(unique(typed), collapse = ", "),
     call. = FALSE
   )
 }
 ```
 
-References:
+```{r quotation, echo = FALSE, results = "asis"}
+cat(paste(">", description$methods_text, collapse = "\n>\n"))
+```
 
-- Nielsen LH, Løkkegaard E, Andreasen AH, Keiding N. Using prescription registries to define continuous drug use: how to fill gaps between prescriptions. *Pharmacoepidemiol Drug Saf.* 2008;17(4):384-8. doi:10.1002/pds.1549
-- Tanskanen A, Taipale H, Koponen M, et al. From prescription drug purchases to drug use periods: a second generation method (PRE2DUP). *BMC Medical Informatics and Decision Making* 2015;15:21. doi:[10.1186/s12911-015-0140-z](https://doi.org/10.1186/s12911-015-0140-z).
-- Vattulainen P, Tanskanen A, Taipale H. PRE2DUP-R, advanced, open science method to estimate drug use periods for pharmacoepidemiology. *International Journal of Medical Informatics* 2026;212:106344. doi:[10.1016/j.ijmedinf.2026.106344](https://doi.org/10.1016/j.ijmedinf.2026.106344).
-- Socialstyrelsen. National Prescribed Drug Register. 2024. <https://www.socialstyrelsen.se/en/statistics-and-data/registers/national-prescribed-drug-register/>
+## Study decisions
 
-## What the study must decide
+The study methods MUST specify the following choices.
 
-The function does not make these choices. The study makes them, and the methods text MUST state them:
+- **New users.** State the washout period and the register coverage that supports it. The classifier retains prevalent users and starts the weekly history at the first observed week. Earlier supply that overlaps this week counts as starting in it. PRE2DUP uses both earlier and later purchases in the supplied history.
+- **Exposure definition.** Identify the approach, the variant and the rule for former use.
+- **Categories.** Report the `pre2dup_categories` used for classification. The set MUST exclude D3 and E1. The description requires at least one category with a product. It describes the supplied settings and cannot verify a study run.
+- **Product flags.** Report whether the study excluded women with `ri_mht_excluded_product`. The classifier sets the flag and records the reason in `ri_mht_excluded_reason`. It does not remove anyone.
+- **Follow-up.** Specify any limit after initiation or discontinuation. The classifier sets no limit.
 
-- **The new-user requirement.** The function builds no treatment history before a person's first observed week, and does not remove prevalent users. A supply dispensed before that week counts only where its interval overlaps that week, and it then reads as starting in it. PRE2DUP reads the whole purchase history supplied in `lmed`, earlier and later purchases included. State the washout, and the register coverage it relies on.
-- **Which approach, which variant and which rule for former use.** A week of former use is `previous3y` in a `prev3y` column and `previousany` in a `prevany` column. Keep only the rule the study analysed in the sentence on former use.
-- **The choice of `pre2dup_categories`.** The text describes the recommended set. Name the set where the study used another. `D3` and `E1` MUST NOT be in the set, and the function stops when they are.
-- **The exclusion of flagged women.** The function sets `ri_mht_excluded_product` and removes nobody. The bracketed sentence of the methods text is true only when the study excludes on that column.
-- **Any limit on follow-up after initiation or after stopping.** The function sets none.
+## Periods of use by category
 
-## How periods of use are estimated
-
-Each category takes its periods of use from one method. The table gives the methods under the recommended `pre2dup_categories`. `D4` is a grid category that no product reaches, so the table omits it.
+The recommended set includes every category in the grid except D2, D3 and E1. D4 has no product, so it does not appear in the table. Duavive (G1) contributes no exposure.
 
 ```{r method-summary, echo = FALSE}
 knitr::kable(method_summary, col.names = c("Method", "Categories", "Category codes"))
 ```
 
-PRE2DUP gives the periods of use of a category in `pre2dup_categories`. A dispensed-amount category takes a duration of `fddd` days from each dispensation. A fixed-duration category takes the fixed duration of its product, whatever its `fddd`. Duavive (`G1`) gives no period of use.
+For D2, the duration in days is the dispensed amount in defined daily doses (`fddd`), rounded to whole days. For D3 and E1, the duration depends on the product alone. Dispensings without a date contribute no days of use. D2 requires a positive `fddd`. PRE2DUP requires an ATC code, a positive `fddd` and a positive pack count after any licence imputation.
 
-Oral 100 mg progesterone dispensed under licence has an empty `fddd`. In the PRE2DUP columns, such a dispensation takes one licence unit before PRE2DUP when all of these conditions hold:
+### Oral progesterone under licence
 
-- Its category is in `pre2dup_categories`.
-- Its `fddd` is empty.
-- Its `antal` is above 0.
-- Its `atc` and `produkt` equal those of a row of the licence table `pre2dup_licence_units_20261218.csv`.
-- Its `lnmn` equals the `lnmn` of that row, after both are changed to lower case and stripped of space at each end.
+A dispensing of oral 100 mg progesterone counts as one licence unit when all the following conditions hold.
 
-A licence unit is `antal = 1` and `fddd = unit_ddd`, whatever the number of packs dispensed. PRE2DUP then gives it the durations of its licence row. Outside this rule, the function imputes no missing quantity. The duration rule discards a dispensation with no usable `fddd`, except a fixed-duration product.
+- The category is in `pre2dup_categories`.
+- The amount `fddd` is missing.
+- The pack count `antal` is positive.
+- The ATC code (`atc`) and product (`produkt`) match a row of `pre2dup_licence_units_20261218.csv`.
+- The product description (`lnmn`) matches the same row after conversion to lower case and removal of leading and trailing spaces.
 
-The licence table below gives each licence product. `pairs` counts its refill intervals, and `women` counts the women who have them. The chunk checks each row against the PRE2DUP design `rxpre2dup_design_20261218.xlsx`. Each row matches exactly one design row on `atc`, `produkt`, `lnmn` and the pack DDD, and the two rows have the same three durations.
+The classifier sets `antal = 1` and `fddd = unit_ddd` regardless of the recorded positive pack count. It imputes no other missing quantities.
+
+The licence durations come from refill intervals recorded from `r lic_method$year_from` to `r lic_method$year_to`. The minimum, usual and maximum durations correspond to the `r pct[1]`th, `r pct[2]`th and `r pct[3]`th percentiles. Each interval starts with a licence dispensing of one pack and ends at the same person's next dispensing of that product. Intervals of `r lic_method$gap_min_days` to `r lic_method$gap_max_days` days qualify. The table gives the number of eligible intervals (Pairs) and the number of women who contributed them (Women).
 
 ```{r licence-table, echo = FALSE}
 lic_key <- function(atc, produkt, lnmn) paste(atc, produkt, tolower(trimws(lnmn)), sep = "|")
@@ -310,29 +313,28 @@ knitr::kable(
 
 ## Categories and treatment levels
 
-Table 1 gives every category, its method for periods of use and its treatment level under each approach.
+**Table 1.** Products, periods of use and treatment levels by category. A dagger (&#8224;) marks a product that sets `ri_mht_excluded_product`. The `level_1` to `level_6` columns correspond to approaches 1 to 6. In `level_5`, each partner listed for A1, A2 or A6 combines with the oestrogen in that category.
 
 ```{r category-table, echo = FALSE}
-category_table <- lmed_category_table_v20261218(rec, approaches = as.character(1:6))
+category_table <- description$tables$categories
 stopifnot(
   nrow(category_table) == n_categories + 1L,
   identical(unique(category_table[category %in% c("D2", "D3", "E1"), periods]), "Duration rule")
 )
-knitr::kable(
-  category_table,
-  col.names = c("Category", "Meaning", "Products", "Periods of use", paste("Approach", 1:6)),
-  caption = paste(
-    "**Table 1.** The MHT categories of the product table, with Duavive (G1).",
-    "Each row gives the products of a category, the method for its periods of use,",
-    "and its treatment level under approaches 1 to 6.",
-    "A dispensation of a product marked † flags the woman in `ri_mht_excluded_product`."
-  )
-)
+knitr::kable(category_table, format = "html")
 ```
 
-The `Periods of use` column of Table 1 reads `Duration rule` for both the dispensed-amount and the fixed-duration categories. The method table of the section "How periods of use are estimated" separates them.
+The duration rule covers both dispensed amounts and fixed durations. A progestogen contributes to MHT only with oral or transdermal oestrogen. Injected oestrogen, a progestogen or an androgen alone gives the reference level. Local treatment includes vaginal oestradiol, vaginal oestriol, vaginal prasterone and oral oestriol. Local treatment alone gives the reference level in approaches 1 to 5.
 
-The `post_grouping` sheet defines each approach as a set of rules. A rule names one treatment variable, the categories a week must carry, and the categories it must not carry. The table below compresses the rules of all six approaches. `alone` lists the categories that light the variable on their own. `pairs` lists the combinations that light it, written as `oestrogens + partners`, and every oestrogen listed pairs with every partner listed. `excludes` lists the categories a week must not carry. The chunk asserts that the pairs are that full cross and that every rule of one variable has the same `excludes`. The `local_or_none_mht` rules are inert: no week takes a level from them.
+### Combinations and exclusions
+
+Each rule in `post_grouping` defines a treatment level from the categories present in the same week.
+
+- **Alone** lists categories that qualify individually.
+- **Pairs** lists oestrogens and partners on either side of the plus sign. Each oestrogen pairs with each partner.
+- **Excludes** lists categories that prevent the rule from applying.
+
+The rules for `local_or_none_mht` assign no treatment level.
 
 ```{r rule-table, echo = FALSE}
 codebook <- system.file("2023-mht", "dataDictionary20261105.xlsx", package = "mht")
@@ -367,17 +369,28 @@ knitr::kable(approach_rules, col.names = c("Approach", "Variable", "Rules", "Alo
 
 ## Gaps and former use
 
-The table gives the value of an untreated run of weeks between two periods of use, in the `rd_approachpre2dup2_multiple_<rule>` columns. Approach 2 separates the routes, so Divigel then Divigel stays in one level, and Progynon then Divigel changes level. Each row is one run of `add_lmed_v20261218()`. Each run has a first episode of 155 or 156 weeks, a gap of 4 or 5 weeks, then 10 weeks of Divigel. The runs leave `A1` and `A2` out of `pre2dup_categories`, so their periods follow the duration rule and the gap has exactly the stated length. The hidden chunk `methods-values` measures each gap and asserts every cell of the table.
+Approach 2 distinguishes oral from transdermal oestrogen. A gap between Divigel dispensings separates periods at the same level. A gap between Progynon and Divigel separates different levels.
+
+Each row shows the gap in `rd_approachpre2dup2_multiple_<rule>` after 155 or 156 weeks of treatment. A gap of 4 or 5 weeks precedes 10 weeks of Divigel. These examples omit A1 and A2 from `pre2dup_categories` so the dispensed amounts determine the exact gaps.
 
 ```{r gap-table, echo = FALSE}
 knitr::kable(gaps, col.names = c("Gap (weeks)", "Level on each side", "First episode (weeks)", "`prev3y` in the gap", "`prevany` in the gap"))
 ```
 
-A gap of up to `r bridge_weeks` weeks within one level is continued treatment. Every other gap is untreated. Under `prev3y`, an untreated gap is `previous3y` after an episode of at least `r previous_weeks` weeks, and `exclude` after a shorter one. Under `prevany`, it is `previousany` after an episode of any length. The `single` variant is `exclude` from the restart. The `multiple` variant re-enters at the new level.
+A gap of up to `r bridge_weeks` weeks within one level counts as continued treatment. Other gaps end the episode. Under `prev3y`, untreated weeks become `previous3y` after at least `r previous_weeks` weeks of treatment and `exclude` after shorter episodes. Under `prevany`, they become `previousany` after any episode. Both rules also apply to local treatment in approach 6.
+
+At restart, `single` assigns `exclude` from that week onwards. The `multiple` variant assigns the new treatment level and applies the former-use rule to each episode.
+
+## References
+
+```{r references, echo = FALSE, results = "asis"}
+refs <- description$references
+cat(sprintf("- %s <%s>", refs$citation, refs$url), sep = "\n")
+```
 
 ## Evidence
 
-The evidence article, `vignette("lmed-v20261218-evidence")`, gives the input, the measured result and the build-stopping assertion for each claim of the methods text. Its six sections follow the order of the claims in the methods text:
+The evidence article gives the inputs, results and executable checks for each rule.
 
 1. [Product lookup, categories and exclusion flags](lmed-v20261218-evidence.html#lookup).
 2. [PRE2DUP routing, design coverage and licence dispensings](lmed-v20261218-evidence.html#pre2dup).

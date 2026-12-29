@@ -1,19 +1,14 @@
 # mht
 
-Menopausal hormone therapy (MHT) exposure definitions for Swedish registry data.
+`mht` derives weekly menopausal hormone therapy (MHT) exposure from the Swedish Prescribed Drug Register (LMED).
 
-`mht` derives MHT exposure from Swedish prescription registry (LMED) data. It
-does four things:
+- It groups dispensed products by name.
+- It estimates periods of use and corrects durations for products with unreliable recorded amounts.
+- It bridges short gaps within a treatment level.
+- It classifies exposure under the definitions used in the Skalkidou-lab MHT studies.
+- It describes selected PRE2DUP exposure columns from `add_lmed_v20261218()`.
 
-- It categorises dispensed product names into MHT groups.
-- It corrects dispensed durations for products whose recorded defined daily
-  doses are unreliable.
-- It bridges gaps between consecutive prescriptions.
-- It applies the approach-based exposure definitions used by the Skalkidou-lab
-  MHT studies.
-
-`mht` operates on person-week skeletons of the form `swereg` produces. It takes
-them as plain `data.table` arguments and **does not depend on `swereg`**.
+`mht` accepts a `data.table` with one row per person and week. It depends on `swereg` to estimate periods of use with PRE2DUP.
 
 ## Installation
 
@@ -23,7 +18,9 @@ pak::pak("skalkidou-lab/mht")
 
 ## Documentation
 
-Reference documentation: <https://skalkidou-lab.github.io/mht/>
+[`describe_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/articles/lmed-v20261218.html) returns variable definitions, methods text, a category table, a figure and references.
+
+[Package reference](https://skalkidou-lab.github.io/mht/reference/index.html)
 
 ## Migration from swereg
 
