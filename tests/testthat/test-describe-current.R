@@ -100,7 +100,7 @@ test_that("the description preserves the exact classifier columns and schema", {
     expect_identical(anyDuplicated(x$variables$label), 0L)
     for (i in seq_along(cols)) {
       a <- sub("_.*", "", sub("^(rd_)?approachpre2dup", "", cols[i]))
-      expect_match(x$variables$definition[i], paste0("level_", a, " "))
+      expect_match(x$variables$definition[i], paste0("approach ", a, "[.]"))
       expect_match(x$variables$label[i], paste0("Approach ", a, " "))
     }
     expect_named(x$references, c("citation", "url"))
@@ -137,8 +137,7 @@ test_that("the description preserves the exact classifier columns and schema", {
     expect_false(any(grepl("[{}]", txt)))
     expect_true(any(grepl(x$classifier, txt, fixed = TRUE)))
     expect_true(any(grepl(x$package_version, txt, fixed = TRUE)))
-    expect_identical(any(grepl("previous3y", txt)), rd)
-    expect_identical(any(grepl("previousany", txt)), rd)
+    expect_identical(any(grepl("former use", txt)), rd)
   }
 })
 
@@ -231,12 +230,14 @@ test_that("the category table uses the supplied periods and only requested level
       c("category", "meaning", "products", "periods", paste0("level_", a))
     )
     expect_true(grepl(paste("Approach", a), x$variables$label))
-    expect_match(
-      x$variables$definition,
-      if (a == "6") "no_local_or_systemic_mht" else "local_or_none_mht"
+    expect_match(x$variables$definition, "reference is weeks before the first")
+    expect_identical(
+      grepl("including weeks with local MHT alone", x$variables$definition),
+      a != "6"
     )
-    expect_match(x$variables$method, "single.*previous3y")
-    expect_false(any(grepl("multiple|previousany", x$methods_text)))
+    expect_match(x$variables$label, "first episode only, .* after 156 weeks")
+    expect_match(x$variables$method, "second episode.*at least 156 weeks")
+    expect_false(any(grepl("any length|new episode", x$methods_text)))
   }
 })
 
@@ -246,12 +247,12 @@ test_that("full methods retain each selected rule within the word limit", {
     c("C1", "A1", "B1", "A2", "F1")
   )
   txt <- paste(x$methods_text, collapse = " ")
-  expect_match(txt, "C1, A1, B1, A2, F1")
-  expect_match(txt, "28-day")
+  expect_match(txt, "categories so marked in the table")
+  expect_match(txt, "monthly rule for some progestogens")
   expect_match(txt, "4 weeks")
-  expect_match(txt, "approach 4 and approach 5")
-  expect_match(txt, "one licence unit")
-  expect_match(txt, "D2 uses the dispensed amount")
+  expect_match(txt, "approaches 4 and 5")
+  expect_match(txt, "one pack of 30 defined daily doses")
+  expect_match(txt, "categories outside PRE2DUP use the dispensed")
   expect_lte(length(strsplit(txt, "[[:space:]]+")[[1]]), 400L)
 })
 
@@ -283,12 +284,9 @@ test_that("methods-lint checks templates before substitutions", {
       character(),
       info = paste("methods-lint", toString(typed))
     )
-    expect_identical(p$values$exceptions, "approach 4 and approach 5")
-    expect_identical(p$values$categories, toString(setdiff(sel, "D4")))
-    expect_identical(p$values$previous, "previous3y")
+    expect_identical(p$values$exceptions, "approaches 4 and 5")
     expect_identical(p$values$bridge, 4L)
     expect_identical(p$values$minimum, 156L)
-    expect_identical(p$values$month, 28L)
     pd <- formals(getFromNamespace(".pre2dup_periods", "swereg"))
     expect_equal(p$values$extension, pd$days_covered)
     expect_equal(p$values$hospital, pd$global_hosp_max)
@@ -311,17 +309,26 @@ test_that("Jaydess and Jadelle keep their product durations", {
       describe_lmed_v20261218(current_raw, sel)$methods_text,
       collapse = " "
     )
-    expect_match(text, "1008 days for Jaydess")
-    expect_match(text, "1680 days for Jadelle and the other E1 products")
-    expect_match(text, "D4 has no product")
-    expect_match(text, "G1.*no exposure")
+    expect_match(
+      text,
+      "Jadelle and levonorgestrel intrauterine systems count for 1680 days (Jaydess 1008), whatever the amount",
+      fixed = TRUE
+    )
+    expect_false(grepl("Duavive|D4|G1", text, ignore.case = TRUE))
     expect_match(text, "5 days")
     expect_match(text, "30 hospital days")
+    # current_max leaves only the two fixed durations outside PRE2DUP.
+    amount <- !setequal(sel, current_max)
     expect_identical(
-      grepl("D2 uses the dispensed amount", text),
-      !"D2" %in% sel
+      grepl("use the dispensed defined daily doses", text),
+      amount
     )
-    expect_identical(grepl("28-day", text), !"C1" %in% sel)
+    expect_identical(
+      grepl("drop amounts that are missing or give none", text),
+      amount
+    )
+    expect_match(text, "Undated dispensings are dropped", fixed = TRUE)
+    expect_identical(grepl("monthly rule", text), !"C1" %in% sel)
     expect_identical(grepl("licence", text), "C1" %in% sel)
   }
 })
@@ -332,13 +339,9 @@ test_that("the licence rule matches the supplied examples and requires every con
     collapse = " "
   )
   for (term in c(
-    "missing fddd",
-    "positive antal",
-    "atc",
-    "produkt",
-    "trimmed lower-case lnmn",
-    "one licence unit",
-    "30 defined daily doses"
+    "without an amount counts as one pack of 30 defined daily doses",
+    "pack count must be positive",
+    "ATC code, name and trimmed lower-case description must match the licence list"
   )) {
     expect_match(text, term, fixed = TRUE)
   }
@@ -685,29 +688,19 @@ test_that("restart and former use follow the requested variant and threshold", {
         if (n == 156) {
           x <- describe_lmed_v20261218(col, "D2")
           text <- paste(x$methods_text, collapse = " ")
-          expect_match(text, former)
-          expect_match(text, variant)
-          if (variant == "single") {
-            expect_match(
-              text,
-              "single variant assigns exclude from the second initiation onwards"
-            )
-            expect_match(
-              x$variables$method,
-              "single variant assigns exclude from restart"
-            )
+          expect_match(text, "are former use")
+          restart <- if (variant == "single") {
+            "Weeks from a second episode onwards are marked for exclusion."
           } else {
-            expect_match(
-              text,
-              "multiple variant reclassifies treatment and former use at each new episode"
-            )
-            expect_match(
-              x$variables$method,
-              "multiple variant reclassifies at restart"
-            )
+            "Each new episode is classified by its treatment."
           }
+          expect_match(text, restart, fixed = TRUE)
+          expect_match(x$variables$method, restart, fixed = TRUE)
           expect_identical(grepl("156 weeks", text), rule == "prev3y")
-          expect_match(x$variables$method, paste0(variant, ".*", former))
+          expect_identical(
+            grepl("156 weeks", x$variables$method),
+            rule == "prev3y"
+          )
         }
       }
     }
@@ -737,22 +730,259 @@ test_that("C2, product flags, clashes and reference levels match the classifier"
   )
   expect_match(
     text,
-    "Approach 3 groups Prolutex (C2) with other progestogens",
+    "from other progestogens, including Prolutex",
     fixed = TRUE
   )
   expect_match(
     text,
-    "Oestrogen with Prolutex (C2) gives the reference level in approach 4 and approach 5",
+    "In approaches 4 and 5, oestrogen with only Prolutex counts as untreated",
     fixed = TRUE
   )
   for (term in c(
     "Prolutex",
-    "C2",
-    "clashingprescriptions",
-    "ri_mht_excluded_product",
-    "excludes nobody",
+    "conflicting prescriptions until her next untreated week",
+    "flag women without excluding them",
     "\u2020"
   )) {
     expect_match(text, term, fixed = TRUE)
   }
+})
+
+# The names that the classifier writes or reads. Two runs give the columns and
+# the levels that no table holds, such as the clash and the exclusion.
+current_names <- function() {
+  runs <- list(
+    lmed_toy_run_v20261218(
+      current_rx(c("Divigel", "Progynon"), 1, c(4, 8)),
+      12L,
+      "D2"
+    ),
+    lmed_toy_run_v20261218(current_rx("Divigel", c(1, 16), 8), 30L, "D2")
+  )
+  outputs <- unlist(lapply(runs, function(s) {
+    cols <- grep("approach", names(s), value = TRUE)
+    return(unlist(lapply(cols, function(col) unique(s[[col]]))))
+  }))
+  columns <- setdiff(names(runs[[1]]), c("id", "isoyearweek", "week"))
+  rules <- vapply(
+    lmed_read_approach_rules_v20261105(),
+    function(r) r$variable,
+    character(1)
+  )
+  table <- names(lmed_category_table_v20261218("A1", approaches = current_ids))
+  # The parts of a column name include the variant and the rule.
+  parts <- unlist(strsplit(grep("^rd_", columns, value = TRUE), "_"))
+  out <- unique(c(
+    outputs,
+    rules,
+    reference_levels_v20261105,
+    previous_values_v20261113,
+    columns,
+    parts,
+    lmed_categories_v20261206,
+    lmed_pre2dup_columns_v20261206,
+    names(lmed_read_licence_units_v20261218()),
+    grep("^level_", table, value = TRUE)
+  ))
+  # The word for tibolone is also its level name.
+  words <- lmed_level_words_v20261207
+  return(setdiff(out, names(words)[words == names(words)]))
+}
+
+current_found <- function(text, names) {
+  hit <- vapply(
+    names,
+    function(n) any(grepl(paste0("\\b", n, "\\b"), text, perl = TRUE)),
+    logical(1)
+  )
+  return(names[hit])
+}
+
+test_that("the running text holds no level name or column name of the classifier", {
+  known <- current_names()
+  expect_true(all(
+    c(
+      "clashingprescriptions",
+      "exclude",
+      "previous3y",
+      "previousany",
+      "local_or_none_mht",
+      "no_local_or_systemic_mht",
+      "ri_mht_excluded_product",
+      "level_1",
+      "single",
+      "multiple",
+      "fddd",
+      "C2"
+    ) %in%
+      known
+  ))
+  expect_false("tibolone" %in% known)
+  # The figure holds no running text, and it takes most of the time.
+  testthat::local_mocked_bindings(lmed_periods_v20261218 = function() NULL)
+  selections <- list("A1", "C1", "D2", current_rec, current_max)
+  columns <- c(as.list(c(current_raw, current_rd)), list(current_raw))
+  columns <- c(columns, list(current_rd, c(current_raw, current_rd)))
+  for (sel in selections) {
+    for (cols in columns) {
+      x <- describe_lmed_v20261218(cols, sel)
+      cells <- unlist(x$variables[, c(
+        "label",
+        "source",
+        "definition",
+        "method"
+      )])
+      expect_identical(
+        current_found(c(x$methods_text, cells), known),
+        character(),
+        info = paste(toString(sel), "|", toString(cols))
+      )
+    }
+  }
+})
+
+test_that("every selection stays within the word limits", {
+  testthat::local_mocked_bindings(lmed_periods_v20261218 = function() NULL)
+  words <- function(x) lengths(strsplit(x, "[[:space:]]+"))
+  for (sel in list("A1", "C1", "D2", current_rec, current_max)) {
+    for (cols in list(
+      c(current_raw, current_rd),
+      current_rd,
+      c(current_raw, current_rd[1]),
+      c(current_raw, "rd_approachpre2dup3b_single_prev3y")
+    )) {
+      x <- describe_lmed_v20261218(cols, sel)
+      expect_lte(sum(words(x$methods_text)), 400L)
+      expect_lte(max(words(unlist(x$variables))), 30L)
+    }
+  }
+})
+
+test_that("the text describes only products that can change the described columns", {
+  testthat::local_mocked_bindings(lmed_periods_v20261218 = function() NULL)
+  text <- function(col, sel) {
+    paste(describe_lmed_v20261218(col, sel)$methods_text, collapse = " ")
+  }
+  progestogens <- "progesterone|progestogen|Jadelle|Jaydess|Prolutex"
+  for (a in c("1", "2", "6")) {
+    expect_false(grepl(progestogens, text(paste0("approachpre2dup", a), "C1")))
+  }
+  for (a in c("3", "4", "5")) {
+    expect_match(text(paste0("approachpre2dup", a), "C1"), "licence.*Jadelle")
+  }
+})
+
+test_that("dispensings without a date or a usable amount give no use", {
+  run <- function(change, sel) {
+    rx <- current_rx("Divigel", 1L, 8)
+    change(rx)
+    s <- suppressWarnings(lmed_toy_run_v20261218(rx, 12L, sel))
+    return(any(s$approachpre2dup1 == "systemic_mht"))
+  }
+  changes <- list(
+    none = function(rx) rx,
+    date = function(rx) rx[, edatum := as.Date(NA)],
+    missing = function(rx) rx[, fddd := NA_real_],
+    below_a_day = function(rx) rx[, fddd := 0.4],
+    atc = function(rx) rx[, atc := NA_character_],
+    packs = function(rx) rx[, antal := 0]
+  )
+  # D2 leaves Divigel on the duration rule, which reads no ATC code or packs.
+  expect_identical(
+    vapply(changes, run, logical(1), sel = "D2"),
+    c(
+      none = TRUE,
+      date = FALSE,
+      missing = FALSE,
+      below_a_day = FALSE,
+      atc = TRUE,
+      packs = TRUE
+    )
+  )
+  expect_identical(
+    vapply(changes, run, logical(1), sel = "A1"),
+    c(
+      none = TRUE,
+      date = FALSE,
+      missing = FALSE,
+      below_a_day = TRUE,
+      atc = FALSE,
+      packs = FALSE
+    )
+  )
+  # A supply below the product's minimum months gives no use.
+  local <- current_rx(c("Divigel", "Provera"), 1L, c(8, 1))
+  s <- suppressWarnings(lmed_toy_run_v20261218(local, 12L, "D2"))
+  expect_identical(unique(s$approachpre2dup3[1:8]), "estrogen_only")
+})
+
+test_that("approach 3b combines the progestogen types after the episodes", {
+  # Femoston holds dydrogesterone, and Activelle holds another progestogen.
+  run <- function(products, weeks) {
+    return(lmed_toy_run_v20261218(current_rx(products, weeks, 8), 24L, "D2"))
+  }
+  col <- "rd_approachpre2dup3b_%s_prevany"
+  switched <- run(c("Femoston", "Activelle"), c(1, 11))
+  multiple <- switched[[sprintf(col, "multiple")]]
+  expect_identical(multiple[1:8], rep("estrogen_progesterone", 8))
+  expect_identical(multiple[9:10], rep("previousany", 2))
+  expect_identical(multiple[11:18], rep("estrogen_progesterone", 8))
+  single <- switched[[sprintf(col, "single")]]
+  expect_identical(single[11:24], rep("exclude", 14))
+  # The same gap within one type is filled.
+  same <- run("Femoston", c(1, 11))
+  expect_identical(
+    same[[sprintf(col, "single")]][1:18],
+    rep("estrogen_progesterone", 18)
+  )
+  # Two types that start in one week conflict, although 3b combines them.
+  tied <- run(c("Femoston", "Activelle"), 1)
+  expect_identical(
+    tied[[sprintf(col, "multiple")]][1:8],
+    rep("clashingprescriptions", 8)
+  )
+})
+
+test_that("the licence match trims the description and ignores its case", {
+  u <- lmed_read_licence_units_v20261218()[1]
+  run <- function(lnmn, produkt = u$produkt) {
+    rx <- current_rx(c("Divigel", u$produkt), 1L, c(12, NA))
+    new <- list(atc = u$atc, produkt = produkt, lnmn = lnmn, antal = 3)
+    for (col in names(new)) {
+      data.table::set(rx, 2L, col, new[[col]])
+    }
+    s <- suppressWarnings(lmed_toy_run_v20261218(rx, 16L, "C1"))
+    return(s$approachpre2dup3[1])
+  }
+  progesterone <- "estrogen_progesterone_bioidentical"
+  expect_identical(run(u$lnmn), progesterone)
+  expect_identical(run(paste(" ", toupper(u$lnmn), " ")), progesterone)
+  expect_identical(run("another description"), "estrogen_only")
+  # The product name is compared as written.
+  expect_identical(run(u$lnmn, toupper(u$produkt)), "estrogen_only")
+})
+
+test_that("fixed durations need a date and no amount", {
+  run <- function(product, change = identity) {
+    rx <- current_rx(c("Divigel", product), 1L, c(160, NA))
+    change(rx)
+    s <- suppressWarnings(lmed_toy_run_v20261218(rx, 160L, "D2"))
+    return(s$approachpre2dup5)
+  }
+  # 1008 days are 144 weeks. 1680 days are 240 weeks.
+  expect_identical(
+    run("Jaydess"),
+    rep(c("estrogen_iud", "estrogen_only"), c(144, 16))
+  )
+  expect_identical(run("Mirena"), rep("estrogen_iud", 160))
+  expect_identical(run("Jadelle"), rep("estrogen_other_progestogen", 160))
+  expect_identical(run("Provera"), rep("estrogen_only", 160))
+  undated <- function(rx) rx[2, edatum := as.Date(NA)]
+  expect_identical(run("Jaydess", undated), rep("estrogen_only", 160))
+})
+
+test_that("treatments that began before observation share the first week", {
+  rx <- current_rx(c("Progynon", "Divigel"), c(-5, -2), 12)
+  s <- lmed_toy_run_v20261218(rx, 12L, "D2")
+  expect_identical(s$approachpre2dup2[1], "clashingprescriptions")
 })

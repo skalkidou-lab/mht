@@ -1,6 +1,6 @@
 Package: mht
 Title: Menopausal Hormone Therapy Exposure Definitions for Swedish Registry Data
-Version: 26.12.29
+Version: 26.12.30
 Authors@R:
     c(
       person(

@@ -133,11 +133,11 @@ stopifnot(
 knitr::kable(column_table, col.names = c("Approach", "Treatment levels", "Reference level", "Approach column", "Example `rd_` column"))
 ```
 
-Approach 3b combines the two `estrogen_progesterone_*` levels of approach 3. It has four `rd_approachpre2dup3b_<variant>_<rule>` columns and no `approachpre2dup3b` column.
+Approach 3b combines the two `estrogen_progesterone_*` levels of approach 3. It has four `rd_approachpre2dup3b_<variant>_<rule>` columns and no `approachpre2dup3b` column. The classifier fills gaps, resolves competing levels and classifies episodes for approach 3 before it combines the two levels. An untreated week between the two progestogen types therefore ends the episode in approach 3b.
 
 ## Methods for the example
 
-The quotation covers the exposure definition. The [swereg methods](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html#manuscript-methods) cover target trial emulation, weights and the outcome model.
+The quotation covers the exposure definition. The [swereg methods](https://papadopoulos-lab.github.io/swereg/articles/tte-methods-sap.html#manuscript-methods) cover target trial emulation, weights and the estimation of risks.
 
 ```{r methods-values, include = FALSE}
 # The function that the toy runs call.
@@ -277,6 +277,10 @@ knitr::kable(method_summary, col.names = c("Method", "Categories", "Category cod
 
 For D2, the duration in days is the dispensed amount in defined daily doses (`fddd`), rounded to whole days. For D3 and E1, the duration depends on the product alone. Dispensings without a date contribute no days of use. D2 requires a positive `fddd`. PRE2DUP requires an ATC code, a positive `fddd` and a positive pack count after any licence imputation.
 
+### Monthly rule for progestogens
+
+Under the duration rule, some products in C1, C3, C4 and C5 count in whole months of 28 days. The classifier divides the dispensed amount by the monthly dose of the product and rounds down. The monthly dose can depend on the strength. It drops the dispensing if the result is below the minimum number of months for the product. The `MHT_groups` sheet of `dataDictionary20261105.xlsx` gives both values. PRE2DUP does not use this rule.
+
 ### Oral progesterone under licence
 
 A dispensing of oral 100 mg progesterone counts as one licence unit when all the following conditions hold.
@@ -324,7 +328,7 @@ stopifnot(
 knitr::kable(category_table, format = "html")
 ```
 
-The duration rule covers both dispensed amounts and fixed durations. A progestogen contributes to MHT only with oral or transdermal oestrogen. Injected oestrogen, a progestogen or an androgen alone gives the reference level. Local treatment includes vaginal oestradiol, vaginal oestriol, vaginal prasterone and oral oestriol. Local treatment alone gives the reference level in approaches 1 to 5.
+The duration rule covers both dispensed amounts and fixed durations. A progestogen contributes to MHT only with oral or transdermal oestrogen. Injected oestrogen, a progestogen or an androgen alone gives the reference level. Local treatment includes vaginal oestradiol, vaginal oestriol, vaginal prasterone and oral oestriol. Local treatment alone gives the reference level in approaches 1 to 5. In approach 6, local treatment counts only in weeks without systemic MHT or tibolone. The classifier applies this condition before it fills gaps and resolves competing levels.
 
 ### Combinations and exclusions
 
@@ -377,7 +381,7 @@ Each row shows the gap in `rd_approachpre2dup2_multiple_<rule>` after 155 or 156
 knitr::kable(gaps, col.names = c("Gap (weeks)", "Level on each side", "First episode (weeks)", "`prev3y` in the gap", "`prevany` in the gap"))
 ```
 
-A gap of up to `r bridge_weeks` weeks within one level counts as continued treatment. Other gaps end the episode. Under `prev3y`, untreated weeks become `previous3y` after at least `r previous_weeks` weeks of treatment and `exclude` after shorter episodes. Under `prevany`, they become `previousany` after any episode. Both rules also apply to local treatment in approach 6.
+A gap of up to `r bridge_weeks` weeks within one level counts as continued treatment. Other untreated gaps end the episode. Under `prev3y`, untreated weeks become `previous3y` after at least `r previous_weeks` weeks of treatment and `exclude` after shorter episodes. Under `prevany`, they become `previousany` after any episode. Both rules also apply to local treatment in approach 6.
 
 At restart, `single` assigns `exclude` from that week onwards. The `multiple` variant assigns the new treatment level and applies the former-use rule to each episode.
 
