@@ -55,18 +55,18 @@ x$variables
 #>                              variable
 #>                                <char>
 #> 1: rd_approachpre2dup3b_single_prev3y
-#>                                                           label
-#>                                                          <char>
-#> 1: Approach 3b (progestogen types combined), single, previous3y
+#>                                                                                       label
+#>                                                                                      <char>
+#> 1: Approach 3b (progestogen types combined), first episode only, former use after 156 weeks
 #>                                                                    source
 #>                                                                    <char>
 #> 1: Swedish Prescribed Drug Register (LMED) and hospital stays for PRE2DUP
-#>                                                                                                                                               definition
-#>                                                                                                                                                   <char>
-#> 1: See level_3b for treatment combinations. The reference is local_or_none_mht. Competing levels that start in the same week give clashingprescriptions.
-#>                                                                                                                    method
-#>                                                                                                                    <char>
-#> 1: The single variant assigns exclude from restart. Former use is previous3y after at least 156 weeks, otherwise exclude.
+#>                                                                                                                                                                                           definition
+#>                                                                                                                                                                                               <char>
+#> 1: The category table gives the treatments of approach 3b. The reference is weeks before the first treatment, including weeks with local MHT alone. Conflicting prescriptions form a separate level.
+#>                                                                                                                                                                              method
+#>                                                                                                                                                                              <char>
+#> 1: Weeks from a second episode onwards are marked for exclusion. Former use follows an episode of at least 156 weeks. Untreated weeks after a shorter one are marked for exclusion.
 # Use a portrait page so the labels fit.
 path <- tempfile(fileext = ".pdf")
 grDevices::pdf(path, width = 7, height = 9.5)

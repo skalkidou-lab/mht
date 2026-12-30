@@ -1,5 +1,16 @@
 # Changelog
 
+## mht 26.12.30
+
+- [`describe_lmed_v20261218()`](https://skalkidou-lab.github.io/mht/reference/describe_lmed_v20261218.md)
+  describes the exposure in words, without level names or column names
+  in the running text. It states which dispensings are dropped, and
+  names only products that can change the described columns.
+- Corrected the descriptions of Jadelle, oral oestriol, Prolutex and the
+  reference weeks of the former-use columns. No classification changed.
+- The methods article gives the monthly rule for progestogens and the
+  order of the steps in approaches 3b and 6.
+
 ## mht 26.12.29
 
 - Added
